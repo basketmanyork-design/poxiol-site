@@ -78,6 +78,7 @@ test('accepted general inquiry emits one submit and one lead with stable general
   assert.deepEqual(conversions.map(event=>event.name),['form_submit','generate_lead'])
   for(const event of conversions){
     assert.deepEqual(JSON.parse(JSON.stringify(event.args[0])),{lead_type:'general_inquiry',form_id:'general_inquiry_form',form_type:'Contact Page CMS'})
+    assert.deepEqual(JSON.parse(JSON.stringify(event.args[2])),{origin_page:'/products/basketball-uniforms/',entry_product:'Basketball Uniforms'})
   }
 })
 

@@ -36,7 +36,7 @@ export default async function ProjectPage({ params }: Props) {
           <Link href="/projects/" className="inline-flex items-center text-xs font-black uppercase tracking-widest text-neutral-500 hover:text-[#B6FF00]">← Back to Projects</Link>
           <div className="mt-10 mx-auto max-w-4xl">
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-widest text-[#B6FF00]"><span>{project.product}</span><span className="h-1 w-1 rounded-full bg-white/20" /><span>{project.country}</span><span className="border-l border-white/20 pl-2 text-neutral-400">Planning Scenario</span></div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-widest text-[#B6FF00]"><span>{project.product}</span>{project.country ? <><span className="h-1 w-1 rounded-full bg-white/20" /><span>{project.country}</span></> : null}<span className="border-l border-white/20 pl-2 text-neutral-400">Planning Scenario</span></div>
               <h1 className="mt-6 text-4xl font-black uppercase leading-[0.95] tracking-tight md:text-6xl">{project.title}</h1>
               {planningDecision === 'QUALIFIED_EXPLANATION' ? (
                 <div className="mt-10 text-neutral-950"><QualifiedExplanationNotice /></div>

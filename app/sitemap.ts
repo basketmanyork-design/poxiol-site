@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...DEDICATED_GUIDE_SLUGS.map((slug) => `/guides/${slug}/`),
     ...publicLegalPolicyRoutes(),
   ].map((route) => ({
-    url: `${baseUrl}${route}`,
+    url: `${baseUrl}${route || "/"}`,
     lastModified: getRouteLastModified(route),
     changeFrequency: "weekly" as const,
     priority: route === "" ? 1.0 : 0.8,
@@ -103,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // 5. Article URLs use the same CMS resolver as each route's generateStaticParams.
-  const cmsArticleRoutes = articles.filter((article) => isArticleRouteReleased(article.articleType, article.slug)).map((article) => {
+  const cmsArticleRoutes = articles.filter((article) => !article.seo.noIndex && isArticleRouteReleased(article.articleType, article.slug)).map((article) => {
     const section = article.articleType === "blog" ? "blog" : article.articleType === "resource" ? "resources" : "guides";
     const route = `/${section}/${article.slug}/`;
     return {

@@ -27,6 +27,7 @@ const expected = new Map([
   ['/products/training-wear-training-tops/', '/products/training-wear/'],
   ['/custom-sports-apparel-distributor/', '/private-label-teamwear/'],
   ['/blog/custom-sports-apparel-distributor/', '/private-label-teamwear/'],
+  ['/customization/private-label/', '/private-label-teamwear/'],
 ])
 
 test('every retired commercial route has exactly one approved HTTP 301 destination', () => {

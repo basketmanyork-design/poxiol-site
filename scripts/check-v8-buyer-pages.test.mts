@@ -81,6 +81,14 @@ for (const expected of expectedPages) {
 }
 
 const buyerTemplate = readFileSync(path.join(root, 'components/v8/V8BuyerLandingPage.tsx'), 'utf8')
+const labelPage = getV8BuyerPageContent('private-label-teamwear')
+assert.equal(labelPage.solutions.find(item => item.id === 'private-oem')?.href, '#label-options')
+assert.equal(labelPage.solutions.find(item => item.id === 'private-manufacturing')?.href, '#reorders')
+assert.match(buyerTemplate, /pageId === 'private-label-teamwear' \? <PrivateLabelOptions/)
+const oemPage = readFileSync('app/oem-odm/page.tsx', 'utf8')
+for (const href of ['/products/basketball-uniforms/', '/products/soccer-jerseys/', '/quality-control-process/', '/private-label-teamwear/#label-options', '/private-label-teamwear/#reorders']) {
+  assert.ok(oemPage.includes(`href="${href}"`), `OEM is missing the product or decision link ${href}`)
+}
 for (const component of ['V8Hero', 'BuyerProblems', 'SolutionCards', 'DesignJourney', 'ManufacturingTimeline', 'QualityControl', 'FAQSection', 'FinalCTA']) {
   assert.match(buyerTemplate, new RegExp(`<${component}\\b`), `Buyer template must reuse ${component}.`)
 }
@@ -107,6 +115,9 @@ if (outputMode) {
     const canonical = canonicalTags[0]?.[0].match(/href=["']([^"']+)["']/i)?.[1]
     const bodyWithoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     const ids = [...bodyWithoutScripts.matchAll(/\sid=["']([^"']+)["']/gi)].map((match) => match[1])
+    for (const anchor of ['label-options', 'reorders']) {
+      assert.equal(ids.includes(anchor), expected.id === 'private-label-teamwear', `${anchor} on ${expected.id}`)
+    }
     assert.equal(new Set(ids).size, ids.length, `${expected.id} must not contain duplicate HTML ids.`)
     const h1s = [...bodyWithoutScripts.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((match) => match[1].replace(/<[^>]+>/g, '').trim())
 

@@ -39,7 +39,9 @@ export async function sendProjectInquiry(endpoint: string, body: FormData, reque
     try { confirmation = await response.json() } catch {
       throw new ProjectInquiryRequestError('The service returned an unreadable confirmation. We cannot confirm whether your request was received.', true)
     }
-    if (!confirmation || typeof confirmation !== 'object' || (confirmation as {ok?: unknown}).ok !== true || Array.isArray((confirmation as {errors?: unknown}).errors) && Boolean((confirmation as {errors: unknown[]}).errors.length)) {
+    const errors = (confirmation as {errors?: unknown} | null)?.errors
+    if (!confirmation || typeof confirmation !== 'object' || (confirmation as {ok?: unknown}).ok !== true ||
+      (errors !== undefined && (!Array.isArray(errors) || errors.length > 0))) {
       throw new ProjectInquiryRequestError('The service did not return a valid acceptance confirmation. We cannot confirm whether your request was received.', true)
     }
     const candidate = (confirmation as {id?: unknown}).id

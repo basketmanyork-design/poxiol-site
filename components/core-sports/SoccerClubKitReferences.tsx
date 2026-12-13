@@ -6,7 +6,7 @@ export function SoccerClubKitReferences() {
     <section className="bg-neutral-950 px-5 py-16 text-white md:px-10 md:py-24 xl:px-20" aria-labelledby="club-kit-reference-title">
       <div className="mx-auto max-w-7xl">
         <p className="text-sm font-black uppercase tracking-[0.16em] text-[#B7FF00]">Club Kit Planning</p>
-        <h2 id="club-kit-reference-title" className="mt-4 text-3xl font-black uppercase tracking-tight md:text-5xl">Customisation Reference Library</h2>
+        <h2 id="club-kit-reference-title" className="mt-4 scroll-mt-32 text-3xl font-black uppercase tracking-tight md:text-5xl">Customisation Reference Library</h2>
         <p className="mt-5 max-w-3xl leading-8 text-neutral-300">Review kit components, construction, artwork and finishing options for your club. Product illustrations and original references are labelled separately; final specifications are confirmed with your sample.</p>
         <div className="mt-10 space-y-5">
           {referenceManifest.assets.map((asset, index) => (

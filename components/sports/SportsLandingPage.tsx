@@ -25,6 +25,7 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
   const planningDecision = publicSectionDecision('solutions-planning');
   const designDecision = publicSectionDecision('design-planning');
   const showHeroMedia = data.heroMediaKind !== 'pendingBrandReview';
+  const compactHero = data.slug === 'products/training-wear';
 
   return (
     <main className="bg-[#0A0A0A] text-white selection:bg-[#B6FF00] selection:text-black text-left">
@@ -43,21 +44,21 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
       ]} />
 
       <Header />
-      <section className="relative overflow-hidden bg-neutral-950 px-5 py-20 md:px-10 md:py-32 xl:px-20 border-b border-white/5">
+      <section className={`relative overflow-hidden bg-neutral-950 px-5 md:px-10 md:py-32 xl:px-20 border-b border-white/5 ${compactHero ? 'pt-6 pb-20 sm:pt-20' : 'py-20'}`}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_35%,rgba(182,255,0,0.16),transparent_30%)]" />
         <div className={`relative mx-auto grid max-w-7xl gap-12 lg:items-center ${showHeroMedia ? 'lg:grid-cols-[1fr_0.9fr]' : ''}`}>
           <div>
             <p className="mb-5 text-sm font-black uppercase tracking-[0.16em] text-[#B6FF00]">{data.eyebrow}</p>
             <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight text-white md:text-7xl uppercase">{data.h1}</h1>
-            <p className="mt-8 max-w-2xl text-lg leading-8 text-neutral-300">
+            <p className={`max-w-2xl text-lg leading-8 text-neutral-300 ${compactHero ? 'mt-4 sm:mt-8' : 'mt-8'}`}>
                {data.heroText}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className={`flex flex-wrap gap-3 ${compactHero ? 'mt-4 sm:mt-8' : 'mt-8'}`}>
               {(data.heroProofPoints || ["Sample Support", "Free Mockup", "Project-Specific Scheduling", "OEM/ODM Ready", "Quality Support"]).map((item)=>(
                 <span key={item} className="rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold text-white">{item}</span>
               ))}
             </div>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div data-mobile-inquiry-hero={compactHero || undefined} className={`flex flex-col gap-3 sm:flex-row ${compactHero ? 'mt-4 sm:mt-9' : 'mt-9'}`}>
               <PrimaryButton href={data.primaryCta?.href || freeMockupHref}>{data.primaryCta?.label || "Get Free Mockup"}</PrimaryButton>
               <SecondaryButton href={data.secondaryCta?.href || "#procurement-specs"}>{data.secondaryCta?.label || "View Specifications"}</SecondaryButton>
               <SecondaryButton href={productInquiryHref}>Discuss This Product</SecondaryButton>

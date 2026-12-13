@@ -1,8 +1,9 @@
 'use client'
 
 import {useCallback, useEffect, useState} from 'react'
+import {createPortal} from 'react-dom'
 import Script from 'next/script'
-import {usePathname, useSearchParams} from 'next/navigation'
+import {usePathname} from 'next/navigation'
 import {AnalyticsPreferences} from '@/components/privacy/AnalyticsPreferences'
 import type {AnalyticsRuntimeConfig} from '@/lib/analytics/server'
 import {
@@ -21,21 +22,28 @@ import {
 
 let lastPageView = ''
 
+// Accessing window.localStorage itself can throw before the permission helper
+// gets to handle an unavailable store. Dereference it inside the guarded call.
+const permissionStorage = {
+  getItem: (key: string) => window.localStorage.getItem(key),
+  setItem: (key: string, value: string) => window.localStorage.setItem(key, value),
+  removeItem: (key: string) => window.localStorage.removeItem(key),
+}
+
 function AnalyticsRuntime() {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
 
   useEffect(() => {
     captureAttribution()
+    window.dispatchEvent(new Event('poxiol:analytics-ready'))
   }, [])
 
   useEffect(() => {
-    const query = searchParams.toString()
-    const pagePath = `${pathname}${query ? `?${query}` : ''}`
-    if (lastPageView === pagePath) return
-    lastPageView = pagePath
-    trackPageView(pagePath, document.title)
-  }, [pathname, searchParams])
+    if (!pathname || lastPageView === pathname) return
+    lastPageView = pathname
+    window.gtag?.('set', {page_location: window.location.origin + pathname})
+    trackPageView(pathname, document.title)
+  }, [pathname])
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -69,25 +77,41 @@ export function AnalyticsProvider({
   const [permission, setPermission] = useState<AnalyticsPermission>(initialPermission)
   const [trafficType, setTrafficType] = useState<'internal' | undefined>(undefined)
   const [runtimeReady, setRuntimeReady] = useState(false)
+  const [inlineChoices, setInlineChoices] = useState<HTMLElement | null>(null)
+  const pathname = usePathname()
+
+  // Leave both choices available without covering required controls or the
+  // virtual keyboard. The single live form on each conversion page owns a slot.
+  useEffect(() => {
+    setInlineChoices(null)
+    const slot = document.querySelector<HTMLElement>('[data-inquiry-preferences]')
+    const form = slot?.closest('[data-inquiry-form]')
+    if (!slot || !form || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => {
+      setInlineChoices(entry.isIntersecting ? slot : null)
+    })
+    observer.observe(form)
+    return () => observer.disconnect()
+  }, [pathname])
 
   useEffect(() => {
     setTrafficType(analyticsTrafficTypeFromUrl(window.location.href))
-    setPermission(readAnalyticsPermissionSafely(window.localStorage))
+    setPermission(readAnalyticsPermissionSafely(permissionStorage))
     setRuntimeReady(true)
   }, [])
 
   useEffect(() => {
-    if (permission === 'accepted') return
+    if (!runtimeReady || permission === 'accepted') return
     lastPageView = ''
     clearAttributionStorage()
-  }, [permission])
+  }, [runtimeReady, permission])
 
   const accept = useCallback(() => {
-    setPermission(persistAnalyticsPermissionSafely(window.localStorage, 'accepted'))
+    setPermission(persistAnalyticsPermissionSafely(permissionStorage, 'accepted'))
   }, [])
 
   const reject = useCallback(() => {
-    setPermission(persistAnalyticsPermissionSafely(window.localStorage, 'rejected'))
+    setPermission(persistAnalyticsPermissionSafely(permissionStorage, 'rejected'))
     clearAttributionStorage()
   }, [])
 
@@ -97,7 +121,7 @@ export function AnalyticsProvider({
       clarity('consentv2', {ad_Storage: 'denied', analytics_Storage: 'denied'})
     }
     try {
-      clearAnalyticsPermission(window.localStorage)
+      clearAnalyticsPermission(permissionStorage)
       setPermission('unknown')
     } catch {
       setPermission('rejected')
@@ -110,10 +134,11 @@ export function AnalyticsProvider({
   const enabled = runtimeReady && permission === 'accepted' && config.enabled && Boolean(config.measurementId)
   const clarityEnabled = runtimeReady && permission === 'accepted' && Boolean(config.clarityProjectId)
   const tagConfig = buildAnalyticsTagConfig(config.debugMode, trafficType)
+  const choices = <AnalyticsPreferences permission={permission} onAccept={accept} onReject={reject} onChange={change} />
 
   return (
     <>
-      <AnalyticsPreferences permission={permission} onAccept={accept} onReject={reject} onChange={change} />
+      {inlineChoices ? createPortal(choices, inlineChoices) : choices}
       {enabled ? (
         <>
           <Script
@@ -127,7 +152,11 @@ export function AnalyticsProvider({
               window.gtag = function(){window.dataLayer.push(arguments);};
               window.__poxiolAnalyticsEnabled = true;
               window.gtag('js', new Date());
-              window.gtag('config', ${JSON.stringify(config.measurementId)}, ${JSON.stringify(tagConfig)});
+              window.gtag('config', ${JSON.stringify(config.measurementId)}, {
+                ...${JSON.stringify(tagConfig)},
+                page_location: location.origin + location.pathname,
+                page_referrer: document.referrer ? new URL(document.referrer).origin : ''
+              });
             `}
           </Script>
           <AnalyticsRuntime />

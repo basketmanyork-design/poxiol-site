@@ -41,6 +41,12 @@ test('provider gates GA on accepted permission and clears attribution on rejecti
   const analyticsClient = readFileSync('lib/analytics/client.ts', 'utf8')
 
   assert.match(provider, /permission === 'accepted' && config\.enabled/)
+  assert.match(provider, /readAnalyticsPermissionSafely\(permissionStorage\)/)
+  assert.doesNotMatch(provider, /(?:read|persist)AnalyticsPermissionSafely\(window\.localStorage/)
+  assert.match(provider, /!runtimeReady \|\| permission === 'accepted'/)
+  assert.doesNotMatch(provider, /searchParams\.toString\(\)/)
+  assert.match(provider, /page_referrer: document\.referrer \? new URL\(document\.referrer\)\.origin/)
+  assert.match(provider, /page_location: location\.origin \+ location\.pathname/)
   assert.match(provider, /clearAttributionStorage\(\)/)
   assert.match(preferences, /Accept analytics/)
   assert.match(preferences, /Reject analytics/)

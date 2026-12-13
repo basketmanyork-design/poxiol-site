@@ -1,4 +1,6 @@
 import {ContentViewTracker} from '@/components/analytics/ContentViewTracker'
+import InquiryLink from '@/components/InquiryLink'
+import {contextualInquiryHref} from '@/lib/inquiry-context'
 import {QualifiedExplanationNotice} from '@/components/evidence/QualifiedExplanationNotice'
 import {ProductGeoSections} from '@/components/sections/GeoV1Sections'
 import {BreadcrumbSchema, FAQSchema, ServiceSchema} from '@/components/seo/GEOStructuredData'
@@ -33,6 +35,25 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
   const verifiedEvidence = getV8ProductionAssetsForPage(sport.pageId)
   const schemaFaqs = sport.faqs.map(({question, answer}) => ({question, answer}))
   const planningDecision = publicSectionDecision('solutions-planning')
+  const heroCta = sportId === 'soccer' ? {
+    ...sport.primaryCta,
+    href: contextualInquiryHref('/get-quote/', {
+      product: 'Soccer Uniforms',
+      sport: 'Soccer',
+      source: sport.canonicalPath,
+    }),
+  } : sport.primaryCta
+  const productOptions = (
+    <SolutionCards
+      items={sport.productCards}
+      eyebrow={sport.label + ' Product System'}
+      title={sport.productSummaryTitle}
+      description={sportId === 'soccer'
+        ? 'Ask for the price per item or per set. Check which pieces, printing, sample fees and shipping are included before comparing quotes.'
+        : 'Review the complete ' + sport.label.toLowerCase() + ' product scope before design and sample approval.'}
+      headingId={sport.id + '-product-system-title'}
+    />
+  )
 
   return (
     <main className="bg-white text-neutral-950">
@@ -50,17 +71,27 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
         config={sport.hero}
         visualization={visualization}
         visualizationPage={sport.canonicalPath}
-        primary={sport.primaryCta}
+        primary={heroCta}
         secondary={sport.secondaryCta}
-      />
+      >
+        {sportId === 'soccer' && (
+          <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-bold">
+            <a href="#club-kit-reference-title" className="inline-flex min-h-11 items-center text-[#B6FF00] underline underline-offset-4 hover:text-white">Explore kit details</a>
+            <InquiryLink href="/free-mockup/" data-analytics-location="hero" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[#B6FF00]">Get a free mockup</InquiryLink>
+          </div>
+        )}
+      </V8Hero>
 
-      <ProductGeoSections details={sport.geoDetails} />
+      {sportId === 'soccer' && productOptions}
+      <ProductGeoSections details={sport.geoDetails} orderGuide={sportId === 'soccer'} />
 
       {planningDecision === 'QUALIFIED_EXPLANATION' ? (
         <section className="bg-white px-5 pb-6 md:px-10 xl:px-20" aria-label="Planning content limitation">
           <div className="mx-auto max-w-7xl"><QualifiedExplanationNotice /></div>
         </section>
       ) : null}
+
+      {sportId !== 'soccer' && productOptions}
 
       {sportId === 'soccer' && sport.searchIntentLinks ? (
         <SolutionCards
@@ -72,24 +103,16 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
         />
       ) : null}
 
-      <SolutionCards
-        items={sport.productCards}
-        eyebrow={sport.label + ' Product System'}
-        title={sport.productSummaryTitle}
-        description={'Review the complete ' + sport.label.toLowerCase() + ' product scope before design and sample approval.'}
-        headingId={sport.id + '-product-system-title'}
-      />
-
-      <ProductVisualizationSection
-        assets={[visualization]}
-        page={sport.canonicalPath}
-        eyebrow={sport.label + ' Product Visualization'}
-        title={'Approved ' + sport.label + ' Uniform Presentation'}
-        description={'This approved PRODUCT_VISUALIZATION supports product understanding only. It is not presented as real production, factory, QC or customer proof.'}
-        layout="single"
-      />
-
-      {sportId === 'soccer' ? <SoccerClubKitReferences /> : null}
+      {sportId === 'soccer' ? <SoccerClubKitReferences /> : (
+        <ProductVisualizationSection
+          assets={[visualization]}
+          page={sport.canonicalPath}
+          eyebrow={sport.label + ' Product Visualization'}
+          title={'Approved ' + sport.label + ' Uniform Presentation'}
+          description={'This approved PRODUCT_VISUALIZATION supports product understanding only. It is not presented as real production, factory, QC or customer proof.'}
+          layout="single"
+        />
+      )}
 
       <RealProductGallery
         assets={verifiedEvidence}

@@ -8,7 +8,7 @@ function normalizePath(pathname: string): string {
   return pathname.endsWith('/') ? pathname : `${pathname}/`
 }
 
-export function getPermanentRedirectSources(): Set<string> {
+export function getRedirectDestinations(): Map<string, string> {
   const redirects = readFileSync(join(process.cwd(), 'public', '_redirects'), 'utf8')
   const sources = redirects
     .split(/\r?\n/)
@@ -16,7 +16,11 @@ export function getPermanentRedirectSources(): Set<string> {
     .filter((line) => line && !line.startsWith('#'))
     .map((line) => line.split(/\s+/))
     .filter(([, , status]) => /^30[1278]$/.test(status || ''))
-    .map(([source]) => normalizePath(source))
+    .map(([source, destination]): [string, string] => [normalizePath(source), destination])
 
-  return new Set(sources)
+  return new Map(sources)
+}
+
+export function getPermanentRedirectSources(): Set<string> {
+  return new Set(getRedirectDestinations().keys())
 }

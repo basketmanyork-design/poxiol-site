@@ -70,6 +70,14 @@ const AI_DISCOVERY_TRUTH_ROUTES = new Set([
   '/custom-teamwear-new-york/',
 ])
 
+const BUYER_GUIDANCE_RELEASE = new Date('2026-12-13T00:00:00.000Z')
+const BUYER_GUIDANCE_ROUTES = new Set([
+  '/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
+  '/guides/custom-basketball-uniform-cost-factors/', '/private-label-teamwear/', '/oem-odm/',
+  '/about/', '/resources/', '/projects/', '/projects/school-athletics-multi-sport-program/',
+  '/resources/custom-teamwear-moq-production-time/', '/faq/', '/sample-order/', '/free-mockup/',
+])
+
 function normalizeRoute(route: string): string {
   if (!route || route === '/') return '/'
   return `/${route.replace(/^\/+|\/+$/g, '')}/`
@@ -78,6 +86,7 @@ function normalizeRoute(route: string): string {
 export function getRouteLastModified(route: string, sourceLastModified = BASELINE_LAST_MODIFIED): Date {
   const normalized = normalizeRoute(route)
   const releases = [BASELINE_LAST_MODIFIED.getTime(), sourceLastModified.getTime()]
+  if (BUYER_GUIDANCE_ROUTES.has(normalized)) releases.push(BUYER_GUIDANCE_RELEASE.getTime())
   if (SEO_POLISH_ROUTES.has(normalized)) releases.push(SEO_POLISH_RELEASE.getTime())
   if (GEO_CONTENT_ROUTES.has(normalized)) releases.push(GEO_CONTENT_RELEASE.getTime())
   if (AI_DISCOVERY_TRUTH_ROUTES.has(normalized)) releases.push(AI_DISCOVERY_TRUTH_RELEASE.getTime())

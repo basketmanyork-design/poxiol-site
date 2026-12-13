@@ -43,6 +43,8 @@ import type {
 } from '@/lib/cms/types'
 import type {CmsPortableTextNode} from '@/lib/cms/portableText'
 import {projectPlanningSeo, resolveProjectSeoForEvidence} from '@/lib/project-planning-seo'
+import {schoolScenarioSlug} from '@/lib/case-studies'
+import {reviewBuyerFaq, reviewMoqGuide} from '@/lib/cms/sample-policy'
 import {contentSource, sanityQuery} from './client'
 import {isDocumentVisible} from '@/lib/cms/visibility'
 import {getCmsListMode, mergeCmsList, resolveSingle, type CmsListMode, type SourceState} from '@/lib/cms/listMode'
@@ -479,6 +481,16 @@ function mapProject(project: SanityCaseStudy, fallback: CmsProject | undefined, 
   if (!project.slug || !(project.projectTitle || project.title)) return null
   const title = project.projectTitle || project.title || fallback?.title || 'POXIOL Project'
   const evidenceVerified = project.evidenceStatus === 'verified' && project.buyerAuthorizationStatus === 'publicApproved'
+  // This published example mixes two countries and has no buyer evidence.
+  // Both detail and list resolution pass through here after visibility checks.
+  if (project.slug === schoolScenarioSlug && fallback && !evidenceVerified) {
+    return {
+      ...fallback,
+      realOrExample: 'example',
+      seo: {...fallback.seo, noIndex: seoFrom(project.seo, fallback.seo).noIndex},
+      displayOrder: project.displayOrder ?? fallback.displayOrder,
+    }
+  }
   const imageApproved = evidenceVerified && project.approvedImageStatus === 'approved'
   const resolvedSeo = seoFrom(project.seo, fallback?.seo || projectPlanningSeo(project.slug))
   return {
@@ -601,6 +613,9 @@ function filterCategoryNavigationLinks(links: CmsLink[], resolution: ProductCate
 function mapRelated(docs: RelatedDoc[] | undefined, basePath: string): CmsLink[] {
   return (docs || [])
     .map((doc) => {
+      if (basePath === '/projects/' && doc.slug === schoolScenarioSlug) {
+        return {label: 'School Multi-Sport Planning Scenario', href: `/projects/${doc.slug}/`}
+      }
       const title = doc.projectTitle || doc.title || doc.productName || doc.categoryName
       return title && doc.slug ? {label: title, href: `${basePath}${doc.slug}/`} : null
     })
@@ -983,7 +998,7 @@ function groupsFromFaqItems(items: Array<{category?: string; question: string; a
 function withBuyerDecisionFaqs(groups: CmsFaqGroup[]): CmsFaqGroup[] {
   const decisionQuestions = new Set(BUYER_DECISION_FAQS.map((faq) => faq.question))
   const remaining = groups
-    .map((group) => ({...group, items: group.items.filter((item) => !decisionQuestions.has(item.question))}))
+    .map((group) => ({...group, items: group.items.filter((item) => !decisionQuestions.has(item.question)).map(reviewBuyerFaq)}))
     .filter((group) => group.items.length)
   return [{category: 'Buyer Decision Guide', items: BUYER_DECISION_FAQS}, ...remaining]
 }
@@ -1006,7 +1021,7 @@ function withUniqueFaqQuestions(groups: CmsFaqGroup[]): CmsFaqGroup[] {
 export async function getFaqGroups(): Promise<CmsFaqGroup[]> {
   if (contentSource === 'legacy') return withUniqueFaqQuestions(withBuyerDecisionFaqs(legacyFaqGroups))
   const response = await sanityQuery<SanityFaq[]>(faqItemsQuery, {}, {documentType: 'faqItem'})
-  if (!response.ok) return withUniqueFaqQuestions(legacyFaqGroups)
+  if (!response.ok) return withUniqueFaqQuestions(withBuyerDecisionFaqs(legacyFaqGroups))
 
   const cms = response.result || []
   const legacyItems = legacyFaqGroups.flatMap((group) => group.items.map((item) => ({category: group.category, ...item, ...normalizeFaqPair(item.question, item.answer)})))
@@ -1031,7 +1046,7 @@ function mapArticle(article: SanityArticle, fallback: CmsArticle | undefined, in
   if (!article.slug || !article.title || !isDocumentVisible(article.publishStatus, contentSource)) return null
   const articleType = article.articleType === 'blog' || article.articleType === 'resource' ? article.articleType : 'guide'
   const body = textFromPortable(article.body)
-  return {
+  return reviewMoqGuide({
     slug: article.slug,
     title: normalizeBuyerFacingClaim(article.title),
     excerpt: normalizeBuyerFacingClaim(article.excerpt || fallback?.excerpt || body || article.title),
@@ -1049,7 +1064,9 @@ function mapArticle(article: SanityArticle, fallback: CmsArticle | undefined, in
     methodology: normalizeBuyerFacingClaim(article.methodology || fallback?.methodology || ''),
     references: article.references?.length ? article.references : fallback?.references || [],
     publishedAt: article.publishedAt || fallback?.publishedAt,
-    updatedAt: article.updatedAt || fallback?.updatedAt,
+    updatedAt: article.slug === 'custom-basketball-uniform-cost-factors' && fallback?.updatedAt
+      && (!article.updatedAt || Date.parse(article.updatedAt) < Date.parse(fallback.updatedAt))
+      ? fallback.updatedAt : article.updatedAt || fallback?.updatedAt,
     relatedProducts: mapRelated(article.relatedProducts, '/products/').length ? mapRelated(article.relatedProducts, '/products/') : fallback?.relatedProducts || [],
     relatedCategories: mapRelated(article.relatedCategories, '/products/').length ? mapRelated(article.relatedCategories, '/products/') : fallback?.relatedCategories || [],
     relatedCaseStudies: mapRelated(article.relatedCaseStudies, '/projects/').length ? mapRelated(article.relatedCaseStudies, '/projects/') : fallback?.relatedCaseStudies || [],
@@ -1060,7 +1077,7 @@ function mapArticle(article: SanityArticle, fallback: CmsArticle | undefined, in
     sections: sectionsFromArticle(article, fallback),
     seo: seoFrom(article.seo, fallback?.seo || {title: article.title, description: article.excerpt || body || article.title}),
     displayOrder: article.displayOrder ?? fallback?.displayOrder ?? index,
-  }
+  })
 }
 
 export async function getArticles(type?: CmsArticle['articleType']): Promise<CmsArticle[]> {

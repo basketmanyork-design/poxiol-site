@@ -169,7 +169,7 @@ export const BUYER_DECISION_SECTIONS: BuyerDecisionSection[] = [
 export const BUYER_DECISION_FAQS: CmsFaqItem[] = [
   {question: 'What does POXIOL manufacture?', answer: 'POXIOL specializes in custom basketball uniforms, soccer kits and baseball uniforms for clubs, schools, youth programs, distributors and sportswear brands, with private-label project support.'},
   {question: 'What affects the quotation?', answer: 'The quotation depends on product format, fabric, quantity, names, numbers, artwork, labels, packaging, shipping destination and shipping method.'},
-  {question: 'Can I review a sample before bulk production?', answer: 'Sample availability and quantity are confirmed for the project so the buyer can review agreed fabric, fit, print and construction details before bulk production planning.'},
+  {question: 'Can I review a sample before bulk production?', answer: 'Yes. Confirm availability, quantity, fees and shipping before checking the fabric, fit, print and construction. For the separate sample program, eligibility is reviewed and the applicant pays international shipping. The bulk minimum depends on the product and project requirements.'},
   {question: 'How is artwork approved?', answer: 'The buyer reviews the front and back layout, colors, logos, names and numbers before sample or production scheduling.'},
   {question: 'How is quality checked?', answer: 'Checks cover fabric, color, names, numbers, measurements, finished garments, pre-shipment inspection and packing against the approved project details.'},
   {question: 'How long does production take?', answer: 'Production timing is confirmed for each project because it depends on quantity, customization, the approved size breakdown and the current production schedule.'},

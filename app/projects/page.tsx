@@ -40,7 +40,7 @@ export default async function ProjectsPage() {
               <Link key={project.slug} href={`/projects/${project.slug}/`} className="group border-t border-white/15 py-8 transition hover:border-lime-400">
                 <div className="p-8">
                   <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-widest text-lime-400">
-                    <span>{project.product}</span><span className="h-1 w-1 rounded-full bg-white/20" /><span>{project.country}</span>
+                    <span>{project.product}</span>{project.country ? <><span className="h-1 w-1 rounded-full bg-white/20" /><span>{project.country}</span></> : null}
                     <span className="border-l border-white/20 pl-2 text-neutral-400">Planning Scenario</span>
                   </div>
                   <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-white transition group-hover:text-lime-400">{project.title}</h2>

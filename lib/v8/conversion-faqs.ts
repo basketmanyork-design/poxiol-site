@@ -42,7 +42,7 @@ export const GET_QUOTE_FAQS = [
 export const SAMPLE_ORDER_FAQS = [
   {
     question: 'What information is needed for a sample request?',
-    answer: `${getSampleProgramClaimWording()} Share the product or sport, intended use, customization requirements, size information, estimated quantity, target date and shipping destination for review.`,
+    answer: `${getSampleProgramClaimWording()} The applicant pays international shipping. Share the product or sport, intended use, customization requirements, size information, estimated quantity, target date and shipping destination for review.`,
   },
   {
     question: 'Can I provide my logo, artwork or reference files for the sample?',
@@ -54,7 +54,7 @@ export const SAMPLE_ORDER_FAQS = [
   },
   {
     question: 'What happens after the sample is approved?',
-    answer: 'Bulk production planning begins only after the sample feedback and project specifications are confirmed. Quantity, sizes, customization, packaging, timing and shipping requirements are reviewed for the bulk project.',
+    answer: 'The bulk minimum is confirmed separately for your product. After sample approval, confirm sizes, quantities, customization, packaging and delivery requirements before scheduling production.',
   },
   {
     question: 'What sample costs and revision details should I confirm?',
@@ -96,6 +96,7 @@ export function withSampleOrderFaqs(page: CmsPage, faqs: readonly CmsFaqItem[]):
   const approvedClaimToken = '__POXIOL_APPROVED_SAMPLE_PROGRAM_CLAIM__'
   const normalizeSampleOrderText = (value: string) => value
     .split(approvedClaim).join(approvedClaimToken)
+    .replace(/Sample Shipping timing is confirmed for the destination and project requirements\./gi, 'Confirm transit time separately for your destination.')
     .replace(/Sample Production:\s*\d+\s*[-–]\s*\d+\s*(?:working\s*)?Days? After Mockup (?:Confirmation|Approval)\.?/gi, 'Sample timing is confirmed after the project requirements are reviewed.')
     .replace(/Sample shipping:\s*\d+\s*[-–]\s*\d+\s*Business Days? depending on country\.?/gi, 'Sample shipping timing is confirmed after the destination and project requirements are reviewed.')
     .replace(/\bfree sample with free shipping\b/gi, 'sample eligibility and international shipping confirmed after review')
@@ -107,9 +108,12 @@ export function withSampleOrderFaqs(page: CmsPage, faqs: readonly CmsFaqItem[]):
     .replace(/\bfree sample\b/gi, 'sample eligibility subject to review')
     .replace(/\b(?:a\s+)?1[-\s]piece custom jersey sample order\b/gi, 'a custom jersey sample order')
     .split(approvedClaimToken).join(approvedClaim)
+  const description = normalizeSampleOrderText(page.description)
   const pageWithSafeClaims: CmsPage = {
     ...page,
-    description: normalizeSampleOrderText(page.description),
+    description: /eligibility review/i.test(description) && /applicant pays international shipping/i.test(description)
+      ? description
+      : `${description} One sample at no product charge is subject to eligibility review. The applicant pays international shipping.`,
     sections: page.sections.map((section) => ({
       ...section,
       body: section.body ? normalizeSampleOrderText(section.body) : section.body,

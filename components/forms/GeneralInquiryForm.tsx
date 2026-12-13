@@ -25,6 +25,7 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
   const [unconfirmed, setUnconfirmed] = useState(false)
   const submissionState = useRef<'idle' | 'sending' | 'accepted' | 'unconfirmed'>('idle')
   const context = useInquiryContext()
+  const entryDetails = {origin_page: context.source, entry_product: context.product}
   const [productReference,setProductReference] = useState('')
   const [styleReference,setStyleReference] = useState('')
   useEffect(() => {setProductReference(context.product);setStyleReference(context.style)}, [context.product,context.style])
@@ -33,7 +34,7 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
     setFields(current => ({...current, [name]: value}))
     if (submissionState.current !== 'unconfirmed') setError('')
     try {
-      trackFormStart(leadContext)
+      trackFormStart(leadContext, entryDetails)
     } catch {
       // Optional analytics must never block a buyer's edit.
     }
@@ -56,8 +57,8 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
       setSubmitted(true)
       try {
         const submissionId = crypto.randomUUID()
-        trackFormSubmit(leadContext, submissionId)
-        trackLead(leadContext, submissionId)
+        trackFormSubmit(leadContext, submissionId, entryDetails)
+        trackLead(leadContext, submissionId, entryDetails)
       } catch {
         // An accepted inquiry stays successful even when analytics is unavailable.
       }
@@ -72,7 +73,7 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
   }
 
   return (
-    <form data-inquiry-form method="post" action={process.env.NEXT_PUBLIC_FORMSPREE_CONTACT_ENDPOINT} onSubmit={handleSubmit} className="mx-auto max-w-3xl rounded-[2rem] border border-neutral-200 bg-white p-5 text-left shadow-xl sm:p-6 md:p-9" aria-describedby={error ? 'general-inquiry-help general-inquiry-error' : 'general-inquiry-help'}>
+    <form data-inquiry-form data-clarity-mask="true" method="post" action={process.env.NEXT_PUBLIC_FORMSPREE_CONTACT_ENDPOINT} onSubmit={handleSubmit} className="mx-auto max-w-3xl rounded-[2rem] border border-neutral-200 bg-white p-5 text-left shadow-xl sm:p-6 md:p-9" aria-describedby={error ? 'general-inquiry-help general-inquiry-error' : 'general-inquiry-help'}>
       <p className="text-xs font-black uppercase tracking-[0.14em] text-lime-700">Ask POXIOL</p>
       <h2 className="mt-3 text-3xl font-black text-neutral-950">Send a General Inquiry</h2>
       <p id="general-inquiry-help" className="mt-3 text-sm leading-6 text-neutral-600">New to buying from China? Ask about cooperation, ordering or delivery. No artwork, quantity or technical specifications are needed to ask a question.</p>
@@ -124,6 +125,7 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
       <p className="mt-4 text-xs leading-5 text-neutral-600">
         <PrivacyStatusLink approved={privacyPolicyApproved} />
       </p>
+      <div data-inquiry-preferences />
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-200 pt-4 text-sm">
         <p className="w-full text-neutral-600">Prefer another way to ask?</p>
         <a href={`mailto:${publicEmail}`} className="inline-flex min-h-11 items-center break-all font-bold text-neutral-950 underline">Email us: {publicEmail}</a>

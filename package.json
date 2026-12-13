@@ -20,6 +20,7 @@
     "check:sports-category-product-fallback:output": "node --no-warnings --experimental-strip-types scripts/check-sports-category-product-fallback.test.mts --output",
     "check:commercial-redirects": "node --test scripts/check-commercial-redirects.test.mjs",
     "check:commercial-customization": "node --no-warnings --experimental-strip-types --test scripts/check-customization-claims.test.mts",
+    "check:discovery": "node --no-warnings --experimental-strip-types scripts/check-discovery.test.mts && node scripts/check-discovery-output.mjs && node --no-warnings --experimental-strip-types scripts/check-school-sampling.test.mts --output && npm run check:core-sports:output && npm run check:geo-v1:output && npm run check:route-release",
     "dev": "next dev",
     "check:construction-source": "node --test scripts/check-construction-source-contract.test.mjs scripts/check-construction-import-policy.test.mjs scripts/generate-construction-import.test.mjs scripts/check-construction-import-result.test.mjs && node scripts/generate-construction-import.mjs --check",
     "check:construction-release": "node --test scripts/check-construction-release-manifest.test.mjs scripts/check-deterministic-build-id.test.mjs && node scripts/generate-construction-release-manifest.mjs --check",

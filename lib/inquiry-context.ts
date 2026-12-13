@@ -1,5 +1,5 @@
 import {PROJECT_SPORT_OPTIONS, V8_CONVERSION_ENTRIES, type V8ConversionIntent} from './v8/leads.ts'
-import {googleAdsAttributionQuery, type GoogleAdsAttribution} from './google-ads-attribution.ts'
+import {googleAdsAttributionQuery, sanitizeGoogleAdsAttribution, type GoogleAdsAttribution} from './google-ads-attribution.ts'
 
 export type BuyerRoleHint = 'Team / School / Club' | 'Brand / Reseller'
 export type InquiryContext = {product: string; sport: string; style: string; source: string; buyerRole?: BuyerRoleHint; adsAttribution?: GoogleAdsAttribution}
@@ -24,16 +24,56 @@ function reference(value: string | null | undefined) {
 }
 function clean(context: Partial<InquiryContext>): InquiryContext {
   const buyerRole = buyerRoleHints.includes(context.buyerRole as BuyerRoleHint) ? context.buyerRole : undefined
+  const source = publicSourcePath(context.source || '')
+  const product = reference(context.product)
   return {
-    product: reference(context.product), style: reference(context.style),
+    // This product's public slug predates the form's controlled product list.
+    product: source === '/products/soccer-jerseys/' && product === 'Soccer Jerseys' ? 'Soccer Uniforms' : product,
+    style: reference(context.style),
     sport: PROJECT_SPORT_OPTIONS.includes(context.sport as typeof PROJECT_SPORT_OPTIONS[number]) ? context.sport! : '',
-    source: publicSourcePath(context.source || ''),
+    source,
     ...(buyerRole ? {buyerRole} : {}),
   }
 }
+// Treat inbound URL hints as public catalogue references, never as free text.
+// Keep the published programme, style and legacy redirect links usable.
+const referencePages = new Set([
+  '/', '/products/', '/solutions/', '/oem-odm/', '/private-label-teamwear/', '/customization/private-label/',
+  '/guides/custom-basketball-uniform-cost-factors/',
+  ...['basketball-uniforms','cricket-uniforms','hoodies-jackets','rugby-uniforms','running-track-uniforms',
+      'soccer-jerseys','team-accessories','training-wear','warm-up-wear','baseball-uniforms'].map(slug => '/products/'+slug+'/'),
+  ...['baseball-jerseys-for-clubs','baseball-softball-uniforms','basketball-jerseys-melbourne',
+      'basketball-uniforms-for-schools','soccer-kits-london','soccer-uniforms-for-academies',
+      'teamwear-new-york','volleyball-uniforms-for-schools','american-football-uniforms',
+      'rugby-uniforms'].map(slug => '/custom-'+slug+'/'),
+])
+const referenceProducts = new Set([
+  'Basketball Uniform Solution', 'Soccer Uniform Solution', 'Training Wear Solution', 'Hoodie & Jacket Solution',
+  'League & Season Program', 'School & District Multi-Sport Program', 'Reseller Repeat-Order Program',
+  'Teamwear Package Solution', 'Private Label Teamwear Solution', 'Teamwear Solutions', 'Private Label Teamwear',
+  'OEM / ODM Teamwear', 'Soccer Jerseys', 'Soccer Uniforms', 'Running & Track Uniforms', 'Hoodies & Jackets',
+  'Warm-Up Wear', 'Training Sets', 'Teamwear Reorder', 'Full Teamwear', 'Teamwear Program',
+  ...PROJECT_SPORT_OPTIONS.flatMap(sport => [' Teamwear Program',' - Match Day',' - Warm-Up & Training',' - Off-Field & Travel'].map(suffix => sport + suffix)),
+  ...Array.from(referencePages).filter(path => path.startsWith('/products/') || path.startsWith('/custom-'))
+    .map(path => contextFromPage(path).product),
+])
+const referenceStyles = new Set([
+  'home-kit','away-kit','american-football-concept','baseball-uniform-concept','black-motion-training-set',
+  'elite-tech-hoodie','esports-jersey-concept','golf-polo-concept','navy-travel-set','pro-gear-bag',
+  'pro-training-tracksuit','rugby-jersey-concept','running-singlet-concept','storm-court-basketball-set',
+  'metro-blue-basketball-set','red-impact-basketball-set','training-tracksuit-concept','united-field-soccer-kit',
+  'navy-crest-soccer-kit','city-red-soccer-kit','volleyball-set-concept',
+])
 function fromQuery(search: string) {
   const q = new URLSearchParams(search)
-  return clean({product:q.get('product') || '',sport:q.get('sport') || '',style:q.get('style') || '',source:q.get('source') || '',buyerRole:q.get('buyerRole') as BuyerRoleHint || undefined})
+  const one = (key: string) => q.getAll(key).length === 1 ? q.get(key)! : ''
+  const source = publicSourcePath(one('source'))
+  return clean({
+    product: referenceProducts.has(one('product')) ? one('product') : '',
+    style: referenceStyles.has(one('style')) ? one('style') : '',
+    source: referencePages.has(source) ? source : '',
+    sport: one('sport'), buyerRole: one('buyerRole') as BuyerRoleHint,
+  })
 }
 
 export function contextFromPage(pathname: string, search = ''): InquiryContext {
@@ -73,8 +113,10 @@ export function contextualInquiryHref(href: string, context: Partial<InquiryCont
     style:explicit.style || base.style, source:explicit.source || base.source,
     buyerRole:explicit.buyerRole || base.buyerRole,
   })
-  const attributionQuery = googleAdsAttributionQuery(context.adsAttribution)
-  if (!Object.values(merged).some(Boolean) && !attributionQuery.toString()) return href
+  const attributionQuery = googleAdsAttributionQuery({...sanitizeGoogleAdsAttribution(url),...context.adsAttribution})
+  if (!Object.values(merged).some(Boolean) && !attributionQuery.toString()) {
+    return url.search ? entry.path + '#' + entry.formAnchorId : href
+  }
   const query = new URLSearchParams()
   for (const [name,value] of [['product',merged.product],['sport',merged.sport],['style',merged.style],['source',merged.source],['buyerRole',merged.buyerRole]] as const) if (value) query.set(name,value)
   attributionQuery.forEach((value,name) => query.set(name,value))

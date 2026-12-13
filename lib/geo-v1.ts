@@ -107,12 +107,19 @@ export function applyAboutGeoV1(page: CmsPage): CmsPage {
     ...(hasOperator ? [] : [operatorSection]),
     ...(hasProcess ? [] : [processSection]),
   ]
+  // Only the legacy claim rewrite repeats the new operator block. Keep the
+  // project's buyer list, images and any newer CMS wording intact.
+  const legacyIntro = GEO_V1.about.operatorSection.body + ' It supports B2B custom teamwear projects supporting '
+  const sections = page.sections.map((section) => {
+    if (normalizeText(section.title) !== 'project support for custom teamwear buyers' || !section.body?.startsWith(legacyIntro)) return section
+    return {...section, body: section.body.replace(legacyIntro, 'POXIOL helps ')}
+  })
 
   return {
     ...page,
     heading: GEO_V1.about.heading,
     description: GEO_V1.about.description,
-    sections: [...governedSections, ...page.sections],
+    sections: [...governedSections, ...sections],
   }
 }
 

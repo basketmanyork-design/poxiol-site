@@ -85,7 +85,7 @@ for (const schema of ['PageJsonLd', 'ServiceSchema', 'FAQSchema']) assert.match(
 assert.match(authoritySource, /schema=\{false\}/, 'Authority visible FAQ and JSON-LD must share one array.')
 assert.match(authoritySource, /cmsProductionMediaToV8Assets/, 'Authority pages must only use verified CMS production media.')
 
-const {PHASE4_BASKETBALL, PHASE4_AUTHORITY_PAGES, getPhase4AuthorityPage} = await import('../lib/v8/phase4.ts')
+const {PHASE4_BASKETBALL, PHASE4_AUTHORITY_PAGES, getPhase4AuthorityPage, getPhase4BasketballFaqs} = await import('../lib/v8/phase4.ts')
 assert.deepEqual(PHASE4_BASKETBALL.faqs.slice(-4).map((faq) => faq.question), [
   'Can teams order mixed sizes?',
   'Can names and numbers be customized?',
@@ -93,6 +93,32 @@ assert.deepEqual(PHASE4_BASKETBALL.faqs.slice(-4).map((faq) => faq.question), [
   'How long does production take?',
 ])
 assert.equal(new Set(PHASE4_BASKETBALL.faqs.map((faq) => faq.question)).size, PHASE4_BASKETBALL.faqs.length)
+// Legacy, GEO and CMS can each supply a different wording for this one topic.
+const printedRosterQuestions = [
+  'Can POXIOL customize names and numbers?',
+  'Can I customize player names and numbers?',
+  'Can basketball jerseys include custom names and numbers?',
+  'Can names and numbers be customized?',
+]
+const extraQuestion = 'How do I correct names and numbers after a roster change?'
+const merged = getPhase4BasketballFaqs([
+  ...printedRosterQuestions.map(question => ({question: ' ' + question.toUpperCase() + ' ', answer: 'stale'})),
+  {question: 'Can teams order mixed sizes?', answer: 'stale'},
+  {question: 'Can schools order youth and adult basketball sizes together?', answer: 'stale'},
+  {question: extraQuestion, answer: 'Share the revised roster.'},
+])
+const expectedEnd = PHASE4_BASKETBALL.faqs.slice(-4)
+assert.deepEqual(merged.slice(-4), expectedEnd, 'Keep the four required answers last, even with overlapping CMS questions')
+const rosterAliases = new Set(printedRosterQuestions.map(question => question.toLowerCase()))
+assert.equal(merged.filter(({question}) => rosterAliases.has(question.trim().toLowerCase())).length, 1)
+assert.equal(merged.some(faq => faq.answer === 'stale'), false)
+assert.equal(merged.find(({question}) => question === extraQuestion)?.answer, 'Share the revised roster.')
+for (const term of ['team names', 'player names', 'numbers', 'logos', 'colors', 'sponsor', 'original pattern designs', 'both sides', 'roster']) {
+  assert.ok(merged.at(-3)!.answer.toLowerCase().includes(term), 'Missing personalization detail ' + term)
+}
+for (const term of ['schools', 'youth and adult', 'plus sizes', 'quantity', 'reversible', 'shorts']) {
+  assert.ok(merged.at(-4)!.answer.toLowerCase().includes(term), 'Missing mixed-size detail ' + term)
+}
 assert.deepEqual(PHASE4_BASKETBALL.authorityLinks.map((item) => item.href), ['/manufacturing/', '/quality-control-process/', '/sample-order/'])
 assert.deepEqual(getPhase4AuthorityPage('manufacturing').processSteps.map((step) => step.title), ['Design Preparation', 'Material Selection', 'Printing', 'Cutting', 'Sewing', 'Inspection', 'Packing'])
 assert.deepEqual(getPhase4AuthorityPage('quality-control').processSteps.map((step) => step.title), ['Material Inspection', 'Printing Inspection', 'Sewing Inspection', 'Size Checking', 'Final Inspection', 'Packing Verification'])
@@ -149,6 +175,8 @@ if (outputMode) {
   const schemaFaqQuestions = basketballFaqSchema.mainEntity.map((item: {name: string}) => item.name)
 
   assert.deepEqual(schemaFaqQuestions, visibleFaqQuestions, 'Visible basketball FAQs and FAQPage schema must use the same merged data source.')
+  assert.deepEqual(schemaFaqQuestions.slice(-4), expectedEnd.map(faq => faq.question))
+  assert.deepEqual(schemaFaqQuestions.filter((question: string) => printedRosterQuestions.includes(question)), [expectedEnd[1].question])
   for (const faq of PHASE4_BASKETBALL.faqs.slice(-4)) {
     assert.ok(schemaFaqQuestions.includes(faq.question), `Basketball FAQ is missing required question: ${faq.question}`)
   }

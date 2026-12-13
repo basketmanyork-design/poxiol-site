@@ -1,3 +1,5 @@
+import {samplingAnswer} from './cms/sample-policy.ts'
+
 export type ResourcePageData = {
   slug: string;
   metaTitle: string;
@@ -111,6 +113,10 @@ export const resourcePages: ResourcePageData[] = [
     h1: "Custom Teamwear MOQ and Production Time Guide",
     intro: "MOQ and production time are two of the most common questions in custom teamwear sourcing. The answer depends on product type, fabric, printing method, quantity, size breakdown, customization details and factory schedule.",
     sections: [
+      {
+        title: "Sample Requests and Bulk Minimums",
+        content: samplingAnswer
+      },
       {
         title: "Factors That Affect MOQ",
         content: [

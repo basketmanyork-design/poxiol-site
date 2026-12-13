@@ -10,7 +10,7 @@ import type {StaticFaq} from '@/components/seo/CodeOwnedFaq'
 export const ABOUT_FAQS: StaticFaq[] = [
   {
     question: 'Who operates POXIOL?',
-    answer: 'POXIOL is a brand operated by Quanzhou Lanren Electronic Commerce Co., Ltd. Projects are handled as business-to-business custom teamwear work rather than retail sales.',
+    answer: 'Quanzhou Lanren Electronic Commerce Co., Ltd. operates the POXIOL brand. We handle business-to-business custom teamwear projects and do not offer retail sales.',
   },
   {
     question: 'What kinds of buyers does POXIOL work with?',

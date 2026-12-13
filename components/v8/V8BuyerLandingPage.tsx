@@ -17,6 +17,7 @@ import {ManufacturingTimeline} from './ManufacturingTimeline'
 import {QualityControl} from './QualityControl'
 import {SolutionCards} from './SolutionCards'
 import {V8Hero} from './V8Hero'
+import {PrivateLabelOptions} from './PrivateLabelOptions'
 import {getV8ProductionAssetsForPage} from '@/lib/real-production/registry.ts'
 import {RealProductGallery} from './RealProductGallery'
 import {getProductVisualizationsForPage} from '@/lib/product-visualization/registry.ts'
@@ -45,7 +46,11 @@ export function V8BuyerLandingPage({pageId}: {pageId: V8BuyerPageContent['pageId
       ]} />
 
       <Header />
-      <V8Hero config={config.hero} primary={page.finalCta} />
+      <V8Hero config={config.hero} primary={page.finalCta}>
+        {pageId === 'private-label-teamwear' ? (
+          <a href="#label-options" className="mt-4 inline-flex min-h-11 items-center font-bold text-[#B6FF00] underline underline-offset-4">See the label and packaging checklist</a>
+        ) : null}
+      </V8Hero>
 
       <section className="px-5 py-14 md:px-10 md:py-20 xl:px-20" aria-labelledby={`${pageId}-buyer-fit-title`}>
         <div className="mx-auto max-w-7xl rounded-3xl border border-neutral-200 bg-white p-7 shadow-sm md:p-10">
@@ -71,6 +76,8 @@ export function V8BuyerLandingPage({pageId}: {pageId: V8BuyerPageContent['pageId
         title={`A Clearer ${page.label} Workflow`}
         description="Use shared design, approval and production steps while keeping this buyer group's requirements clear."
       />
+
+      {pageId === 'private-label-teamwear' ? <PrivateLabelOptions /> : null}
 
       <ProductVisualizationSection
         assets={supportingVisualizations}

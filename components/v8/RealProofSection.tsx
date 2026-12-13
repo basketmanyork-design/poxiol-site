@@ -7,7 +7,7 @@ import {VerifiedProductionVideo} from './VerifiedProductionVideo'
 
 export type RealProofSlot = {category: ProductionAssetCategory; title: string; description?: string}
 
-export function RealProofSection({assets, slots, eyebrow, title, description, dark = false}: {assets: readonly V8MediaAsset[]; slots: readonly RealProofSlot[]; eyebrow: string; title: string; description: string; dark?: boolean}) {
+export function RealProofSection({id, assets, slots, eyebrow, title, description, dark = false}: {id?: string; assets: readonly V8MediaAsset[]; slots: readonly RealProofSlot[]; eyebrow: string; title: string; description: string; dark?: boolean}) {
   const publishableAssets = getPublicProofAssets(assets)
   const visibleSlots = slots.filter((slot) => publishableAssets.some((item) => item.stage === slot.category))
   if (!visibleSlots.length) return null
@@ -17,14 +17,14 @@ export function RealProofSection({assets, slots, eyebrow, title, description, da
   const descriptionClass = 'mt-2 leading-7 ' + (dark ? 'text-neutral-400' : 'text-neutral-600')
 
   return (
-    <section className={sectionClass}>
+    <section id={id} className={sectionClass}>
       <div className="mx-auto max-w-7xl">
         <SectionHeading eyebrow={eyebrow} title={title} subtitle={description} dark={dark} />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visibleSlots.map((slot) => {
             const asset = publishableAssets.find((item) => item.stage === slot.category)!
             return (
-              <article key={slot.category} className="min-w-0">
+              <article key={slot.category} id={id ? id + '-' + slot.category : undefined} className={id ? 'min-w-0 scroll-mt-32 rounded-3xl target:ring-2 target:ring-lime-600 target:ring-offset-4' : 'min-w-0'}>
                 {asset.kind === 'video' ? <VerifiedProductionVideo asset={asset} /> : <VerifiedMediaPlaceholder asset={asset} />}
                 <h3 className={headingClass}>{slot.title}</h3>
                 {slot.description ? <p className={descriptionClass}>{slot.description}</p> : null}

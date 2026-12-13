@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import path from 'node:path'
+import {attributedSlugs} from './helpers/geo-attributed-slugs.mjs'
 
 const root = process.cwd()
 const read = (relativePath) => readFileSync(path.join(root, relativePath), 'utf8')
@@ -37,15 +38,6 @@ const pages = {
   about: read('out/about/index.html'),
   basketball: read('out/products/basketball-uniforms/index.html'),
 }
-const attributedSlugs = [
-  'soccer-jersey-buying-guide',
-  'oem-vs-odm-sportswear',
-  'best-sportswear-fabrics',
-  'how-sublimation-printing-works-for-teamwear',
-  'how-to-choose-a-teamwear-manufacturer',
-  'custom-soccer-uniforms-for-academies',
-  'soccer-jersey-supplier-australia',
-]
 const attributedPages = Object.fromEntries(
   attributedSlugs.map((slug) => [slug, read(`out/${slug}/index.html`)]),
 )
@@ -86,11 +78,9 @@ for (const [name, html] of Object.entries(pages)) {
   assert.equal(new URL(canonicals[0], 'https://www.poxiol.com').host, 'www.poxiol.com', `${name} canonical host must be www.poxiol.com`)
 }
 
-const homeText = visibleText(pages.home)
-assert.ok(
-  homeText.includes('Custom Teamwear Built for Repeatable Team Orders'),
-  'homepage is missing the approved V8 H1',
-)
+// The active homepage uses HomepageOptimization, not the earlier hybrid hero.
+const homeHeading = pages.home.match(/<h1\b[^>]*id="home-hero-title"[^>]*>([\s\S]*?)<\/h1>/i)
+assert.equal(visibleText(homeHeading?.[1] || ''), 'Custom Teamwear for Teams, Clubs & Brands')
 
 const aboutText = visibleText(pages.about)
 for (const phrase of [
@@ -126,7 +116,8 @@ for (const phrase of [
 const approvedQuestions = [
   'Is POXIOL a manufacturer or trading company?',
   'Can small teams order custom basketball uniforms?',
-  'Can basketball jerseys include custom names and numbers?',
+  // Phase 4 answers the same question once after merging GEO, legacy and CMS data.
+  'Can names and numbers be customized?',
   'What information is needed for a custom uniform quote?',
 ]
 for (const question of approvedQuestions) assert.ok(basketballText.includes(question), `visible basketball FAQ is missing: ${question}`)
@@ -180,12 +171,16 @@ for (const [slug, html] of Object.entries(attributedPages)) {
 for (const html of [pages.home, pages.about, pages.basketball, ...Object.values(attributedPages)]) {
   assert.doesNotMatch(html, /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/u)
 }
-const productNodes = jsonLdNodes(pages.basketball).filter((node) => node?.['@type'] === 'Product')
-assert.ok(productNodes.length > 0, 'basketball page must expose Product JSON-LD')
-assert.ok(productNodes.every((node) => node.manufacturer === undefined))
+// Align with the Core Sports quote-only schema contract, including nested nodes.
+const basketballNodes = jsonLdNodes(pages.basketball)
+assert.equal(basketballNodes.filter(node => node['@type'] === 'Product').length, 0)
+assert.equal(basketballNodes.filter(node => node['@type'] === 'Service' && node.name === 'Custom Basketball Uniform Manufacturing').length, 1)
+for (const field of ['manufacturer', 'price', 'priceCurrency', 'availability', 'aggregateRating', 'review']) {
+  assert.ok(basketballNodes.every(node => !(field in node)), 'Unexpected basketball schema field ' + field)
+}
 
 const basketballFaqPages = jsonLdNodes(pages.basketball).filter((node) => node?.['@type'] === 'FAQPage')
-assert.ok(basketballFaqPages.length > 0, 'basketball page must expose FAQPage JSON-LD')
+assert.equal(basketballFaqPages.length, 1, 'basketball page must expose one FAQPage')
 const schemaQuestions = basketballFaqPages.flatMap((node) => node.mainEntity || []).map((item) => item.name)
 for (const question of approvedQuestions) assert.ok(schemaQuestions.includes(question), `FAQPage JSON-LD is missing: ${question}`)
 

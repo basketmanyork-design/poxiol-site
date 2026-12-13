@@ -3,7 +3,10 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
+// The two existing sport landings also use the same metadata contract.
 const TARGETS = [
+  ["/products/cricket-uniforms/", "app/products/cricket-uniforms/page.tsx", "static"],
+  ["/products/rugby-uniforms/", "app/products/rugby-uniforms/page.tsx", "static"],
   ["/products/", "app/products/page.tsx", "static"],
   ["/products/running-track-uniforms/", "app/products/running-track-uniforms/page.tsx", "static"],
   ["/products/warm-up-wear/", "app/products/warm-up-wear/page.tsx", "static"],
@@ -40,10 +43,10 @@ async function pageFiles(directory: string): Promise<string[]> {
   return files;
 }
 
-test("freezes exactly 19 unique Stage 2 route and source-file pairs", async () => {
-  assert.equal(TARGETS.length, 19);
-  assert.equal(new Set(TARGETS.map(([route]) => route)).size, 19);
-  assert.equal(new Set(TARGETS.map(([, file]) => file)).size, 19);
+test("freezes exactly 21 unique published route and source-file pairs", async () => {
+  assert.equal(TARGETS.length, 21);
+  assert.equal(new Set(TARGETS.map(([route]) => route)).size, 21);
+  assert.equal(new Set(TARGETS.map(([, file]) => file)).size, 21);
 
   for (const [route, file] of TARGETS) {
     assert.ok(route.startsWith("/") && route.endsWith("/"), `${route} must be canonical`);
@@ -62,7 +65,7 @@ test("the helper exports the exact root Twitter preservation contract", async ()
   );
 });
 
-test("all and only the 19 Stage 2 route sources adopt the helper and preserved Twitter", async () => {
+test("all and only the 21 published route sources adopt the helper and preserved Twitter", async () => {
   const targetFiles = new Set(TARGETS.map(([, file]) => file));
   for (const [, file] of TARGETS) {
     const source = await readFile(file, "utf8");

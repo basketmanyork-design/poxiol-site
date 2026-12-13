@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import Image from 'next/image'
+import {getPublicProofAssets} from '@/lib/v8/media'
 import {ContentViewTracker} from '@/components/analytics/ContentViewTracker'
 import {QualifiedExplanationNotice} from '@/components/evidence/QualifiedExplanationNotice'
 import {ProductGeoSections} from '@/components/sections/GeoV1Sections'
@@ -40,6 +42,7 @@ const heroQuoteCta = {
   label: 'Request a Basketball Quote',
   href: contextualInquiryHref('/get-quote/', {
     product: 'Basketball Uniforms',
+    sport: 'Basketball',
     source: '/products/basketball-uniforms/',
   }),
   description: PHASE4_BASKETBALL.primaryCta.description,
@@ -51,7 +54,17 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
   const faqs = getPhase4BasketballFaqs(data.faqs)
   const schemaFaqs = faqs.map(({question, answer}) => ({question, answer}))
   const geoDetails = resolveCoreSportGeoDetails('basketball', buildSportsProductGeoDetails(data))
-  const realProofMedia = getV8ProductionAssetsForSample('POXIOL-RP-001')
+  const realProofMedia = publicSectionDecision('basketball-sample-poxiol-rp-001') === 'EVIDENCE'
+    ? getPublicProofAssets(getV8ProductionAssetsForSample('POXIOL-RP-001'))
+    : []
+  const sampleLinks = [
+    {stage: 'full-set', label: 'Full set'},
+    {stage: 'fabric', label: 'Mesh'},
+    {stage: 'collar', label: 'V-neck'},
+  ].flatMap(({stage, label}) => {
+    const photo = realProofMedia.find(item => item.stage === stage && item.kind === 'image')
+    return photo ? [{photo, label}] : []
+  })
   const planningDecision = publicSectionDecision('solutions-planning')
 
   return (
@@ -65,9 +78,25 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
       <ServiceSchema name="Custom Basketball Uniform Manufacturing" description={coreSport.seoDescription} url={fullUrl} />
       <FAQSchema faqs={schemaFaqs} />
       <Header />
-      <V8Hero config={coreSport.hero} visualization={getProductVisualization('PV-BASK-001')} visualizationPage="/products/basketball-uniforms/" primary={heroQuoteCta} secondary={PHASE4_BASKETBALL.secondaryCta} />
+      <V8Hero config={coreSport.hero} visualization={getProductVisualization('PV-BASK-001')} visualizationPage="/products/basketball-uniforms/" primary={heroQuoteCta} secondary={PHASE4_BASKETBALL.secondaryCta}>
+        {sampleLinks.length > 0 && (
+          <nav aria-label="Finished basketball sample photos" className="mt-3 sm:mt-5">
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-neutral-300">Finished sample photos</p>
+            <div className="flex flex-wrap gap-2 sm:gap-4">
+              {sampleLinks.map(({photo, label}) => (
+                <a key={photo.id} href={'#basketball-sample-' + photo.stage} className="inline-flex min-h-12 items-center gap-2 rounded-lg text-sm font-bold hover:text-[#B6FF00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B6FF00]">
+                  <Image src={photo.url} alt="" width={48} height={48} className={'h-10 w-10 rounded-lg bg-white sm:h-12 sm:w-12 ' + (photo.stage === 'full-set' ? 'object-contain' : 'object-cover')} />
+                  {label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
+      </V8Hero>
 
-      <ProductGeoSections details={geoDetails} />
+      <BuyerDecisionPanel content={SEO033_BASKETBALL_CONTENT} />
+
+      <ProductGeoSections details={geoDetails} orderGuide />
 
       {planningDecision === 'QUALIFIED_EXPLANATION' ? (
         <section className="bg-white px-5 pb-6 md:px-10 xl:px-20" aria-label="Planning content limitation">
@@ -83,7 +112,13 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
         description="Review the complete basketball product scope before design and sample approval."
       />
 
-      <BuyerDecisionPanel content={SEO033_BASKETBALL_CONTENT} />
+      <RealProductGallery
+        id="basketball-sample"
+        assets={realProofMedia}
+        eyebrow="Finished Sample Photos"
+        title="Inspect the Jersey and Shorts"
+        description="These photos show one finished basketball sample. Check the mesh, V-neck, number placement and waistband. For a reversible design, request a sample showing both playing sides."
+      />
 
       <ProductVisualizationSection
         assets={BASKETBALL_VISUALIZATION_SEQUENCE}
@@ -93,8 +128,6 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
         description="These approved product visualizations present the same POXIOL basketball concept from the full set through garment and material details."
         layout="walkthrough"
       />
-
-      <RealProductGallery assets={realProofMedia} />
 
       <BuyerProblems
         items={PHASE4_BASKETBALL.problems}
@@ -116,7 +149,7 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
         description="Follow the approved workflow from the first idea through mockup, sample, production, quality control and shipment."
       />
 
-      <MockupToFinished assets={realProofMedia} />
+      {realProofMedia.some(item => item.stage === 'mockup') && <MockupToFinished assets={realProofMedia} />}
 
       <SampleApproval
         steps={PHASE4_BASKETBALL.sampleSteps}

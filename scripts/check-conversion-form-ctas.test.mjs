@@ -22,7 +22,7 @@ test('CRO pilot keeps existing choices and adds three exact contextual quote ent
   const [home, basketball, privateLabel, procurementForm] = await Promise.all([
     readFile('components/home-optimization/HomepageOptimization.tsx', 'utf8'),
     readFile('components/v8/BasketballV8LandingPage.tsx', 'utf8'),
-    readFile('app/customization/private-label/page.tsx', 'utf8'),
+    readFile('components/v8/PrivateLabelOptions.tsx', 'utf8'),
     readFile('components/forms/ProcurementContactForm.tsx', 'utf8'),
   ])
 
@@ -40,8 +40,8 @@ test('CRO pilot keeps existing choices and adds three exact contextual quote ent
 
   assert.match(privateLabel, />Request a Private Label Quote<\/PrimaryButton>/)
   assert.match(privateLabel, /product: 'Private Label Teamwear'/)
-  assert.match(privateLabel, /source: '\/customization\/private-label\/'/)
-  assert.match(privateLabel, /analyticsLocation="hero"/)
+  assert.match(privateLabel, /source: '\/private-label-teamwear\/'/)
+  assert.match(privateLabel, /analyticsLocation="product_section"/)
   assert.match(procurementForm, /Provide at least one contact method/, 'The progressive quote flow must retain alternative contact validation in its later contact step')
 })
 
@@ -49,7 +49,7 @@ test('CRO pilot renders each approved contextual quote entry exactly once', asyn
   const cases = [
     {route: '/', label: 'Request a Quote', href: '/get-quote/?source=%2F#quote-form'},
     {route: '/products/basketball-uniforms/', label: 'Request a Basketball Quote', href: '/get-quote/?product=Basketball+Uniforms&sport=Basketball&source=%2Fproducts%2Fbasketball-uniforms%2F#quote-form'},
-    {route: '/customization/private-label/', label: 'Request a Private Label Quote', href: '/get-quote/?product=Private+Label+Teamwear&source=%2Fcustomization%2Fprivate-label%2F#quote-form'},
+    {route: '/private-label-teamwear/', label: 'Request a Private Label Quote', href: '/get-quote/?product=Private+Label+Teamwear&source=%2Fprivate-label-teamwear%2F#quote-form'},
   ]
 
   for (const item of cases) {

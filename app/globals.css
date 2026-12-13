@@ -13,6 +13,18 @@ body { margin: 0; background: #050505; color: #111; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Keep the same consent controls available alongside the inquiry privacy link. */
+[data-inquiry-preferences] .poxiol-analytics-preferences {
+  position: static;
+  margin-top: 1rem;
+  max-width: 100%;
+}
+[data-inquiry-preferences] .poxiol-analytics-preferences > p { display: block; }
+[data-inquiry-preferences] .poxiol-analytics-preferences > div { flex-wrap: wrap; }
+body:has([data-inquiry-preferences] > *) a.fixed[aria-label="Chat with our team on WhatsApp"] {
+  display: none;
+}
+
 @media (max-width: 767px) {
   body:has(.poxiol-mobile-menu-open) .poxiol-mobile-cta,
   body:has(.poxiol-mobile-menu-open) .poxiol-analytics-preferences { display: none; }

@@ -112,9 +112,9 @@ const pageDefinitions = [
       {id: 'private-repeat', title: 'Repeat manufacturing needs consistency', description: 'Reconfirm specifications, materials, quantity and timing for each new production run.'},
     ],
     solutions: [
-      {id: 'private-oem', title: 'OEM Specification Review', audience: 'For brand-owned collections', description: 'Prepare confirmed product, construction, artwork and customization requirements.', href: '/customization/private-label/', ctaLabel: 'Review Private Label Options'},
+      {id: 'private-oem', title: 'OEM Specification Review', audience: 'For brand-owned collections', description: 'Check what to supply for neck labels, care instructions, hangtags and barcodes before sampling.', href: '#label-options', ctaLabel: 'Review Private Label Options'},
       {id: 'private-packaging', title: 'Labels and Packaging', audience: 'For brand presentation', description: 'Confirm available label and packaging options during project consultation.', href: '/customization/custom-packaging/', ctaLabel: 'Review Packaging'},
-      {id: 'private-manufacturing', title: 'Repeat Manufacturing Plan', audience: 'For ongoing supply', description: 'Reconfirm the approved project details and current production requirements before each run.', href: '/manufacturing/', ctaLabel: 'See Manufacturing'},
+      {id: 'private-manufacturing', title: 'Repeat Manufacturing Plan', audience: 'For ongoing supply', description: 'Reuse the approved style reference and identify changes in sizes, quantities and packing.', href: '#reorders', ctaLabel: 'Prepare a Reorder'},
     ],
     finalCta: {id: 'get-quote', label: 'Discuss Your OEM Project', href: '/get-quote/', description: 'Share your client program, product brief, authorized brand assets, estimated quantity, packaging needs and target timeline for project review.'},
   },

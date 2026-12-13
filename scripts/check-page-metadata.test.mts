@@ -6,7 +6,14 @@ import { createPageMetadata } from "../lib/seo/page-metadata.ts";
 import { pseoPages } from "../lib/pseo.ts";
 
 const SITE_ORIGIN = "https://www.poxiol.com";
-const STAGE_ONE_SLUGS = [
+const PUBLISHED_SLUGS = [
+  "basketball-positions-explained",
+  "soccer-offside-rule-explained",
+  "baseball-positions-and-numbers-explained",
+  "what-the-a-and-c-mean-on-a-jersey",
+  "team-name-ideas-for-sports-clubs",
+  "volleyball-positions-explained",
+  "football-positions-explained",
   "soccer-jersey-buying-guide",
   "oem-vs-odm-sportswear",
   "best-sportswear-fabrics",
@@ -29,12 +36,12 @@ const STAGE_ONE_SLUGS = [
 ] as const;
 
 test("creates exact self-canonical Open Graph metadata for every pSEO page", () => {
-  assert.equal(pseoPages.length, 19);
+  assert.equal(pseoPages.length, 26);
   assert.deepEqual(
     pseoPages.map(({ slug }) => slug),
-    STAGE_ONE_SLUGS,
+    PUBLISHED_SLUGS,
   );
-  assert.equal(new Set(STAGE_ONE_SLUGS).size, 19);
+  assert.equal(new Set(PUBLISHED_SLUGS).size, 26);
 
   for (const page of pseoPages) {
     assert.ok(page.title.trim());

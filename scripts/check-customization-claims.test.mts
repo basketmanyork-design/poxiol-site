@@ -6,7 +6,7 @@ const pages = {
   fabric: readFileSync('app/customization/fabric-options/page.tsx', 'utf8'),
   decoration: readFileSync('app/customization/logo-name-number/page.tsx', 'utf8'),
   packaging: readFileSync('app/customization/custom-packaging/page.tsx', 'utf8'),
-  privateLabel: readFileSync('app/customization/private-label/page.tsx', 'utf8'),
+  privateLabel: readFileSync('components/v8/PrivateLabelOptions.tsx', 'utf8'),
 }
 
 test('customization pages render only approved project-specific claims', () => {

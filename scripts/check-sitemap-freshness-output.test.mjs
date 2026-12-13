@@ -9,7 +9,7 @@ const entries = new Map(
 )
 
 test('generated sitemap publishes route-specific content freshness', () => {
-  assert.equal(entries.get('/about/'), '2026-09-13T00:00:00.000Z')
+  assert.equal(entries.get('/about/'), '2026-12-13T00:00:00.000Z')
   assert.equal(entries.get('/soccer-jersey-supplier-australia/'), '2026-09-13T00:00:00.000Z')
   assert.equal(entries.get('/privacy-policy/'), '2026-11-16T00:00:00.000Z')
   assert.equal(entries.get('/basketball-positions-explained/'), '2026-11-16T00:00:00.000Z')

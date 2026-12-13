@@ -9,22 +9,12 @@ import {
   resolveSportsFaqs,
 } from '../lib/geo-v1.ts'
 import {POXIOL_PUBLISHER, pseoPages} from '../lib/pseo.ts'
+import {ABOUT_FAQS} from '../lib/static-faqs.ts'
+import {attributedSlugs} from './helpers/geo-attributed-slugs.mjs'
 
 assert.equal(POXIOL_PUBLISHER, 'POXIOL')
 const attributedPages = pseoPages.filter((page) => page.publisher === POXIOL_PUBLISHER)
-assert.equal(attributedPages.length, 7)
-assert.deepEqual(
-  attributedPages.map((page) => page.slug),
-  [
-    'soccer-jersey-buying-guide',
-    'oem-vs-odm-sportswear',
-    'best-sportswear-fabrics',
-    'how-sublimation-printing-works-for-teamwear',
-    'how-to-choose-a-teamwear-manufacturer',
-    'custom-soccer-uniforms-for-academies',
-    'soccer-jersey-supplier-australia',
-  ],
-)
+assert.deepEqual(attributedPages.map((page) => page.slug), attributedSlugs)
 const publicPseoData = JSON.stringify(pseoPages)
 for (const name of ['David Zhang', 'Sarah Miller', 'Michael Chen']) {
   assert.doesNotMatch(publicPseoData, new RegExp(name))
@@ -120,6 +110,22 @@ assert.equal(about.seo.title, 'Existing SEO title')
 const reappliedAbout = applyAboutGeoV1(about)
 assert.equal(reappliedAbout.sections.filter((section) => section.title === 'Brand Operator').length, 1)
 assert.equal(reappliedAbout.sections.filter((section) => section.title === 'Manufacturing Process').length, 1)
+
+const projectSupport = {
+  type: 'imageText' as const,
+  title: 'Project support for custom teamwear buyers',
+  body: GEO_V1.about.operatorSection.body + ' It supports B2B custom teamwear projects supporting clubs, schools and sportswear brands.',
+  facts: ['B2B teamwear focus'],
+}
+const editorial = {...projectSupport, body: 'Editorial copy for project coordination.'}
+const aboutWithSupport = applyAboutGeoV1({...about, sections: [projectSupport, editorial]})
+assert.deepEqual(aboutWithSupport.sections[2], {...projectSupport, body: 'POXIOL helps clubs, schools and sportswear brands.'})
+assert.equal(aboutWithSupport.sections[3], editorial)
+assert.deepEqual(applyAboutGeoV1(aboutWithSupport), aboutWithSupport)
+const operatorAnswer = ABOUT_FAQS.find(item => item.question === 'Who operates POXIOL?')?.answer
+assert.ok(operatorAnswer?.includes(GEO_V1.operator.name))
+assert.ok(!operatorAnswer?.includes(GEO_V1.about.operatorSection.body))
+assert.match(operatorAnswer || '', /business-to-business custom teamwear/)
 
 const aboutWithProcess = applyAboutGeoV1({
   ...about,

@@ -13,5 +13,5 @@ export function useInquiryContext() {
   const adsAttribution = query.pathname === pathname && query.href
     ? sanitizeGoogleAdsAttribution(new URL(query.href), context.source)
     : {}
-  return {...context, adsAttribution}
+  return {...context, adsAttribution, queryReady: query.pathname === pathname}
 }

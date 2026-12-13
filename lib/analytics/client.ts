@@ -20,7 +20,9 @@ const viewedFormSteps = new Set<string>()
 function safeStorage(storage: Storage | undefined, key: string): AnalyticsAttribution {
   if (!storage) return {}
   try {
-    const stored = JSON.parse(storage.getItem(key) || '{}') as AnalyticsAttribution
+    const raw = storage.getItem(key)
+    if (!raw) return {}
+    const stored = JSON.parse(raw) as AnalyticsAttribution
     const landingPage = stored.landing_page
       ? new URL(stored.landing_page, 'https://www.poxiol.com').pathname
       : undefined
@@ -38,9 +40,13 @@ function safeStorage(storage: Storage | undefined, key: string): AnalyticsAttrib
 
 function currentAttribution(): AnalyticsAttribution {
   if (typeof window === 'undefined') return {}
-  const first = safeStorage(window.localStorage, firstTouchKey)
-  const session = safeStorage(window.sessionStorage, sessionTouchKey)
-  return {...first, ...session}
+  try {
+    const first = safeStorage(window.localStorage, firstTouchKey)
+    const session = safeStorage(window.sessionStorage, sessionTouchKey)
+    return {...first, ...session}
+  } catch {
+    return {}
+  }
 }
 
 export function captureAttribution() {
@@ -49,13 +55,18 @@ export function captureAttribution() {
   const safe = sanitizeEventParams(attribution)
   if (!Object.keys(safe).length) return
   try {
-    const existingFirstTouch = safeStorage(window.localStorage, firstTouchKey)
+    const existingFirstTouch = sanitizeEventParams(safeStorage(window.localStorage, firstTouchKey))
     if (Object.keys(existingFirstTouch).length) {
-      window.localStorage.setItem(firstTouchKey, JSON.stringify(sanitizeEventParams(existingFirstTouch)))
+      window.localStorage.setItem(firstTouchKey, JSON.stringify(existingFirstTouch))
     } else {
       window.localStorage.setItem(firstTouchKey, JSON.stringify(safe))
     }
-    window.sessionStorage.setItem(sessionTouchKey, JSON.stringify(safe))
+    // Contextual links use native navigation. Keep the original landing path on
+    // a same-site handoff; an external or unknown visit gets its own attribution.
+    const previous = sanitizeEventParams(safeStorage(window.sessionStorage, sessionTouchKey))
+    const referrer = window.document?.referrer
+    const internal = referrer && new URL(referrer).origin === new URL(window.location.href).origin
+    window.sessionStorage.setItem(sessionTouchKey, JSON.stringify(internal && previous.landing_page ? previous : safe))
   } catch {
     // Storage denial must never block navigation or forms.
   }
@@ -129,6 +140,7 @@ export function trackSampleApplicationSubmitted(context: LeadEventContext, submi
 }
 
 export function trackFormStepView(context: LeadEventContext, step: FormStep, details?: FormEventDetails) {
+  if (typeof window === 'undefined' || !window.__poxiolAnalyticsEnabled || !window.gtag) return
   const key = `${context.form_id}:${typeof window === 'undefined' ? '' : window.location.pathname}:${step}`
   if (viewedFormSteps.has(key)) return
   viewedFormSteps.add(key)

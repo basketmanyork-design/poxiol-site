@@ -67,15 +67,40 @@ test('analytics sanitizer permits governance keys and still removes private fiel
   })
 })
 
-test('quote funnel context accepts only the three pilot origins and two controlled products', () => {
+test('quote funnel includes the reviewed buying paths and excludes unrelated paths and free text', () => {
   assert.equal(normalizeFormOriginPage('/'), '/')
   assert.equal(normalizeFormOriginPage('/products/basketball-uniforms/'), '/products/basketball-uniforms/')
   assert.equal(normalizeFormOriginPage('/customization/private-label/'), '/customization/private-label/')
-  assert.equal(normalizeFormOriginPage('/products/soccer-jerseys/'), undefined)
+  for (const path of ['/products/soccer-jerseys/', '/private-label-teamwear/', '/oem-odm/', '/guides/custom-basketball-uniform-cost-factors/']) {
+    assert.equal(normalizeFormOriginPage(path), path)
+    assert.equal(normalizeFormOriginPage(path + '?q=private'), undefined)
+  }
+  assert.equal(normalizeFormOriginPage('/products/unknown/'), undefined)
   assert.equal(normalizeFormOriginPage('buyer@example.com'), undefined)
   assert.equal(normalizeAnalyticsEntryProduct('Basketball Uniforms'), 'Basketball Uniforms')
   assert.equal(normalizeAnalyticsEntryProduct('Private Label Teamwear'), 'Private Label Teamwear')
+  assert.equal(normalizeAnalyticsEntryProduct('Soccer Uniforms'), 'Soccer Uniforms')
+  assert.equal(normalizeAnalyticsEntryProduct('OEM / ODM Teamwear'), 'OEM / ODM Teamwear')
+  assert.equal(normalizeAnalyticsEntryProduct('Soccer Uniforms plus free text'), undefined)
   assert.equal(normalizeAnalyticsEntryProduct('buyer@example.com'), undefined)
+})
+
+test('native quote navigation retains the external landing page and campaign without internal query data', () => {
+  const values = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+    removeItem: (key: string) => values.delete(key),
+  }
+  const location = {href: 'https://www.poxiol.com/products/soccer-jerseys/?utm_source=google&utm_medium=cpc&term=private'}
+  const client = loadAnalyticsClient({location, localStorage: storage, sessionStorage: storage, document: {referrer: 'https://google.com/search?q=private'}})
+  client.captureAttribution()
+  location.href = 'https://www.poxiol.com/get-quote/?source=/products/soccer-jerseys/'
+  const handoff = loadAnalyticsClient({location, localStorage: storage, sessionStorage: storage, document: {referrer: 'https://www.poxiol.com/products/soccer-jerseys/'}})
+  handoff.captureAttribution()
+  assert.deepEqual(JSON.parse(values.get('poxiol.analytics.session-touch') || '{}'), {
+    landing_page: '/products/soccer-jerseys/', utm_source: 'google', utm_medium: 'cpc',
+  })
 })
 
 test('step events are governed, privacy-safe, and step views dedupe by lifecycle', () => {
@@ -130,6 +155,20 @@ test('step events are no-ops without consent or gtag', () => {
     const client = loadAnalyticsClient(window)
     assert.doesNotThrow(() => client.trackFormStepView(context, 'products', {origin_page: '/'}))
   }
+})
+
+test('a skipped step while analytics is unavailable cannot consume the later consented view', () => {
+  const calls: unknown[][] = []
+  const browser = {__poxiolAnalyticsEnabled: false, gtag: (...args: unknown[]) => calls.push(args), location: {pathname: '/get-quote/'}}
+  const client = loadAnalyticsClient(browser)
+  const context = createLeadEventContext('factory_quote_form', 'Get Quote Conversion')
+  client.trackFormStepView(context,'products')
+  assert.equal(calls.length,0)
+  browser.__poxiolAnalyticsEnabled = true
+  client.trackFormStepView(context,'products',{entry_product:'Soccer Uniforms'})
+  client.trackFormStepView(context,'products',{entry_product:'Soccer Uniforms'})
+  assert.equal(calls.length,1)
+  assert.equal((calls[0][2] as Record<string,string>).entry_product,'Soccer Uniforms')
 })
 
 test('landing attribution keeps pathname and approved UTM keys only', () => {

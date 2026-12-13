@@ -38,13 +38,13 @@ export function HomepageGeoEntitySections({showCustomerSegments = true}: {showCu
   )
 }
 
-export function ProductGeoSections({details}: {details: GeoProductDetails}) {
+export function ProductGeoSections({details, orderGuide = false}: {details: GeoProductDetails; orderGuide?: boolean}) {
   return (
     <>
       <section className="border-b border-neutral-200 bg-white px-5 py-16 text-neutral-950 md:px-10 md:py-24 xl:px-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
-            eyebrow="GEO Product Summary"
+            eyebrow={orderGuide ? 'Ordering essentials' : 'GEO Product Summary'}
             title="Product Overview"
             subtitle="Confirmed product and sourcing information for custom teamwear buyers."
           />
@@ -62,16 +62,18 @@ export function ProductGeoSections({details}: {details: GeoProductDetails}) {
       <section className="border-b border-neutral-200 bg-neutral-100 px-5 py-16 text-neutral-950 md:px-10 md:py-24 xl:px-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
-            eyebrow="Confirmed Fields"
+            eyebrow={orderGuide ? 'Before sampling' : 'Confirmed Fields'}
             title="Technical Specifications"
-            subtitle="Project-specific values remain clearly marked until they are confirmed during consultation."
+            subtitle={orderGuide ? 'Ask us to confirm the fabric, print method and size range for your design. Check sample terms and bulk minimums separately.' : 'Project-specific values remain clearly marked until they are confirmed during consultation.'}
           />
           <div className="overflow-x-auto rounded-[2rem] border border-neutral-200 bg-white">
-            <table className="w-full min-w-[620px] border-collapse text-left">
+            <table className={orderGuide
+              ? 'w-full table-fixed border-collapse text-left [overflow-wrap:anywhere] max-sm:[&_td]:px-3 max-sm:[&_th]:px-3'
+              : 'w-full min-w-[620px] border-collapse text-left'}>
               <thead>
                 <tr className="border-b border-neutral-200 bg-neutral-50">
                   <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">Specification</th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">Confirmed Detail</th>
+                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">{orderGuide ? 'Order details' : 'Confirmed Detail'}</th>
                 </tr>
               </thead>
               <tbody>

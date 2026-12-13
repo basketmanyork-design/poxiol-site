@@ -157,7 +157,10 @@ export default async function OEMPage() {
         <div className="mx-auto max-w-4xl text-center">
           <SectionHeading eyebrow="Service Overview" title="Teamwear Development Support" center />
           <p className="mt-8 text-xl text-neutral-600 leading-relaxed">
-            POXIOL supports buyers who want more than a one-time team order. Whether you are building a new teamwear brand, expanding an online uniform catalog or preparing a multi-sport collection for regional buyers, we provide the manufacturing foundation for your growth.
+            Have a finished specification? Send your tech pack, artwork and size chart for OEM review. If you need to develop a range together, start with your target market, sport and reference styles for ODM review.
+          </p>
+          <p className="mt-5 text-lg leading-8 text-neutral-700">
+            Compare <Link className="font-bold underline decoration-lime-600 underline-offset-4" href="/products/basketball-uniforms/">basketball uniform options</Link> and <Link className="font-bold underline decoration-lime-600 underline-offset-4" href="/products/soccer-jerseys/">soccer kit configurations</Link> before listing the items in each set.
           </p>
         </div>
       </section>
@@ -210,7 +213,7 @@ export default async function OEMPage() {
               </div>
               <h2 className="text-4xl font-black mb-6 uppercase tracking-tight">OEM Support</h2>
               <p className="text-xl text-neutral-400 leading-relaxed mb-8">
-                Suitable when the buyer already has a product concept, reference style, logo, design file or brand direction. We turn that direction into a custom teamwear product.
+                Mark the details that must match your specification and any changes you can accept. Share your <Link className="text-lime-400 underline underline-offset-4" href="/private-label-teamwear/#label-options">label and packaging requirements</Link> with the artwork.
               </p>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {["Private Label Uniforms", "Design Adaptation", "Logo/Label Placement", "Color Direction", "Bulk Production", "Product Sets"].map((item, idx) => (
@@ -226,7 +229,7 @@ export default async function OEMPage() {
               </div>
               <h2 className="text-4xl font-black mb-6 uppercase tracking-tight">ODM Support</h2>
               <p className="text-xl text-black/80 leading-relaxed mb-8">
-                Suitable when the buyer wants POXIOL to help develop product concepts, design direction or teamwear collection structure.
+                Identify which garments, fabrics and fits are still open. Agree on a reference style and a mockup, then decide which details to test on a physical sample.
               </p>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {["Original Concepts", "Range Planning", "Category Expansion", "Fabric Suggestions", "Collection Mockups", "Sample Development"].map((item, idx) => (
@@ -261,6 +264,9 @@ export default async function OEMPage() {
       <section className="px-5 py-24 md:px-10 md:py-32 xl:px-20 bg-neutral-100 text-black overflow-hidden relative">
         <div className="mx-auto max-w-7xl relative z-10">
           <SectionHeading eyebrow="The Development Journey" title="OEM/ODM Workflow" center />
+          <p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-8 text-neutral-700">
+            Agree on <Link href="/quality-control-process/" className="font-bold underline decoration-lime-600 underline-offset-4">quality checks</Link> before production. Keep the approved style, artwork and packing list as a <Link href="/private-label-teamwear/#reorders" className="font-bold underline decoration-lime-600 underline-offset-4">reference for repeat orders</Link>.
+          </p>
           <div className="mt-20 grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
             {workflow.map((step, idx) => (
               <div key={idx} className="relative group p-10 rounded-[2.5rem] bg-white transition hover:bg-neutral-900 hover:text-white">

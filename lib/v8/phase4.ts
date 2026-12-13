@@ -8,13 +8,13 @@ const requiredBasketballFaqs: readonly V8FaqItem[] = [
   {
     id: 'basketball-mixed-sizes-v8',
     question: 'Can teams order mixed sizes?',
-    answer: 'Yes. Share the roster and available size breakdown so youth and adult sizes can be confirmed for the same team project.',
+    answer: 'Yes. Clubs, schools and academies can mix youth and adult sizes in one basketball order. Send the quantity per jersey and shorts size, flag any plus sizes and check the size chart. For reversible jerseys, tell us if the shorts also need two playable sides.',
     pageIds: ['basketball'],
   },
   {
     id: 'basketball-custom-names-numbers-v8',
     question: 'Can names and numbers be customized?',
-    answer: 'Yes. Team names, player names, numbers, logos and approved graphics can be included after the roster and artwork requirements are confirmed.',
+    answer: 'Yes. Send the roster with team names, player names, numbers and sizes. Include team colors and any logos, sponsor graphics or original pattern designs you have permission to use. For reversible jerseys, check spelling, number placement and contrast on both sides before approving the sample.',
     pageIds: ['basketball'],
   },
   {
@@ -40,7 +40,7 @@ export const PHASE4_BASKETBALL = {
   customization: [
     {id: 'basketball-artwork', title: 'Team Artwork and Colors', audience: 'Identity control', description: 'Confirm team colors, logos, graphics and placement through the mockup workflow.', href: '/customization/', ctaLabel: 'Review Customization'},
     {id: 'basketball-personalization', title: 'Names and Numbers', audience: 'Roster customization', description: 'Prepare the approved player list with names, numbers and size requirements.'},
-    {id: 'basketball-product-format', title: 'Jerseys, Shorts and Team Sets', audience: 'Product planning', description: 'Choose the product combination required for games, training or a complete team program.'},
+    {id: 'basketball-product-format', title: 'Jerseys, Shorts and Team Sets', audience: 'Product planning', description: 'List practice jerseys separately. For warm-up shirts or tearaway pants, send a reference so we can check options and quote them separately.', href: '/products/training-wear/', ctaLabel: 'Explore Training Wear'},
     {id: 'basketball-labels', title: 'OEM and Private Label Options', audience: 'Brands and distributors', description: 'Confirm available label and packaging requirements during project consultation.', href: '/private-label-teamwear/', ctaLabel: 'Review Private Label'},
   ] as readonly V8ContentCard[],
   sampleSteps: [
@@ -59,16 +59,26 @@ export const PHASE4_BASKETBALL = {
 } as const
 
 export function getPhase4BasketballFaqs(existing: readonly {question: string; answer: string}[]): V8FaqItem[] {
-  const seen = new Set<string>()
-  return [
+  // Reserve the final four answers before merging CMS and legacy data. Only
+  // collapse known aliases on this page, never other roster-related questions.
+  const keyFor = (question: string) => question.trim().toLowerCase().replace(/\s+/g, ' ')
+  const seen = new Set([
+    ...requiredBasketballFaqs.map(faq => keyFor(faq.question)),
+    'can i customize player names and numbers?',
+    'can poxiol customize names and numbers?',
+    'can basketball jerseys include custom names and numbers?',
+    'can schools order youth and adult basketball sizes together?',
+  ])
+  const otherFaqs = [
     ...existing.map((faq, index) => ({id: `basketball-existing-${index}`, ...faq, pageIds: ['basketball'] as const})),
     ...PHASE4_BASKETBALL.faqs,
   ].filter((faq) => {
-    const key = faq.question.trim().toLowerCase()
+    const key = keyFor(faq.question)
     if (seen.has(key)) return false
     seen.add(key)
     return true
   })
+  return [...otherFaqs, ...requiredBasketballFaqs]
 }
 
 type AuthorityPageContent = {

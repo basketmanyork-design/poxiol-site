@@ -63,20 +63,27 @@ assert.equal(classifyOutboundLink('mailto:sales@example.com'), 'email_click')
 assert.equal(classifyOutboundLink('https://wa.me/861234567890'), 'whatsapp_click')
 assert.equal(classifyOutboundLink('https://example.alibaba.com/store'), 'alibaba_click')
 assert.equal(classifyOutboundLink('/products/'), null)
+assert.equal(classifyOutboundLink('https://evil.example/?to=wa.me/123'), null)
+assert.equal(classifyOutboundLink('https://unrelated-alibaba.com/'), null)
 
-for (const origin of ['/', '/products/basketball-uniforms/', '/customization/private-label/']) {
+// Cover the current buying paths and keep the legacy private-label origin for old links.
+for (const origin of ['/', '/products/basketball-uniforms/', '/customization/private-label/', '/products/soccer-jerseys/', '/private-label-teamwear/', '/oem-odm/', '/guides/custom-basketball-uniform-cost-factors/']) {
   assert.equal(normalizeFormOriginPage(origin), origin)
 }
-for (const origin of ['/get-quote/', '/products/soccer-jerseys/', 'https://evil.example/', 'buyer@example.com']) {
+for (const origin of ['/get-quote/', '/products/soccer-jerseys/?q=private', '/products/soccer-jerseys/anything/', 'https://evil.example/', 'buyer@example.com']) {
   assert.equal(normalizeFormOriginPage(origin), undefined)
 }
-for (const product of ['Basketball Uniforms', 'Private Label Teamwear']) {
+for (const product of ['Basketball Uniforms', 'Soccer Uniforms', 'Private Label Teamwear', 'OEM / ODM Teamwear']) {
   assert.equal(normalizeAnalyticsEntryProduct(product), product)
 }
 for (const product of ['Soccer Kits', 'buyer@example.com', '+1 555 123 4567', 'free text']) {
   assert.equal(normalizeAnalyticsEntryProduct(product), undefined)
 }
 
+assert.deepEqual(sanitizeEventParams({
+  origin_page: '/private-label-teamwear/?q=private', entry_product: 'free text', page_path: '/contact/?q=private',
+  utm_source: 'https://example.org/secret', utm_campaign: 'a private search', utm_term: 'not allowed',
+}), {})
 assert.deepEqual(sanitizeEventParams({
   origin_page: '/products/basketball-uniforms/',
   entry_product: 'Basketball Uniforms',

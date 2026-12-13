@@ -3,10 +3,10 @@
   "source": {
     "publicSitemap": "https://www.poxiol.com/sitemap.xml",
     "publicSitemapSha256": "a44a142692f8b06474e21d65ffc55b2c3af2da60f9bd686c0db8a098762cf656",
-    "candidateSitemapSha256": "7549db902ffe1e9d527b64c439b0404a9162d18c4d44b72fc1a7513ff6e0f944",
+    "candidateSitemapSha256": "d24979aa51d2b1a6e3ce056859fb93126625affba94fb24ddf6d34e02e159f3c",
     "publicCount": 81,
     "candidateCount": 87,
-    "renderedCount": 104,
+    "renderedCount": 103,
     "legalStatus": "APPROVED",
     "contentSource": "sanity",
     "cmsListMode": "strict",

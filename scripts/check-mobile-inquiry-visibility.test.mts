@@ -40,10 +40,24 @@ test('every live inquiry form opts into mobile-bar avoidance', async () => {
   for (const file of [
     'components/forms/ContactForm.tsx',
     'components/forms/GeneralInquiryForm.tsx',
+    'components/forms/ProcurementContactForm.tsx',
   ]) {
     const source = await readFile(file, 'utf8')
     assert.match(source, /<form\b[^>]*data-inquiry-form/, `${file} must identify its live inquiry form`)
   }
+})
+
+test('live conversion forms keep consent choices available outside the keyboard and fixed layers', async () => {
+  for (const file of ['GeneralInquiryForm', 'ProcurementContactForm']) {
+    const form = await readFile(`components/forms/${file}.tsx`, 'utf8')
+    assert.match(form, /<form\b[^>]*data-clarity-mask="true"/, 'Mask rendered references, filenames and confirmation content too')
+    assert.match(form, /<PrivacyStatusLink[\s\S]*?<div data-inquiry-preferences/)
+  }
+  const provider = await readFile('components/analytics/AnalyticsProvider.tsx', 'utf8')
+  const css = await readFile('app/globals.css', 'utf8')
+  assert.match(provider, /createPortal\(choices, inlineChoices\)/)
+  assert.match(provider, /observer\.disconnect\(\)/)
+  assert.match(css, /\[data-inquiry-preferences\] \.poxiol-analytics-preferences \{\s*position: static/)
 })
 
 test('opened mobile menu uses a fully opaque surface', async () => {

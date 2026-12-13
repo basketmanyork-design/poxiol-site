@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Header, Footer, SectionHeading } from "@/components/ui";
 import StructuredData, { organizationSchema, websiteSchema } from "@/components/seo/StructuredData";
 import {FAQSchema} from "@/components/seo/GEOStructuredData";
+import { getPermanentRedirectSources } from "@/lib/release/redirect-sources";
 import { getArticles } from "@/lib/sanity/content";
 import { createPageMetadata, PRESERVED_ROOT_TWITTER_METADATA } from "@/lib/seo/page-metadata";
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
@@ -16,7 +17,9 @@ export const metadata = createPageMetadata({
 export default async function ResourcesPage() {
   const resourceArticles = await getArticles("resource");
   const resources = Array.from(new Map(resourceArticles.map((article) => [article.slug, article])).values());
-  const guides = await getArticles("guide");
+  // Match the guide hub. Merged articles already have a surviving resource or guide.
+  const retired = getPermanentRedirectSources();
+  const guides = (await getArticles("guide")).filter(article => !retired.has(`/guides/${article.slug}/`));
   return (
     <main className="bg-[#0A0A0A] text-white selection:bg-[#B6FF00] selection:text-black">
       <StructuredData data={[organizationSchema, websiteSchema]} />
@@ -25,8 +28,8 @@ export default async function ResourcesPage() {
       <section className="bg-neutral-950 px-5 py-20 md:px-10 md:py-28 xl:px-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading level="h1" eyebrow="Knowledge Center" title="Teamwear Knowledge & Buying Guides" subtitle="Our resources and guides are regularly updated with practical manufacturing insights." dark center />
-          <div className="mt-16 grid gap-6 md:grid-cols-3">
-            {[{ title: "Manufacturing Hub", href: "/manufacturing/", desc: "OEM & ODM production processes." }, { title: "Projects Gallery", href: "/projects/", desc: "Review project evidence and manufacturing scenarios." }, { title: "FAQ Center", href: "/faq/", desc: "Get answers to common questions." }].map((item) => (
+          <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[{ title: "Manufacturing Hub", href: "/manufacturing/", desc: "OEM & ODM production processes." }, { title: "Projects Gallery", href: "/projects/", desc: "Review project evidence and manufacturing scenarios." }, { title: "Quality Control", href: "/quality-control-process/", desc: "Check measurements, printing and packing." }, { title: "FAQ Center", href: "/faq/", desc: "Get answers to common questions." }].map((item) => (
               <Link key={item.title} href={item.href} className="group flex flex-col items-center rounded-3xl border border-lime-400/20 bg-lime-400/5 p-8 text-center transition hover:bg-lime-400/10">
                 <h3 className="text-xl font-black uppercase text-lime-400">{item.title}</h3>
                 <p className="mt-2 text-sm text-neutral-400">{item.desc}</p>

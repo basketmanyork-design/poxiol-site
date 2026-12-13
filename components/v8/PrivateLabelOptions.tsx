@@ -1,0 +1,46 @@
+import {PrimaryButton} from '@/components/ui'
+import {getApprovedClaimWording} from '@/lib/governance/claims'
+import {contextualInquiryHref} from '@/lib/inquiry-context'
+
+const options = [
+  ['Neck labels', 'Send authorized brand artwork, dimensions, label format and position. Check how the label sits against the collar on the sample.'],
+  ['Size labels', 'Provide the size chart and youth or adult size codes. Match each code to the garment and the size shown on the bag.'],
+  ['Care labels', 'Provide the required languages, care text, composition and country information for your market. Check the wording against the agreed fabric.'],
+  ['Hangtags and barcodes', 'Send both sides of the tag, any brand story and the barcode for each style and size. Check the printed code against your item list.'],
+  ['Packaging bags', 'Specify bag artwork, size stickers and whether to group pieces by team, size or style. Confirm quantities and packing instructions for each group.'],
+] as const
+
+export function PrivateLabelOptions() {
+  return (
+    <section id="label-options" tabIndex={-1} aria-labelledby="label-options-title" className="scroll-mt-32 bg-neutral-950 px-5 py-14 text-white md:px-10 md:py-20 xl:px-20">
+      <div className="mx-auto grid max-w-7xl gap-9 lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <div>
+          <p className="text-sm font-black uppercase tracking-widest text-[#B6FF00]">Private label options</p>
+          <h2 id="label-options-title" className="mt-4 text-3xl font-black uppercase leading-tight md:text-4xl">What should I send for a private-label teamwear sample?</h2>
+          <p className="mt-5 leading-7 text-neutral-200">Send the product, estimated quantities by style and artwork you have permission to use. Mark which labels and packaging you want to approve on the sample.</p>
+          <p className="mt-4 leading-7 text-neutral-300">{getApprovedClaimWording("private-label-review")}</p>
+        </div>
+        <dl className="divide-y divide-white/20 border-y border-white/20">
+          {options.map(([item, input]) => (
+            <div key={item} className="grid gap-2 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+              <dt className="font-black leading-6 text-[#B6FF00]">{item}</dt>
+              <dd className="leading-6 text-neutral-200">{input}</dd>
+            </div>
+          ))}
+        </dl>
+        <div id="reorders" tabIndex={-1} className="scroll-mt-32 lg:col-span-2">
+          <h3 className="text-xl font-black uppercase">Sample approval and repeat orders</h3>
+          <p className="mt-3 max-w-4xl leading-7 text-neutral-300">Ask for quantities and costs for each label, tag and bag in the quote. Approve the sample and final artwork before bulk production. For a reorder, send the approved style reference, revised sizes, quantities and required delivery date so we can recheck materials, costs and timing.</p>
+          <PrimaryButton
+            href={contextualInquiryHref('/get-quote/', {
+              product: 'Private Label Teamwear',
+              source: '/private-label-teamwear/',
+            })}
+            analyticsLocation="product_section"
+            className="mt-6"
+          >Request a Private Label Quote</PrimaryButton>
+        </div>
+      </div>
+    </section>
+  )
+}

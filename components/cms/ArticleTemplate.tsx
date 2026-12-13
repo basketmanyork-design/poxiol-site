@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import {getRedirectDestinations} from '@/lib/release/redirect-sources'
+import {contextualInquiryHref} from '@/lib/inquiry-context'
 import type {Metadata} from 'next'
 import {Header, Footer, PrimaryButton, SecondaryButton} from '@/components/ui'
 import type {CmsArticle} from '@/lib/cms/types'
@@ -105,8 +107,24 @@ export function ArticleJsonLd({article}: {article: CmsArticle}) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(graph).replace(/</g, '\\u003c')}} />
 }
 
+// Retired product variations now share one parent page. Keep each reference specific.
+const productReferences: Record<string, {label: string; fragment: string}> = {
+  '/products/basketball-uniforms-basketball-jerseys/': {label: 'Basketball jerseys', fragment: '#basketball-core-product-system-title'},
+  '/products/basketball-uniforms-basketball-shorts/': {label: 'Basketball shorts', fragment: '#basketball-sample-shorts-front'},
+  '/products/basketball-uniforms-reversible-jerseys/': {label: 'Reversible jersey options', fragment: '#basketball-order-planning-title'},
+  '/products/basketball-uniforms-full-team-sets/': {label: 'Basketball uniform sets', fragment: '#basketball-sample-full-set'},
+  '/products/soccer-jerseys-soccer-jerseys/': {label: 'Soccer jerseys and kits', fragment: '#club-kit-reference-title'},
+  '/products/training-wear-training-tops/': {label: 'Training tops', fragment: ''},
+}
+
 function LinkList({title, links}: {title: string; links: Array<{label: string; href: string}>}) {
-  const resolvedLinks = uniqueLinks(links)
+  const destinations = getRedirectDestinations()
+  const resolvedLinks = uniqueLinks(links.map(link => {
+    const destination = destinations.get(link.href)
+    if (!destination) return link
+    const product = productReferences[link.href]
+    return product ? {label: product.label, href: destination + product.fragment} : {...link, href: destination}
+  }))
   if (!resolvedLinks.length) return null
   return (
     <section className="rounded-[2rem] border border-neutral-200 bg-neutral-50 p-8 text-neutral-950">
@@ -135,11 +153,18 @@ function SectionContent({content}: {content: string | string[]}) {
   return <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-neutral-400"><SafeInternalText text={content} /></p>
 }
 
-function PortableTextContent({content}: {content: CmsPortableContent[]}) {
+const quoteTitle = 'What an Itemized Quotation Should Include'
+const quoteAnchor = {id: 'quote-breakdown', tabIndex: -1}
+
+function PortableTextContent({content, quoteIndex}: {content: CmsPortableContent[]; quoteIndex: number}) {
   return (
     <div className="space-y-8">
-      {content.map((node) => {
+      {content.map((node, index) => {
         if (node.kind === 'heading') {
+          if (index === quoteIndex) {
+            const Heading = node.level === 3 ? 'h3' : node.level === 4 ? 'h4' : 'h2'
+            return <Heading key={node.key} {...quoteAnchor} className="scroll-mt-28 text-3xl font-black uppercase tracking-tight text-white">{node.text}</Heading>
+          }
           if (node.level === 3) return <h3 key={node.key} className="text-2xl font-black tracking-tight text-white">{node.text}</h3>
           if (node.level === 4) return <h4 key={node.key} className="text-xl font-black tracking-tight text-white">{node.text}</h4>
           return <h2 key={node.key} className="pt-6 text-3xl font-black uppercase tracking-tight text-white">{node.text}</h2>
@@ -183,22 +208,33 @@ function PortableTextContent({content}: {content: CmsPortableContent[]}) {
 export function ArticleTemplate({article}: {article: CmsArticle}) {
   const base = basePathFor(article)
   const label = labelFor(article)
+  const costGuide = article.articleType === 'guide' && article.slug === 'custom-basketball-uniform-cost-factors'
+  const excerpt = article.excerpt || article.intro
+  const lead = costGuide && excerpt.startsWith('An accurate basketball uniform cost cannot be judged from a generic per-set question.')
+    ? 'Compare prices per jersey or per set. Check whether shorts, printing on both sides, sample fees and shipping are included.'
+    : excerpt
+  const portableContent = article.bodyBlocks?.length ? normalizePortableText(article.bodyBlocks) : []
+  // Only point at a heading in the body actually displayed. Sanity may replace either list.
+  const quoteIndex = !costGuide ? -1 : article.bodyBlocks?.length
+    ? portableContent.findIndex(node => node.kind === 'heading' && node.text.trim() === quoteTitle)
+    : article.sections.findIndex(section => section.title.trim() === quoteTitle)
+  const related = costGuide ? article.relatedArticles.filter(link =>
+    !['/#pricing', '#quote-breakdown'].includes(link.href)) : article.relatedArticles
   const clusterLinks = [
     {title: 'Related products', links: article.relatedProducts},
     {title: 'Related categories', links: article.relatedCategories},
     {title: 'Related case studies', links: article.relatedCaseStudies},
-    {title: 'Related articles', links: article.relatedArticles},
+    {title: 'Related articles', links: related},
   ]
   const hasClusters = clusterLinks.some((cluster) => cluster.links.length)
-  const portableContent = article.bodyBlocks?.length ? normalizePortableText(article.bodyBlocks) : []
 
   return (
     <main className="bg-[#0A0A0A] text-white selection:bg-[#B6FF00] selection:text-black">
       <ContentViewTracker event="guide_view" params={{content_type: article.articleType, content_slug: article.slug}} />
       <ArticleJsonLd article={article} />
       <Header />
-      <article className="mx-auto max-w-5xl px-5 py-20 md:px-10 md:py-32">
-        <nav className="mb-10 text-xs font-bold uppercase tracking-widest text-neutral-500" aria-label="Breadcrumb">
+      <article className={costGuide ? "mx-auto max-w-5xl px-5 py-8 md:px-10 md:py-16" : "mx-auto max-w-5xl px-5 py-20 md:px-10 md:py-32"}>
+        <nav className={`${costGuide ? "mb-5" : "mb-10"} text-xs font-bold uppercase tracking-widest text-neutral-500`} aria-label="Breadcrumb">
           <Link href="/" className="hover:text-lime-400">Home</Link>
           <span className="mx-3">/</span>
           <Link href={base} className="hover:text-lime-400">{label}</Link>
@@ -206,7 +242,7 @@ export function ArticleTemplate({article}: {article: CmsArticle}) {
 
         <p className="mb-6 text-sm font-black uppercase tracking-[0.2em] text-[#B6FF00]">{article.eyebrow}</p>
         <h1 className="text-4xl font-black uppercase leading-[1.05] tracking-tight md:text-6xl">{article.title}</h1>
-        <p className="mt-8 text-xl leading-8 text-neutral-300">{article.excerpt || article.intro}</p>
+        <p className={costGuide ? "mt-4 text-lg leading-7 text-neutral-200" : "mt-8 text-xl leading-8 text-neutral-300"}>{lead}</p>
 
         <div className="mt-8 flex flex-wrap gap-3 text-xs font-bold uppercase tracking-widest text-neutral-500">
           {article.author ? <span>By {article.author}</span> : null}
@@ -214,6 +250,15 @@ export function ArticleTemplate({article}: {article: CmsArticle}) {
           {article.publishedAt ? <time dateTime={article.publishedAt}>Published {article.publishedAt.slice(0, 10)}</time> : null}
           {article.updatedAt ? <time dateTime={article.updatedAt}>Updated {article.updatedAt.slice(0, 10)}</time> : null}
         </div>
+
+        {costGuide ? (
+          <div data-mobile-inquiry-hero className="mt-5 flex flex-wrap items-center gap-3">
+            {quoteIndex >= 0 ? <PrimaryButton className="w-full sm:w-auto" href="#quote-breakdown">View the Quote Breakdown</PrimaryButton> : null}
+            <SecondaryButton className="w-full sm:w-auto" href={contextualInquiryHref('/get-quote/#quote-form', {
+              product: 'Basketball Uniforms', sport: 'Basketball', source: '/guides/custom-basketball-uniform-cost-factors/',
+            })}>Request a Basketball Quote</SecondaryButton>
+          </div>
+        ) : null}
 
         {article.featuredImage ? (
           <figure className="mt-12">
@@ -224,9 +269,9 @@ export function ArticleTemplate({article}: {article: CmsArticle}) {
 
         <div className="mt-16 space-y-14">
           {article.bodyBlocks?.length ? (
-            <PortableTextContent content={portableContent} />
-          ) : article.sections.length ? article.sections.map((section) => (
-            <section key={section.title}>
+            <PortableTextContent content={portableContent} quoteIndex={quoteIndex} />
+          ) : article.sections.length ? article.sections.map((section, index) => (
+            <section key={section.title} {...(index === quoteIndex ? {...quoteAnchor, className: 'scroll-mt-28'} : {})}>
               <h2 className="text-3xl font-black uppercase tracking-tight text-white">{section.title}</h2>
               <SectionContent content={section.content} />
             </section>

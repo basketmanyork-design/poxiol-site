@@ -37,6 +37,12 @@ assert.equal(existsSync(path.join(root, 'components/core-sports/CoreSportLanding
 
 const coreSource = read('lib/core-sports.ts')
 const compositionSource = read('components/core-sports/CoreSportLandingPage.tsx')
+const specTable = read('components/sections/GeoV1Sections.tsx')
+const sharedHero = read('components/v8/V8Hero.tsx')
+assert.match(sharedHero, /data-mobile-inquiry-hero=\{[^}]+\}[^>]*>\s*<PrimaryButton/, 'A visible sports CTA group must suppress the duplicate mobile inquiry bar')
+const sportsHero = read('components/sports/SportsLandingPage.tsx')
+assert.match(sportsHero, /data-mobile-inquiry-hero=\{[^}]+\}[^>]*>\s*<PrimaryButton/, 'Training wear inquiries must not be hidden by cookie and quick-action bars')
+assert.ok(specTable.includes('table-fixed') && specTable.includes('[overflow-wrap:anywhere]'), 'Narrow sports tables must wrap both columns within the viewport')
 for (const owner of owners) {
   assert.ok(coreSource.includes(owner.route), 'Missing canonical owner: ' + owner.route)
   assert.match(read(owner.file), /CoreSport|BasketballV8LandingPage/, owner.route + ' must use the approved reusable composition.')
@@ -56,10 +62,21 @@ assert.doesNotMatch(soccerSource, /basketball/i, 'Soccer data must not contain B
 
 const {getCoreSport} = await import('../lib/core-sports.ts')
 const soccer = getCoreSport('soccer')
+const {SEO033_BASKETBALL_CONTENT} = await import('../lib/seo-growth/seo-033-content.ts')
+const orderText = JSON.stringify(SEO033_BASKETBALL_CONTENT).toLowerCase()
+for (const term of ['jersey only', 'reversible shorts', 'both sides', 'youth and adult', 'size chart', 'sample fees', 'shipping', 'previous design']) {
+  assert.ok(orderText.includes(term), 'Missing basketball decision detail ' + term)
+}
+const kitText = JSON.stringify(soccer.productCards).toLowerCase()
+for (const term of ['shirt only', 'shirt and shorts', 'custom socks', 'goalkeeper', 'quantities', 'youth and adult', 'authorised']) {
+  assert.ok(kitText.includes(term), 'Missing football kit option ' + term)
+}
+assert.match(soccer.hero.description, /football kit/i)
+assert.match(soccer.faqs.find(item => item.id === 'soccer-reorder-faq')!.answer, /mid-season.*previous design.*sizes.*quantities.*fabric/i)
 assert.equal(soccer.seoTitle, 'Custom Soccer Jerseys & Kits Manufacturer | POXIOL')
 assert.equal(soccer.seoDescription, 'Custom soccer jerseys and full kits for distributors, brands and custom resellers. Review full-kit scope, sample approval, wholesale sourcing and reorders.')
 assert.equal(soccer.hero.title, 'Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs')
-assert.equal(soccer.hero.description, 'POXIOL manufactures custom soccer jerseys and full kits for teamwear distributors, sportswear brands and custom resellers worldwide. Every soccer jersey order starts from one project brief: jersey, shorts, socks and goalkeeper options, decoration placement, size mix and quantity. Sample approval, wholesale sourcing and reorder requirements are reviewed together before production planning.')
+assert.equal(soccer.hero.description, 'For clubs, teamwear distributors, sportswear brands and custom resellers. Request a shirt, a shirt and shorts, or a full football kit with socks. List goalkeeper colours and quantities separately, even for one squad.')
 assert.equal(soccer.productSummaryTitle, 'Custom Soccer Jerseys and Full Kits for Wholesale Programs')
 assert.deepEqual(soccer.secondaryKeywords, [
   'soccer jersey',
@@ -159,8 +176,40 @@ if (outputMode) {
     assert.equal(faqSections.length, 1, owner.route + ' must contain exactly one labelled FAQ section.')
     const visibleFaqs = [...faqSections[0][1].matchAll(/<summary\b[^>]*>([\s\S]*?)<\/summary>/gi)].map((match) => match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
     assert.deepEqual(faqSchema.mainEntity.map((item: {name: string}) => item.name), visibleFaqs, owner.route + ' FAQ and schema must match.')
+    const answers = [...faqSections[0][1].matchAll(/<\/summary>\s*<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map(([, text]) => text.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>'))
+    assert.equal(schemas.filter((schema) => schema['@type'] === 'FAQPage').length, 1)
+    assert.deepEqual(faqSchema.mainEntity.map((item: {acceptedAnswer: {text: string}}) => item.acceptedAnswer.text), answers, owner.route + ' FAQ answers must match verbatim.')
+    const hero = visibleHtml.match(/<section\b[^>]*aria-labelledby="v8-hero-title"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? ''
+    assert.match(hero, /data-mobile-inquiry-hero="true"/, 'Hide duplicate floating actions while the ' + owner.id + ' hero buttons are visible')
+    if (owner.id === 'basketball' || owner.id === 'soccer') {
+      assert.doesNotMatch(visibleText, /GEO Product Summary|PRODUCT_VISUALIZATION/)
+      assert.match(visibleHtml, /<table[^>]*table-fixed[^>]*>[\s\S]*?<th[^>]*>Specification<\/th>/)
+      const quote = [...hero.matchAll(/href="(\/get-quote\/\?[^"]+)"/g)].map(([, url]) => new URL(url.replaceAll('&amp;', '&'), baseUrl))
+      assert.equal(quote.length, 1)
+      assert.equal(quote[0].searchParams.get('product'), owner.id === 'basketball' ? 'Basketball Uniforms' : 'Soccer Uniforms')
+      assert.equal(quote[0].searchParams.get('source'), owner.route)
+      assert.equal(quote[0].hash, '#quote-form')
+      if (owner.id === 'basketball') {
+        for (const stage of ['full-set', 'fabric', 'collar']) {
+          assert.ok(hero.includes('href="#basketball-sample-' + stage + '"'))
+          assert.equal(visibleHtml.split('id="basketball-sample-' + stage + '"').length, 2)
+        }
+        const gallery = visibleHtml.match(/<section\b[^>]*id="basketball-sample"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? ''
+        const photos = [...gallery.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(([, src]) => src)
+        const approved = JSON.parse(read('content/real-production/manifest/assets.json')).assets
+          .filter((photo: {sampleId: string}) => photo.sampleId === 'POXIOL-RP-001')
+          .map((photo: {publicPath: string}) => photo.publicPath)
+        assert.deepEqual(photos, approved, 'Retain every approved sample photo in its original gallery order')
+        assert.ok(visibleHtml.includes('href="/guides/custom-basketball-uniform-cost-factors/"'))
+      } else {
+        assert.doesNotMatch(visibleHtml, /POXIOL-RP-001/)
+        assert.equal((visibleHtml.match(/data-club-kit-topic=/g) ?? []).length, 9)
+      }
+    }
   }
 
+  assert.match(read('out/products/training-wear/index.html'), /data-mobile-inquiry-hero="true"/)
   const soccerHtml = read('out/products/soccer-jerseys/index.html')
   for (const residue of ['Basketball Solutions', 'Basketball Uniform Format', 'Youth Basketball Teams']) {
     assert.doesNotMatch(soccerHtml, new RegExp(residue, 'i'), 'Soccer output contains Basketball residue: ' + residue)

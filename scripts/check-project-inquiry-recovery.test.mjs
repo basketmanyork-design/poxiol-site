@@ -9,7 +9,7 @@ import ts from 'typescript'
 const require = createRequire(import.meta.url)
 // Real ContactForm and local helpers; only scheduling, navigation, analytics and
 // HTTP are controlled. The fake clock never waits or contacts a real provider.
-function harness({request = async()=>new Response('{"ok":true}'), tracking = {}, navigate, endpoint = 'https://example.invalid/qa', uuid = ()=>'qa-only', component = 'ContactForm.tsx', componentProps, reconcileDom = false, gotcha = ''} = {}) {
+function harness({request = async()=>new Response('{"ok":true}'), tracking = {}, navigate, endpoint = 'https://example.invalid/qa', uuid = ()=>'qa-only', component = 'ContactForm.tsx', componentProps, reconcileDom = false, gotcha = '', search = ''} = {}) {
   const slots=[], effects=[], requests=[], navigations=[], analytics=[], timers=new Map(), cache=new Map(), dom=new Map(), focus=[], scroll=[]
   let cursor=0, nextTimer=1
   const hooks={
@@ -25,7 +25,7 @@ function harness({request = async()=>new Response('{"ok":true}'), tracking = {},
       exports,Error,URL,URLSearchParams,Response,FormData:class extends FormData{constructor(form){super();if(form?._gotcha)this.set('_gotcha',String(form._gotcha))}},AbortController,
       setTimeout(fn,ms){const id=nextTimer++;timers.set(id,{fn,ms});return id},clearTimeout(id){timers.delete(id)},requestAnimationFrame(fn){fn()},
       process:{env:{NEXT_PUBLIC_FORMSPREE_CONTACT_ENDPOINT:endpoint}},
-      window:{location:{pathname:'/get-quote/',search:'',href:'https://example.invalid/get-quote/'}},
+      window:{location:{pathname:'/get-quote/',search,href:'https://example.invalid/get-quote/'+search}},
       document:{getElementById(id){return dom.get(id)||null}},
       crypto:{randomUUID:uuid},
       fetch:async(url,options)=>{assert.equal(url,'https://example.invalid/qa');requests.push({url,...options});return request(url,options)},
@@ -85,6 +85,33 @@ function progressiveQuoteHarness(options={}) {
   })
 }
 
+test('quote Continue must not turn into a submit button during the same click',()=>{
+  const ui=progressiveQuoteHarness()
+  const next=()=>ui.render().find(node=>node.type==='button' && ui.text(node)==='Continue')
+  ui.edit('product-0','Soccer Uniforms')
+  ui.edit('quantity-0','30')
+  next().props.onClick()
+  ui.edit('delivery-date','2099-05-20')
+  ui.edit('delivery-country','GB')
+  ui.edit('delivery-postal','SW1A 1AA')
+  const advance=next()
+  advance.props.onClick()
+  const send=ui.button()
+  assert.equal(advance.props.type,'button')
+  assert.equal(send.props.type,'submit')
+  // Chrome performs the native default action after React reconciles this slot.
+  assert.notEqual(advance.key,send.key,'Use distinct DOM nodes for navigation and submission')
+})
+
+test('the first products step reports its hydrated context before lifecycle deduplication',()=>{
+  const ui=progressiveQuoteHarness({search:'?product=Soccer+Uniforms&source=/products/soccer-jerseys/'})
+  ui.render()
+  const views=ui.analytics.filter(item=>item.name==='form_step_view')
+  assert.equal(views[0]?.args[1],'products')
+  assert.deepEqual(JSON.parse(JSON.stringify(views[0]?.args[2])),{origin_page:'/products/soccer-jerseys/',entry_product:'Soccer Uniforms'})
+  assert.equal(views.length,1)
+})
+
 test('procurement form renders one inaccessible honeypot outside the visible buyer flow',()=>{
   const ui=progressiveQuoteHarness()
   const input=ui.find('procurement-website')
@@ -122,6 +149,60 @@ function assertRecovery(ui){
 
 const conversionNames = ui => ui.analytics.map(event => event.name).filter(name => ['form_submit','generate_lead','file_upload'].includes(name))
 const contextOf = event => JSON.parse(JSON.stringify(event.args[0]))
+
+// Exercise the mounted forms in addition to the legacy ContactForm tests below.
+for (const [intent,formId] of [['quote','factory_quote_form'],['sample','production_sample_form'],['mockup','free_mockup_form'],['project','homepage_project_inquiry']]) {
+  for (const scenario of ['accepted','retry','ambiguous','timeout']) {
+    test(`${formId}: ${scenario} preserves the confirmation boundary and stable event ids`,async()=>{
+      let first = true
+      const request = async () => {
+        if (scenario==='timeout') return new Promise(()=>{})
+        if (scenario==='ambiguous') return new Response('{"ok":true,"errors":"invalid"}')
+        if (scenario==='retry' && first) { first=false; return new Response('{"ok":false}',{status:422}) }
+        return new Response('{"ok":true}')
+      }
+      const ui=harness({component:'ProcurementContactForm.tsx',componentProps:{intent,formId,formType:'QA',ctaText:'Submit'},request})
+      const next=()=>ui.render().find(n=>n.type==='button'&&ui.text(n)==='Continue').props.onClick()
+      const check=name=>ui.render().find(n=>n.props?.name===name).props.onChange({target:{checked:true}})
+      ui.edit('product-0','Soccer Uniforms');ui.edit('quantity-0','30')
+      if(intent==='sample')check('business_use_confirmation')
+      if(intent!=='project')next()
+      ui.edit('delivery-date','2099-10-20');ui.edit('delivery-country','GB');ui.edit('delivery-postal','SW1A 1AA')
+      if(intent==='quote')next()
+      ui.edit('full-name','Local QA')
+      if(intent==='sample'){
+        ui.edit('delivery-state','London');ui.edit('delivery-city','London')
+        ui.edit('company','QA Club');ui.edit('organization-type','Club');ui.edit('organization-url','https://example.invalid/')
+        check('international_shipping_consent')
+      }
+      ui.render().find(n=>n.props?.type==='radio'&&n.props.value==='email').props.onChange()
+      ui.edit('email','qa@example.invalid')
+      const submit=ui.handler()
+      const pending=submit(ui.event)
+      await submit(ui.event)
+      assert.equal(ui.requests.length,1)
+      if(scenario==='timeout')ui.expire()
+      await pending
+      if(scenario==='retry'){
+        assert.deepEqual(conversionNames(ui),[])
+        assert.equal(ui.button().props.disabled,false)
+        await ui.send()
+      }
+      const accepted=scenario==='accepted'||scenario==='retry'
+      if(!accepted){
+        assertRecovery(ui)
+        assert.doesNotMatch(ui.text(ui.alert()),/Formspree|NEXT_PUBLIC|Cloudflare/)
+      }
+      assert.deepEqual(conversionNames(ui),accepted?['form_submit','generate_lead']:[])
+      assert.equal(ui.analytics.filter(event=>event.name==='sample_application_submitted').length,accepted&&intent==='sample'?1:0)
+      for (const event of ui.analytics) assert.equal(contextOf(event).form_id,formId)
+      assert.equal(ui.button().props.disabled,true)
+      // A queued event can still reference a closure from before the request settled.
+      void submit(ui.event)
+      assert.equal(ui.requests.length,scenario==='retry'?2:1,'An old handler must not resend')
+    })
+  }
+}
 
 test('Formspree 2xx emits one submit, one lead, and one attachment upload with stable quote keys',async()=>{
   const ui=harness();ui.attach('field-logo-file',new File(['QA'],'logo.png',{type:'image/png'}));await ui.send();await ui.send()

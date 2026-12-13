@@ -22,6 +22,8 @@ export type CaseStudy = {
   snapshot: { item: string; details: string }[];
 };
 
+export const schoolScenarioSlug = 'school-athletics-multi-sport-program'
+
 export const caseStudies: CaseStudy[] = [
   {
     slug: "usa-basketball-academy-uniform-program",
@@ -110,16 +112,16 @@ export const caseStudies: CaseStudy[] = [
     ]
   },
   {
-    slug: "school-athletics-multi-sport-program",
-    title: "School Multi-Sport Uniform Program",
+    slug: schoolScenarioSlug,
+    title: "School Athletics Multi-Sport Program",
     clientType: "School Athletics Department",
-    country: "United Kingdom",
-    quantity: "300 sets",
+    country: "",
+    quantity: "",
     product: "Basketball, volleyball and training uniforms",
-    timeline: "30 days",
+    timeline: "",
     customization: "Unified school color system, team logo placement, player numbers, size-grouped packing",
-    overview: "POXIOL supported a school athletics department with a coordinated multi-sport apparel program covering basketball, volleyball and training wear.",
-    buyerBackground: "A multi-sport school athletics program required coordinated uniforms across several teams and age groups, while maintaining one shared visual identity.",
+    overview: "Plan basketball, volleyball and training uniforms around one school identity. List each team, garment, size and player number separately so coaches can check their own rosters.",
+    buyerBackground: "A school athletics department needs a shared identity across sports and age groups.",
     orderRequirements: [
       "Basketball uniforms",
       "Volleyball uniforms",
@@ -128,26 +130,18 @@ export const caseStudies: CaseStudy[] = [
       "Player number customization",
       "Size grouping by sport and team"
     ],
-    designMockup: "POXIOL created a unified design system and adapted it across basketball, volleyball and training wear. Packing was organized by sport, size and team group.",
-    fabricPrinting: "Different fabric options were matched to each product category, with sublimation printing used for clear graphics and color consistency.",
-    productionTimeline: [
-      "Day 1–5: Multi-sport design mockup",
-      "Day 6–10: Sample and size confirmation",
-      "Day 11–24: Bulk production",
-      "Day 25–28: QC, packing and delivery preparation"
-    ],
-    qualityControl: "QC checked color consistency across sports, print position, stitching, size measurement, quantity by team and packing separation.",
-    packingDelivery: "Items were sorted by sport category, size and team group for easier distribution.",
-    challenge: "Different sports required different product fits and fabrics, but the school wanted consistent colors and branding.",
-    solution: "POXIOL created a unified design system and adapted it across basketball, volleyball and training wear. Packing was organized by sport, size and team group.",
-    result: "The school received a complete multi-sport apparel program with unified identity and organized delivery.",
-    image: "/images/poxiol-v62/project_school_multisport_v62.png",
+    designMockup: "Review the school colors and authorized crest on each garment.",
+    fabricPrinting: "Compare fabrics and print samples across sports before approval.",
+    productionTimeline: [],
+    qualityControl: "Compare each garment with its approved size chart and artwork. Check crest placement, print color, stitching and player numbers against the roster.",
+    packingDelivery: "Group garments by sport, team and size. Agree on bag labels, counts and the required arrival date with each coach before confirming the shipping plan.",
+    challenge: "The school needs a consistent identity while each sport has different fit and fabric requirements.",
+    solution: "Agree on school colors and crest placement first. Adapt the cut and fabric to each sport, then review a sample and size chart with the coach before approving production.",
+    result: "",
+    image: "",
     snapshot: [
       { item: "Buyer Type", details: "School Athletics Department" },
-      { item: "Region", details: "United Kingdom" },
       { item: "Product", details: "Basketball uniforms, volleyball uniforms and training wear" },
-      { item: "Quantity", details: "800 pieces" },
-      { item: "Timeline", details: "28 days" },
       { item: "Customization", details: "Unified school color system, team logo placement, player numbers, size-grouped packing" },
       { item: "Related Product", details: "Custom Teamwear for Schools" }
     ]

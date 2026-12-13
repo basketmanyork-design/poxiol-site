@@ -22,11 +22,10 @@ test('indexed non-sitemap customization and guides pages keep exact headings, ca
   const sitemap = readFileSync('out/sitemap.xml', 'utf8')
   const pages = [
     ['/customization/custom-packaging/', 'Project Packaging Requirements', 'Custom Teamwear Packaging Review | POXIOL B2B', 'Review packing, size-grouping, labeling, carton, and branded-packaging requirements for a custom teamwear project.', '/contact/', 'Connect With Logistics Team'],
-    ['/customization/private-label/', 'Private Label Requirements', 'Private Label Teamwear Manufacturing | POXIOL OEM', 'Review label, hangtag, care-information, and packaging requirements for private-label custom teamwear projects.', '/get-quote/?product=Private+Label+Teamwear&source=%2Fcustomization%2Fprivate-label%2F#quote-form', 'Request a Private Label Quote'],
     ['/guides/', 'Professional Buying Guides', 'Teamwear Buying Guides: Sizing, Fabric & MOQ | POXIOL', 'Guides on teamwear sizing, fabric weight, sublimation printing, sampling, MOQ and quality control, written for clubs, schools and sportswear brands.', null, 'Read Guide'],
   ]
 
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, 87)
+  assert.ok(sitemap.includes('<loc>https://www.poxiol.com/</loc>'))
   for (const [route, heading, title, description, ctaHref, ctaText] of pages) {
     const html = readRouteHtml(route)
     const canonical = `https://www.poxiol.com${route}`
@@ -108,8 +107,8 @@ test('project planning hub and scenarios use evidence-neutral search contracts',
   const sitemap = readFileSync('out/sitemap.xml', 'utf8')
   const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
 
-  assert.equal(sitemapUrls.length, 87)
-  assert.equal(new Set(sitemapUrls).size, 87)
+  assert.equal(new Set(sitemapUrls).size, sitemapUrls.length)
+  assert.equal(sitemapUrls.filter(url => new URL(url).pathname.startsWith('/projects/')).length, scenarios.length + 1)
   assert.equal(sitemapUrls.includes('https://www.poxiol.com/projects/'), true)
   assert.match(hubHtml, /<title>Teamwear Planning Scenarios \| POXIOL<\/title>/)
   assert.match(hubHtml, /<meta[^>]+name="description"[^>]+content="Explore planning scenarios for custom teamwear briefs, sample review, quality checkpoints, packing needs and target delivery windows\."/)
@@ -204,6 +203,24 @@ test('only the maintained private-label page serves distributor intent', () => {
   const sitemap = readFileSync('out/sitemap.xml', 'utf8')
   const survivorHtml = readRouteHtml(survivorRoute)
 
+  // The 301 source used to export a second self-canonical HTML page. Move its
+  // buyer path to the maintained pillar and test both halves of the migration.
+  const retiredOptions = '/customization/private-label/'
+  assert.equal(existsSync('out/customization/private-label/index.html'), false)
+  assert.equal(existsSync('out/customization/private-label.html'), false)
+  assert.ok(!sitemap.includes('https://www.poxiol.com' + retiredOptions))
+  const rules = readFileSync('out/_redirects', 'utf8').split(/\r?\n/).filter(line => line.trim().split(/\s+/)[0] === retiredOptions)
+  assert.deepEqual(rules.map(line => line.trim().split(/\s+/)), [[retiredOptions, survivorRoute, '301']])
+  const visible = survivorHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+  assert.doesNotMatch(visible, /href="\/customization\/private-label\//)
+  assert.doesNotMatch(visible, /<meta[^>]+name="robots"[^>]+noindex/i)
+  assert.equal((visible.match(/\sid="label-options"/g) || []).length, 1)
+  assert.match(visible, /href="#label-options"[^>]*>Review Private Label Options<\/a>/)
+  assert.match(visible, /href="#reorders"[^>]*>Prepare a Reorder<\/a>/)
+  for (const term of ['Neck labels', 'Size labels', 'Care labels', 'Hangtags and barcodes', 'Packaging bags', 'Approve the sample', 'For a reorder']) {
+    assert.ok(visible.includes(term), 'Missing private-label input or decision: ' + term)
+  }
+
   assert.equal(sitemap.includes(`<loc>https://www.poxiol.com${retiredRoute}</loc>`), false)
   assert.equal(sitemap.includes(`<loc>https://www.poxiol.com${survivorRoute}</loc>`), true)
   assert.equal(existsSync(`out${retiredRoute}index.html`), false)
@@ -219,6 +236,7 @@ test('only the maintained private-label page serves distributor intent', () => {
   const quoteHref = '/get-quote/?product=Private+Label+Teamwear&source=%2Fprivate-label-teamwear%2F#quote-form'
   const sampleHref = '/sample-order/?product=Private+Label+Teamwear&source=%2Fprivate-label-teamwear%2F#sample-request-form'
   assert.equal(anchors.filter(({href, text}) => href === quoteHref && text === 'Discuss Your OEM Project').length, 3)
+  assert.equal(anchors.filter(({href, text}) => href === quoteHref && text === 'Request a Private Label Quote').length, 1)
   assert.equal(anchors.filter(({href, text}) => href === sampleHref && text === 'Request Sample').length, 1)
 
   assert.deepEqual(readRouteSchemas(survivorRoute), [

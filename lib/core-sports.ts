@@ -69,7 +69,7 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     hero: {
       eyebrow: 'Custom Basketball Uniforms',
       title: 'Custom Basketball Uniform Manufacturer for Distributors and Brands',
-      description: 'For teamwear distributors, dealers, sportswear brands and custom resellers worldwide managing ongoing team orders. Plan jerseys, shorts and full team sets around your client brief, sample approval and reorder requirements.',
+      description: 'Choose a single-layer or reversible jersey, with or without shorts. Clubs can mix youth and adult sizes. Teamwear distributors, dealers, sportswear brands and custom resellers can plan samples and repeat orders for each team.',
       primaryCtaId: 'free-mockup',
       secondaryCtaId: 'request-sample',
     },
@@ -78,7 +78,7 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     productCards: [
       {id: 'basketball-jersey-shorts', title: 'Jersey and Shorts', audience: 'Complete team set', description: 'Coordinate the jersey and shorts around the approved artwork, roster, sizing and construction requirements.'},
       {id: 'basketball-front-back', title: 'Front and Back', audience: 'Artwork approval', description: 'Review team branding, player names and numbers on both sides before sample approval.'},
-      {id: 'basketball-reversible', title: 'Reversible Option', audience: 'Two coordinated sides', description: 'Confirm whether the team needs a reversible construction and review both approved designs.'},
+      {id: 'basketball-reversible', title: 'Reversible Option', audience: 'Two coordinated sides', description: 'Tell us which pieces need two playable sides. Ask for separate costs for the jersey, shorts and printing on each side.', href: '/guides/custom-basketball-uniform-cost-factors/', ctaLabel: 'Compare quote items'},
       {id: 'basketball-fabric', title: 'Fabric and Ribbed Trim', audience: 'Construction review', description: 'Confirm fabric, collar and armhole requirements during project consultation.'},
       {id: 'basketball-sizing', title: 'Youth and Adult Sizing', audience: 'Roster planning', description: 'Confirm available sizes against the final player list during project consultation.'},
       {id: 'basketball-reorders', title: 'Reorders and Private Label', audience: 'Clubs and brands', description: 'Reconfirm the current specification, materials, quantity, timing, labels and packaging for each project.'},
@@ -122,19 +122,19 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     hero: {
       eyebrow: 'Custom Soccer Jerseys',
       title: 'Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs',
-      description: 'POXIOL manufactures custom soccer jerseys and full kits for teamwear distributors, sportswear brands and custom resellers worldwide. Every soccer jersey order starts from one project brief: jersey, shorts, socks and goalkeeper options, decoration placement, size mix and quantity. Sample approval, wholesale sourcing and reorder requirements are reviewed together before production planning.',
-      primaryCtaId: 'free-mockup',
+      description: 'For clubs, teamwear distributors, sportswear brands and custom resellers. Request a shirt, a shirt and shorts, or a full football kit with socks. List goalkeeper colours and quantities separately, even for one squad.',
+      primaryCtaId: 'get-quote',
       secondaryCtaId: 'request-sample',
     },
     visualizationId: 'PV-SOCCER-001',
     productSummaryTitle: 'Custom Soccer Jerseys and Full Kits for Wholesale Programs',
     productCards: [
-      {id: 'soccer-jersey', title: 'Soccer Jersey', audience: 'Match and team identity', description: 'Confirm the front and back soccer jersey design, team crest, sponsor artwork, player name, number, collar and sleeve details.'},
-      {id: 'soccer-shorts', title: 'Soccer Shorts', audience: 'Coordinated kit', description: 'Match shorts to the approved jersey colors, artwork, size breakdown and construction requirements.'},
-      {id: 'soccer-socks', title: 'Soccer Socks', audience: 'Full kit planning', description: 'Include coordinated socks when the club, school or brand requires a complete kit program.'},
-      {id: 'soccer-full-kit', title: 'Full Soccer Kit', audience: 'Jersey, shorts and socks', description: 'Plan the full kit as one approved team identity with clear roster, sizing and packing requirements.'},
-      {id: 'soccer-goalkeeper', title: 'Goalkeeper Option', audience: 'Contrasting team role', description: 'Confirm the goalkeeper product, colors and customization separately from the field-player kit.'},
-      {id: 'soccer-front-back', title: 'Front and Back', audience: 'Artwork approval', description: 'Review crest, sponsor, player name and number placement on both sides before sample approval.'},
+      {id: 'soccer-jersey', title: 'Soccer Jersey', audience: 'Shirt only', description: 'Request a price per shirt. Give the sleeve and collar preferences, size breakdown and squad numbers.'},
+      {id: 'soccer-shorts', title: 'Shirt and Shorts', audience: 'Two-piece soccer uniform', description: 'List youth and adult sizes for each garment. Confirm the colour, fit and whether the shorts need a crest or number.'},
+      {id: 'soccer-full-kit', title: 'Full Soccer Kit', audience: 'Jersey, shorts and socks', description: 'Ask for a price per set and confirm the number of sock pairs included. List spares and packing requirements separately.'},
+      {id: 'soccer-goalkeeper', title: 'Goalkeeper Kit', audience: 'Separate from outfield players', description: 'Give goalkeeper colours, quantities, sizes and numbers. List each item you want priced for the keeper.'},
+      {id: 'soccer-socks', title: 'Soccer Socks', audience: 'Plain or custom socks', description: 'Specify pairs by size and colour. If you need custom socks, send your design and ask about availability and cost.'},
+      {id: 'soccer-front-back', title: 'Front and Back', audience: 'Artwork approval', description: 'Provide authorised club crests and sponsor graphics. Check placement, player names and numbers against the sample before approval.'},
     ],
     problems: [
       {id: 'soccer-kit-scope', title: 'Does the whole kit stay coordinated?', description: 'Confirm soccer jersey, shorts, socks and optional goalkeeper requirements from one approved project brief.'},
@@ -159,13 +159,13 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
       {id: 'soccer-australia', audience: 'Australia', title: 'Soccer Jersey Supplier Australia', description: 'Continue to the market page for Australian clubs, schools, leagues and distributors.', href: '/soccer-jersey-supplier-australia/', ctaLabel: 'Soccer Jersey Supplier Australia'},
     ],
     faqs: [
-      {id: 'soccer-full-kit-faq', question: 'Can a soccer project include jerseys, shorts, socks and a goalkeeper kit?', answer: 'Yes. Share the required field-player and goalkeeper products so the complete kit scope can be reviewed and quoted.', pageIds: ['soccer']},
+      {id: 'soccer-full-kit-faq', question: 'Can a soccer project include jerseys, shorts, socks and a goalkeeper kit?', answer: 'Yes. List outfield players and goalkeepers separately. Include shirt and shorts sizes, sock quantities and squad numbers. Tell us which items to quote and which goalkeeper colours you need.', pageIds: ['soccer']},
       {id: 'soccer-customization-faq', question: 'Can soccer jerseys include team crests, names and numbers?', answer: 'Yes. Buyer-authorized crests, sponsor artwork, player names and numbers can be included after placement and roster details are confirmed.', pageIds: ['soccer']},
       {id: 'soccer-sample-faq', question: 'How does soccer jersey sample approval work?', answer: 'The buyer confirms the design and sample requirements, reviews the completed sample against the agreed details and approves the specification before bulk production planning.', pageIds: ['soccer']},
-      {id: 'soccer-reorder-faq', question: 'What is checked before a soccer kit reorder?', answer: 'The current artwork, material availability, sizes, quantities, customization and required timing are reconfirmed before a repeat production plan is issued.', pageIds: ['soccer']},
+      {id: 'soccer-reorder-faq', question: 'What is checked before a soccer kit reorder?', answer: 'For a mid-season reorder, send the previous design reference, updated names and numbers, new sizes and quantities, and the date you need the kit. We will check current fabric availability, artwork and timing before confirming the order.', pageIds: ['soccer']},
       {id: 'soccer-quote-faq', question: 'What information is needed for a soccer kit quote?', answer: 'Share the kit components, quantity, size breakdown, authorized artwork, player list, destination and target date for project review. List the quantity for each size and separate youth and adult garments. Review sizes against the applicable measurement chart, and ask for confirmation that the proposed size mix is available for your order. Check the final size breakdown together with player names and numbers before approving production.', pageIds: ['soccer']},
     ],
-    primaryCta: ctas.mockup,
+    primaryCta: {...ctas.quote, label: 'Request a Soccer Kit Quote'},
     secondaryCta: ctas.sample,
     geoDetails: {
       overview: [

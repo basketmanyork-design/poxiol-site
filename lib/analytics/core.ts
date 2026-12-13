@@ -47,8 +47,12 @@ export type FormEventDetails = {
   validation_section?: ValidationSection
 }
 
-const formOriginPages = ['/', '/products/basketball-uniforms/', '/customization/private-label/'] as const
-const analyticsEntryProducts = ['Basketball Uniforms', 'Private Label Teamwear'] as const
+const formOriginPages = [
+  '/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
+  '/customization/private-label/', '/private-label-teamwear/', '/oem-odm/',
+  '/guides/custom-basketball-uniform-cost-factors/',
+] as const
+const analyticsEntryProducts = ['Basketball Uniforms', 'Private Label Teamwear', 'Soccer Uniforms', 'OEM / ODM Teamwear'] as const
 
 export function normalizeFormOriginPage(value: string | undefined): string | undefined {
   return formOriginPages.find(origin => origin === value)
@@ -138,6 +142,10 @@ export function sanitizeEventParams(params: AnalyticsEventParams): AnalyticsEven
     Object.entries(params).filter(([name, value]) => {
       if (!allowedParameterNames.has(name) || value === undefined) return false
       if (typeof value === 'string' && forbiddenValuePattern.test(value)) return false
+      if (name === 'origin_page') return typeof value === 'string' && Boolean(normalizeFormOriginPage(value))
+      if (name === 'entry_product') return typeof value === 'string' && Boolean(normalizeAnalyticsEntryProduct(value))
+      if (name === 'page_path' || name === 'landing_page') return typeof value === 'string' && /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/i.test(value)
+      if (name.startsWith('utm_')) return typeof value === 'string' && /^[a-z0-9][a-z0-9._-]{0,99}$/i.test(value)
       return true
     }),
   )
@@ -178,8 +186,12 @@ export function buildAnalyticsTagConfig(debugMode: boolean, trafficType: 'intern
 export function classifyOutboundLink(href: string): AnalyticsEventName | null {
   const normalized = href.trim().toLowerCase()
   if (normalized.startsWith('mailto:')) return 'email_click'
-  if (normalized.includes('wa.me/') || normalized.includes('api.whatsapp.com/')) return 'whatsapp_click'
-  if (normalized.includes('alibaba.com/')) return 'alibaba_click'
+  try {
+    const url = new URL(normalized)
+    if (!['http:', 'https:'].includes(url.protocol)) return null
+    if (['wa.me', 'api.whatsapp.com'].includes(url.hostname)) return 'whatsapp_click'
+    if (url.hostname === 'alibaba.com' || url.hostname.endsWith('.alibaba.com')) return 'alibaba_click'
+  } catch { return null }
   return null
 }
 

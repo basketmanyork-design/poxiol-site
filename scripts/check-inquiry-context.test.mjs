@@ -38,6 +38,13 @@ test('American Football and Rugby remain distinct inquiry sports', () => {
   assert.equal(call('contextFromPage', '/custom-american-football-uniforms/', '').sport, 'American Football')
   assert.equal(call('contextFromPage', '/custom-rugby-uniforms/', '').sport, 'Rugby')
 })
+test('soccer quote links fill the published dropdown option, including legacy links', () => {
+  const soccer = {product: 'Soccer Uniforms', sport: 'Soccer', style: '', source: '/products/soccer-jerseys/'}
+  assert.deepEqual(call('contextFromPage', soccer.source), soccer)
+  const oldLink = call('contextualInquiryHref', '/get-quote/', {...soccer, product:'Soccer Jerseys'})
+  assert.deepEqual(call('contextFromPage', '/get-quote/', new URL(oldLink, 'https://www.poxiol.com').search), soccer)
+  assert.equal(call('contextFromPage', '/get-quote/', '?product=Soccer+Uniform+Solution&source=/solutions/').product, 'Soccer Uniform Solution')
+})
 test('product CTA preserves intent, adds context and reaches the correct form', () => {
   const url = new URL(call('contextualInquiryHref', '/free-mockup/', basketball), 'https://www.poxiol.com')
   assert.equal(url.pathname, '/free-mockup/')
@@ -94,6 +101,29 @@ test('query data cannot introduce external origins, markup, personal values or i
   assert.equal(call('publicSourcePath', 'https://www.poxiol.com/products/basketball-uniforms/?email=buyer@example.com#private'), '/products/basketball-uniforms/')
   assert.equal(call('publicSourcePath', '//evil.example/private'), '')
   assert.equal(call('publicSourcePath', '/products/%2e%2e/private/'), '')
+})
+test('unknown product, style, duplicate fields and fake origin cannot reach links, even as plain text', () => {
+  for (const search of [
+    '?product=Private+Name&style=private-name&source=/private-name/',
+    '?product=123+456+789&style=123-456-789&source=/products/123-456-789/',
+    '?product=Basketball+Uniforms&product=private&source=/products/&source=/secret/&sport=Soccer&sport=Other',
+  ]) {
+    const ctx=call('contextFromPage','/get-quote/',search)
+    assert.deepEqual(ctx,{product:'',style:'',sport:'',source:''})
+    assert.equal(call('contextualInquiryHref','/contact/'+search,ctx),'/contact/#contact-form')
+    assert.doesNotMatch(call('contextualWhatsAppHref','https://wa.me/8613055646888',ctx,'quote'),/Private|123-456|secret/i)
+  }
+})
+test('public products, styles, older program and campaign links remain valid', () => {
+  for(const [product,source,style] of [
+    ['Rugby - Warm-Up & Training','/products/','home-kit'],
+    ['Private Label Teamwear','/customization/private-label/',''],
+    ['Basketball Uniforms','/guides/custom-basketball-uniform-cost-factors/','storm-court-basketball-set'],
+    ['School & District Multi-Sport Program','/solutions/','away-kit'],
+  ]){
+    const hint={product,source,style}
+    assert.deepEqual(call('contextFromPage','/get-quote/',new URLSearchParams(hint).toString()),{...hint,sport:''})
+  }
 })
 test('unrelated links, direct forms and same-page anchors stay unchanged', () => {
   for (const href of ['/factory/', '#quote-form', 'https://example.com/get-quote/', '/get-quote/']) {

@@ -18,7 +18,7 @@ const faqs = [
   ['Who can work with POXIOL?', 'We welcome teams, schools, clubs, sportswear brands, resellers and other business buyers looking for custom teamwear. Share your project so we can discuss the right starting point.'],
   ['Can I start without a finished design?', 'Yes. Tell us your sport, preferred colors and ideas. A logo or reference image is helpful, but you can start without a design file and request a free mockup.'],
   ['What is the minimum order quantity?', 'Minimum quantities depend on the product format and project requirements. Share your estimated quantity so our team can confirm the order structure for a quotation.'],
-  ['Can I apply for a free sample?', 'Eligible team and business buyers can apply. Our team reviews the project and confirms eligibility, sample type, what is included at no charge and shipping arrangements before dispatch.'],
+  ['Can I apply for a free sample?', 'Eligible teams, clubs, schools, brands and distributors can apply for one sample. Approval depends on project review. The applicant pays international shipping. We confirm the bulk minimum separately for your product.'],
   ['How are sizes and fit confirmed?', 'Share your players’ or customers’ size needs. Our team will review relevant size references with you and discuss sample confirmation where needed.'],
   ['How do you review logos, names and numbers?', 'Artwork, colors, names, numbers and placement requirements are reviewed before the applicable decoration method is confirmed for your project.'],
   ['Can you meet my required delivery date?', 'Enter the date you need the order in hand, quantity and delivery destination. We will review production and shipping feasibility separately before confirming a timeline.'],
@@ -44,7 +44,9 @@ export function HomepageOptimization({publicEmail, whatsappHref, privacyPolicyAp
             <Link className={styles.secondary} href="/free-mockup/#free-mockup-form">Get a Free Mockup</Link>
             <Link className={styles.secondary} href={contextualInquiryHref('/get-quote/', {source: '/'})} data-analytics-location="hero">Request a Quote</Link>
           </div>
-          <p className={styles.microcopy}>{copy.heroMicrocopy || 'Start with your requirements. No finished design needed.'}</p>
+          <p className={styles.microcopy}>{copy.heroMicrocopy || 'Start with your requirements. No finished design needed.'}{' '}
+            <Link className="inline-flex min-h-11 items-center font-bold text-lime-300 underline underline-offset-4" href="/contact/#contact-form">Ask a Question</Link>
+          </p>
         </div>
       </div>
     </section>
@@ -95,8 +97,8 @@ export function HomepageOptimization({publicEmail, whatsappHref, privacyPolicyAp
     </section>
 
     <section id="sample" className={`${styles.section} ${styles.muted}`} aria-labelledby="sample-title"><div className={`${styles.container} ${styles.sampleBand}`}>
-      <p className={styles.eyebrow}>Sample review</p><h2 id="sample-title">{copy.sampleHeading || 'Evaluate a Sample Before You Commit'}</h2><p className={styles.lead}>Eligible team and business buyers can apply for a free sample. Share your project details so our team can review your requirements and confirm the available sample options.</p>
-      <ul className={styles.sampleSteps}><li><strong>Eligibility</strong> is reviewed for your project.</li><li><strong>Sample scope</strong> is confirmed before dispatch.</li><li><strong>Shipping arrangements</strong> are reviewed for your destination.</li></ul><Link className={styles.secondary} href="/sample-order/#sample-request-form">Apply for a Free Sample</Link>
+      <p className={styles.eyebrow}>Sample review</p><h2 id="sample-title">{copy.sampleHeading || 'Evaluate a Sample Before You Commit'}</h2><p className={styles.lead}>Check fabric, fit and print before you commit to a team order. For standard sampling, confirm the garment, fees and shipping first.</p>
+      <ul className={styles.sampleSteps}><li><strong>One sample</strong> at no product charge is subject to eligibility review.</li><li><strong>The applicant pays international shipping.</strong></li><li><strong>Bulk minimums</strong> depend on your product and customization.</li></ul><Link className={styles.secondary} href="/sample-order/#sample-request-form">Apply for a Free Sample</Link>
     </div></section>
 
     <section id="production-delivery" className={`${styles.section} ${styles.light}`} aria-labelledby="production-title"><div className={styles.container}>
