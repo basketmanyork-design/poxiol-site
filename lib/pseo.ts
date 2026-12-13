@@ -7,6 +7,15 @@ export type PSEOPage = {
   intro: string;
   metaDescription?: string;
   content: string;
+  buyerGuide?: {
+    product?: string;
+    action: string;
+    prompt: string;
+    heading: string;
+    steps: { label: string; detail: string }[];
+    links: { label: string; href: string }[];
+    reference?: { label: string; href: string };
+  };
   decisionSections?: { heading: string; body: string }[];
   finalCtaHeading?: string;
   primaryCta?: { label: string; href: string };
@@ -25,17 +34,59 @@ export const pseoPages: PSEOPage[] = [
   // --- KNOWLEDGE GUIDES (From Content Pack) ---
   {
     slug: "basketball-positions-explained",
-    title: "Basketball Positions Explained | Roles and Numbers",
-    h1: "Basketball Positions Explained",
-    intro: "The five basketball positions, what each one is asked to do, and how the position a player fills changes the way a uniform is sized, numbered and cut.",
-    metaDescription: "The five basketball positions explained by role, from point guard to centre, and how position affects uniform sizing, numbering and cut for a club order.",
-    content: "Basketball teams field five players at a time, and the traditional positions describe what each of those five is expected to do. The point guard usually brings the ball up and organises the offence. The shooting guard is the perimeter scorer. The small forward is the most flexible of the three perimeter roles, asked to score, defend and rebound depending on the matchup. The power forward plays closer to the basket and often sets screens. The centre is the tallest line usually, protecting the rim and finishing near it. Modern basketball has flattened these roles considerably, and many coaches now describe players as guards, wings and bigs instead. The traditional five still matter for one practical reason: they describe where players stand and what they are asked to do, and that shapes the uniform. A centre wearing a jersey cut for a guard will be pulling at it all game. That is why the size list for a club order is built per player rather than per position name, and why the fit preference - close or relaxed - is confirmed before the size breakdown is locked. Guards spend the game moving laterally and handling the ball, so they usually want a jersey that does not ride up when they raise their arms. Forwards and centres are in contact under the basket, so shoulder width and body length matter more than sleeve opening. None of that can be read from a size label alone, which is why the brief asks for the height and build of the tallest and shortest player in each squad. No. The numbers 1 to 5 are used as shorthand for the positions, but the number printed on a jersey is chosen by the player or the club. A centre can wear 23 and a point guard can wear 4. What does need confirming is the club rule on duplicate numbers within a squad and whether a retired number is off limits. It shows up in the size distribution. A squad with four bigs and two guards needs a different size curve from one with six guards, and a curve built on the wrong assumption leaves the largest and smallest players with the wrong garment. The practical answer is a roster with a size per player, reviewed against the club's existing size chart, rather than an order split by position.",
+    title: "5 Basketball Positions Explained | Roles and Numbers",
+    h1: "The five basketball positions",
+    intro: "The five traditional basketball positions are point guard, shooting guard, small forward, power forward and center. Coaches often use the numbers 1 through 5 for these roles on a play diagram.",
+    metaDescription: "Learn the five basketball positions from point guard to center, what numbers 1 to 5 mean on a play diagram and how they differ from printed jersey numbers.",
+    content: "A player can fill different roles in different lineups. When ordering team uniforms, record the actual jersey number and fit for each player separately from the coach’s position chart.",
     publisher: POXIOL_PUBLISHER,
+    buyerGuide: {
+      action: "Ask about team fit",
+      prompt: "Checking your squad sizes?",
+      heading: "Who does what on the court?",
+      steps: [
+        {
+          label: "1 and 2  /  Guards",
+          detail: "The point guard (1) usually brings the ball up and sets up teammates. The shooting guard (2) looks for open shots and often handles the ball as well."
+        },
+        {
+          label: "3 and 4  /  Forwards",
+          detail: "The small forward (3) typically scores from the wing and defends across positions. The power forward (4) sets screens, rebounds and can play inside or outside."
+        },
+        {
+          label: "5  /  Center",
+          detail: "The center (5) often plays near the basket, protects the rim and contests rebounds. Some centers also pass or shoot from the perimeter."
+        }
+      ],
+      links: [
+        {
+          label: "Check basketball sizing",
+          href: "/guides/basketball-uniform-size-guide/"
+        },
+        {
+          label: "Explore basketball uniforms",
+          href: "/products/basketball-uniforms/"
+        }
+      ],
+      reference: {
+        label: "Jr. NBA · Basketball positions",
+        href: "https://jr.nba.com/basketball-positions"
+      }
+    },
     faqs: [
-      { question: "What are the five basketball positions?", answer: "Point guard, shooting guard, small forward, power forward and centre. Many coaches now group them as guards, wings and bigs, but the five traditional names still describe the roles." },
-      { question: "Does a player's position decide their jersey number?", answer: "No. Numbers 1 to 5 are shorthand for the positions, not jersey numbers. The printed number is chosen by the player or club, subject to that club's rules on duplicates and retired numbers." },
-      { question: "How is a basketball uniform sized for a whole squad?", answer: "From a roster with a size per player, reviewed against any size chart the club already uses. In manual cut and sew a tolerance of roughly 2 cm across batches is the accepted industry standard." },
-    ],
+      {
+        question: "What does playing the 1 mean?",
+        answer: "Playing the 1 usually means directing the offense as point guard. The same player might switch to shooting guard when another ball handler comes on."
+      },
+      {
+        question: "Does a center have to wear number 5?",
+        answer: "No. Position numbers are coaching shorthand. Enter the actual number approved by the team and competition on the print roster."
+      },
+      {
+        question: "How do I size a basketball squad?",
+        answer: "Check chest width and body length against a jersey that fits each player. Record shorts separately. Use the size chart for the chosen cut and check arm movement in a sample."
+      }
+    ]
   },
   {
     slug: "soccer-offside-rule-explained",
@@ -67,17 +118,59 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "what-the-a-and-c-mean-on-a-jersey",
-    title: "What the A and C Mean on a Jersey | POXIOL",
-    h1: "What the A and C Mean on a Jersey",
-    intro: "The two letters worn on the chest in hockey and lacrosse, why football uses an armband instead, and how the letter is actually applied to a garment.",
-    metaDescription: "What the A and C mean on a hockey jersey, how many alternates a squad may name, why soccer uses an armband, and how the letter is applied to the shirt.",
-    content: "The C stands for captain and the A for alternate captain, sometimes called assistant captain. The letters are worn on the upper chest of the jersey, usually on the wearer's left side, and they identify who speaks to the officials and who takes on the captain's role when the captain is off the ice or unavailable. Most leagues that use the convention allow one captain and up to two alternates in the lineup at a time, which is why a squad can carry more than two A-wearing players across a season but not on the same shift. The letters are a designation, not a rank in the military sense: an alternate does not outrank a teammate, they simply carry the same responsibility when the captain is absent. Football and rugby handle the same role differently. In soccer the captain wears an armband, which is a separate item rather than a garment decoration, and it moves with the player rather than being fixed to a shirt. Basketball has no letter convention at all, and leadership is usually indicated by who wears the captain's mark in a league that requires one. That difference matters for a kit order because it decides whether the lettering is part of the garment decoration or a separate accessory.",
+    title: "What Do A and C Mean on a Hockey Jersey? | POXIOL",
+    h1: "What do A and C mean on a hockey jersey?",
+    intro: "On a hockey jersey, C means captain and A means alternate captain. If the captain is off the ice, an alternate on the ice can take the captain’s role in discussions with officials under NHL rules.",
+    metaDescription: "C stands for captain and A for alternate captain on a hockey jersey. Learn when the alternate steps in and how to check captain letters before printing.",
+    content: "For a team order, put the letter in its own roster column. That keeps the captain designation separate from the player’s name, position and jersey number.",
     publisher: POXIOL_PUBLISHER,
+    buyerGuide: {
+      action: "Ask about lettering",
+      prompt: "Planning team lettering?",
+      heading: "How to read the letters",
+      steps: [
+        {
+          label: "C  /  Captain",
+          detail: "The C identifies the team captain. Check who is assigned the role for the game or season before marking a jersey."
+        },
+        {
+          label: "A  /  Alternate",
+          detail: "An A marks a designated alternate captain. A team can have more than one player wearing an A. Check the rules for your competition."
+        },
+        {
+          label: "No letter",
+          detail: "Most jerseys have no captain letter. Leave that field blank and keep the regular name and number in the proof."
+        }
+      ],
+      links: [
+        {
+          label: "Check names and numbers",
+          href: "/customization/logo-name-number/"
+        },
+        {
+          label: "Review your roster",
+          href: "/blog/custom-team-uniform-roster-checklist/"
+        }
+      ],
+      reference: {
+        label: "NHL Official Rules · Rule 6",
+        href: "https://media.nhl.com/site/asset/public/ext/2024-25/2024-25Rules.pdf#page=19"
+      }
+    },
     faqs: [
-      { question: "What does the C mean on a hockey jersey?", answer: "Captain. The letter marks the player who speaks to officials and leads the squad on the ice." },
-      { question: "What does the A mean on a hockey jersey?", answer: "Alternate captain, also called assistant captain. The player carries the captain's responsibilities when the captain is off the ice or unavailable." },
-      { question: "Why does soccer use an armband instead of a letter?", answer: "Because the captaincy in soccer travels with the player rather than being fixed to a shirt, so an armband can be handed over during a match." },
-    ],
+      {
+        question: "Does A mean assistant captain?",
+        answer: "Alternate captain is the term in the NHL rulebook. You may hear assistant captain in conversation, but the A identifies a designated alternate."
+      },
+      {
+        question: "Does C mean center?",
+        answer: "On a hockey lineup sheet, C can stand for center. The C worn as a leadership letter on a hockey jersey means captain."
+      },
+      {
+        question: "How do we check placement before printing?",
+        answer: "Ask for a front view of the smallest shirt with the crest, letter and any sponsor mark in place. Check the letter size, contrast and placement against your league rules on both home and away versions."
+      }
+    ]
   },
   {
     slug: "team-name-ideas-for-sports-clubs",
@@ -95,31 +188,115 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "volleyball-positions-explained",
-    title: "Volleyball Positions Explained | Roles and Rotations",
-    h1: "Volleyball Positions Explained",
-    intro: "The six court positions, what each one does, and the one position that forces a club to order a second jersey colour.",
-    metaDescription: "Volleyball positions explained: outside hitter, middle blocker, opposite, setter, libero and defensive specialist, plus why the libero changes a kit order.",
-    content: "A volleyball team fields six players, three in the front row and three in the back, and the positions describe both where a player stands and what they are allowed to do there. The setter runs the offence and is the player the team builds around. The outside hitter attacks from the left side and receives serve. The middle blocker attacks quickly in the centre and is the primary blocker at the net. The opposite hitter, also called the right-side hitter, attacks from the right and is usually the strongest blocker against the opponent's best attacker. The libero is the defensive specialist: they play only in the back row, cannot attack the ball above the net, and wear a jersey in a colour that contrasts with the rest of the team so officials can identify them instantly. A defensive specialist fills a similar role but substitutes like a normal player. Players rotate clockwise after winning the serve, so a player who starts in the front row ends up in the back, which is why squads are described by role rather than by a fixed spot on the court. The rotation rule is also why the libero never rotates into the front row at all.",
+    title: "Volleyball Positions Explained | Roles, Rotation and Libero",
+    h1: "Indoor volleyball positions explained",
+    intro: "Indoor volleyball has six court positions. A player’s role, such as setter, outside hitter, opposite, middle blocker or libero, describes their job. The rotation determines their starting spot.",
+    metaDescription: "What do the setter, hitters, middle blocker and libero do? Learn how six rotation spots work and why the libero wears a different jersey.",
+    content: "For an order, list the regular jersey and the contrasting libero jersey separately. If the same player needs both, count both garments and verify the number on each.",
     publisher: POXIOL_PUBLISHER,
+    buyerGuide: {
+      action: "Ask about jersey colors",
+      prompt: "Choosing a libero jersey?",
+      heading: "Roles in a six-player lineup",
+      steps: [
+        {
+          label: "Setter",
+          detail: "The setter usually takes the second contact and chooses which attacker to set. A setter can start in either row, depending on the rotation."
+        },
+        {
+          label: "Hitters and blockers",
+          detail: "The outside hitter often attacks from the left, the opposite from the right. The middle blocker reads the opposing setter, moves to block and runs quick attacks."
+        },
+        {
+          label: "Libero and defense",
+          detail: "The libero specializes in passing and digging in the back row. A contrasting uniform helps officials distinguish the libero from other defenders."
+        }
+      ],
+      links: [
+        {
+          label: "Plan school volleyball uniforms",
+          href: "/custom-volleyball-uniforms-for-schools/"
+        },
+        {
+          label: "Check your team roster",
+          href: "/blog/custom-team-uniform-roster-checklist/"
+        }
+      ],
+      reference: {
+        label: "USA Volleyball · Indoor rules, Rule 19",
+        href: "https://usavolleyball.org/wp-content/uploads/2023/03/2023-2025-USAV-Indoor-Rules-Book.pdf#page=73"
+      }
+    },
     faqs: [
-      { question: "How many players are on a volleyball court?", answer: "Six per team: three in the front row and three in the back row, rotating clockwise after the team wins the serve." },
-      { question: "What does the libero do?", answer: "The libero is a back-row defensive specialist who cannot attack above the net. They wear a jersey in a contrasting colour so officials can identify them instantly." },
-      { question: "Why does a volleyball kit order need two jersey colours?", answer: "Because the libero must wear a colour that contrasts with the rest of the squad. A club that orders one colour only leaves the libero without a legal jersey." },
-    ],
+      {
+        question: "How do volleyball rotations work?",
+        answer: "When the receiving team wins the right to serve, players rotate one spot clockwise. The player moving from right front to right back goes to the serving spot."
+      },
+      {
+        question: "Why does one player wear a different color?",
+        answer: "The libero has specific playing restrictions and replacement rules. A clearly contrasting jersey makes that role easy to identify. Check your competition’s uniform requirements."
+      },
+      {
+        question: "What should a school check on the jersey proof?",
+        answer: "Compare the regular and libero designs side by side. Check contrast, number visibility and the size of each player’s jersey. Repeat the check for every colorway the team will wear."
+      }
+    ]
   },
   {
     slug: "football-positions-explained",
-    title: "American Football Positions Explained | POXIOL",
-    h1: "American Football Positions Explained",
-    intro: "Offence, defence and special teams by role, what a safety is, and why jersey numbers are decided before anything is printed.",
-    metaDescription: "American football positions explained by unit: quarterback, running back, receiver, line, linebacker, cornerback and safety, plus how position affects jersey numbers.",
-    content: "American football positions are grouped by unit rather than by a fixed spot on the field. On offence the quarterback takes the snap and distributes the ball, the running back carries and blocks, receivers run routes, the tight end combines receiving with blocking, and the offensive line protects the passer and opens running lanes. On defence the line rushes, linebackers play behind them, cornerbacks cover receivers, and the two safeties play deep. A safety is both a position and a scoring play, which is the source of most of the confusion: the free safety and strong safety are defensive backs, while a safety as a score is two points awarded when the ball becomes dead in the offensive team's own end zone. Special teams cover punting, kicking and returns. The practical consequence for a kit order is numbering, because most rule sets tie jersey numbers to position groups so officials can identify eligible receivers. A squad that prints numbers before the roster and the numbering plan are settled ends up reprinting. Number allocation, not the design, is the decision that has to be locked first.",
+    title: "American Football Positions Explained | Offense to Defense",
+    h1: "American football positions explained",
+    intro: "American football has three units. The offense tries to advance the ball, the defense tries to stop it, and special teams handle kicks, punts and returns.",
+    metaDescription: "Learn what the quarterback, linemen, linebackers and safeties do, how special teams work and what to check before assigning jersey numbers.",
+    content: "One athlete can play on more than one unit. When counting jerseys, match each position list to a single roster so a returner who also plays receiver is counted once per uniform.",
     publisher: POXIOL_PUBLISHER,
+    buyerGuide: {
+      action: "Ask about numbering",
+      prompt: "Preparing a print roster?",
+      heading: "The three units at a glance",
+      steps: [
+        {
+          label: "Offense",
+          detail: "The quarterback directs the play. Running backs carry the ball, receivers run routes and tight ends can block or catch. The offensive line protects the passer and opens running lanes."
+        },
+        {
+          label: "Defense",
+          detail: "Defensive linemen challenge blockers. Linebackers defend runs, cover receivers or rush the passer. Cornerbacks cover receivers and safeties often defend deeper space."
+        },
+        {
+          label: "Special teams",
+          detail: "Kickers handle field goals and kickoffs, punters kick for field position and returners bring the ball back. A long snapper delivers the ball to a punter or holder."
+        }
+      ],
+      links: [
+        {
+          label: "Review your roster",
+          href: "/blog/custom-team-uniform-roster-checklist/"
+        },
+        {
+          label: "Check names and numbers",
+          href: "/customization/logo-name-number/"
+        }
+      ],
+      reference: {
+        label: "NFL Football Operations · Football terms",
+        href: "https://operations.nfl.com/rules-officiating/nfl-football-basics/football-terms"
+      }
+    },
     faqs: [
-      { question: "What is a safety in football?", answer: "Two things. A safety is a defensive back position, and a safety is also a two-point score awarded when the ball becomes dead in the offensive team's own end zone." },
-      { question: "How many players are on the field per team?", answer: "Eleven. The units are offence, defence and special teams, and players are described by their role within those units." },
-      { question: "Why do jersey numbers matter in American football?", answer: "Because most rule sets tie numbers to position groups so officials can identify eligible receivers. The numbering plan has to be settled before printing, not after." },
-    ],
+      {
+        question: "What is a safety in football?",
+        answer: "As a position, a safety is a defensive back who helps cover deep passes and supports against the run. The same word can also refer to a scoring play."
+      },
+      {
+        question: "Does position determine the jersey number?",
+        answer: "Some competitions restrict number ranges by position or eligibility. Use the rules for your own league and get the roster approved before printing."
+      },
+      {
+        question: "How do we check fit for players wearing pads?",
+        answer: "Confirm whether the size chart measures the body or the finished jersey. Try the sample over the player’s usual pads and check shoulder coverage, sleeve opening and movement."
+      }
+    ]
   },
   {
     slug: "soccer-jersey-buying-guide",
@@ -208,17 +385,60 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "custom-soccer-uniforms-for-academies",
-    title: "Custom Soccer Uniforms for Academies | POXIOL",
-    h1: "Custom Soccer Uniforms for Youth Academies",
-    intro: "Empower your youth soccer academy with professional-grade custom kits. POXIOL specializes in durable, high-performance soccer apparel that builds team spirit and stands out on the pitch.",
-    metaDescription: "Custom soccer kits for academies and youth programs: durable fabrics, academy branding and size sets that hold up across a full season.",
-    content: "Academy soccer uniform projects can be reviewed for lightweight performance fabrics, youth and adult size mixes, and full-color sublimation. Buyer-owned or authorized club crests, sponsor graphics and original patterns can be included in the approved artwork. Product structure, quantity and pricing are confirmed for each academy project. An academy brief differs from a club brief in one respect: players arrive, leave and change squads during a season, so a single locked size list goes out of date. The practical answer is to separate the seasonal order from the top-up order. The seasonal order carries the design, the approval and the bulk of the sizes; the top-up order reuses the approved specification and adds players, assuming the design has not changed. Academies also usually need two kits per player and a training layer, which means the brief has more line items than a club order and each is confirmed separately rather than as one package. POXIOL reviews the kit list per squad, the size range across age groups and the artwork status before quoting, and states which items can share a production window. Nothing is carried over from a previous academy order without confirming it again.",
+    title: "Custom Soccer Uniforms for Academies | Youth Kit Orders",
+    h1: "Soccer kits for youth academies",
+    intro: "Build an academy kit order by squad. Separate the goalkeeper kit from the outfield kit, then record each player’s shirt size, shorts size and number for every colorway.",
+    metaDescription: "Organize a youth soccer kit order by age group, goalkeeper colors, player sizes and squad numbers. Check the roster before you request a quote.",
+    content: "An age group alone cannot tell you how many shirts to order in each size. Start with a fitting list. Use a player reference instead of a child’s full name when you only need a cost estimate.",
     publisher: POXIOL_PUBLISHER,
+    buyerGuide: {
+      product: "Soccer Uniforms",
+      action: "Quote academy kits",
+      prompt: "Planning your next intake?",
+      heading: "From squad list to kit order",
+      steps: [
+        {
+          label: "Choose the kit",
+          detail: "List the home, away and training pieces for each squad. Specify goalkeeper colors separately and ask the league to confirm color and numbering requirements."
+        },
+        {
+          label: "Check the fit",
+          detail: "Compare a well-fitting shirt and shorts with the supplier’s chart. Flag players between youth and adult sizing for a sample check."
+        },
+        {
+          label: "Freeze the roster",
+          detail: "Check numbers within each squad, then total the sizes by garment and design. List unassigned spares separately. Save one dated roster for future additions."
+        }
+      ],
+      links: [
+        {
+          label: "Explore soccer kits",
+          href: "/products/soccer-jerseys/"
+        },
+        {
+          label: "Check your team roster",
+          href: "/blog/custom-team-uniform-roster-checklist/"
+        },
+        {
+          label: "Compare training wear",
+          href: "/products/training-wear/"
+        }
+      ]
+    },
     faqs: [
-      { question: "What is the best fabric for youth soccer uniforms?", answer: "We recommend breathable Interlock polyester for its durability and comfort." },
-      { question: "Can we design a unique kit for our academy?", answer: "Yes, our designers can create a completely custom kit based on your academy's colors and branding." },
-      { question: "Do you offer bulk discounts for academies?", answer: "Yes, we provide tiered pricing for large-scale academy uniform programs." },
-    ],
+      {
+        question: "Can two age groups use the same shirt design?",
+        answer: "Specify the shared artwork once and list quantities for each size range. Ask for a proof on the smallest shirt so the crest, sponsor and number still fit."
+      },
+      {
+        question: "What do I send for an academy kit quote?",
+        answer: "Send the item list, squad quantities, estimated size split, goalkeeper requirements, destination and target date. Confirm how personalization and spare kits are priced."
+      },
+      {
+        question: "How should we handle late sign-ups?",
+        answer: "Keep the approved artwork, color reference and size chart with the order. Ask about minimums and the timetable for a small repeat order before deciding how many spares to hold."
+      }
+    ]
   },
   {
     slug: "soccer-jersey-supplier-australia",
@@ -235,16 +455,59 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "oem-basketball-apparel-manufacturer",
-    title: "OEM Basketball Apparel Manufacturer | POXIOL",
-    h1: "Professional OEM Basketball Apparel Manufacturer",
-    intro: "POXIOL is a dedicated OEM basketball apparel manufacturer, helping sports brands and private labels develop high-quality basketball clothing lines with custom specs and branding.",
-    metaDescription: "OEM basketball apparel for sports brands and private labels: your specs and branding, produced to sample-approved standards before bulk runs.",
-    content: "As a specialist in basketball teamwear production, we offer comprehensive OEM services including pattern development, fabric sourcing, sublimation printing, and private labeling. Our factory is equipped to handle everything from initial sampling to large-scale bulk production for international basketball brands. We prioritize technical excellence, ensuring that every garment meets pro-level standards for durability, fit, and performance.",
+    title: "OEM Basketball Apparel Manufacturer | Reversible Jerseys",
+    h1: "Basketball apparel for private labels",
+    intro: "For an OEM basketball set, define the jersey and shorts separately. If the jersey is reversible, supply artwork for both sides and specify how each side should look when worn.",
+    metaDescription: "Specify an OEM basketball jersey, shorts or reversible set. Check armholes, fabric, trim and print alignment before approving a sample for your brand.",
+    content: "A quotation for a reversible jersey and one for two separate jerseys cover different products. Ask for a breakdown by garment and compare the number of playable color combinations, the construction and the packed weight.",
+    buyerGuide: {
+      product: "Basketball Uniforms",
+      action: "Quote my basketball line",
+      prompt: "Ready to compare sample options?",
+      heading: "Three checks for your first sample",
+      steps: [
+        {
+          label: "Cut and movement",
+          detail: "Measure the chest, armhole depth and length against your reference jersey. Try a shooting motion in the sample. Check the shorts rise, waistband and inseam separately."
+        },
+        {
+          label: "Fabric and construction",
+          detail: "Request a swatch with its weight and knit specified. For a reversible style, ask how the layers are joined and whether the weight refers to one layer or the complete garment."
+        },
+        {
+          label: "Two-sided artwork",
+          detail: "Turn the sample inside out. Check both numbers, any show-through, the trim and the location of the size mark. Match each side with the intended shorts."
+        }
+      ],
+      links: [
+        {
+          label: "Explore basketball uniforms",
+          href: "/products/basketball-uniforms/"
+        },
+        {
+          label: "Compare reversible and single-layer jerseys",
+          href: "/guides/reversible-vs-single-layer-basketball-uniforms/"
+        },
+        {
+          label: "Review fabric weights",
+          href: "/guides/custom-basketball-uniform-fabric-gsm/"
+        }
+      ]
+    },
     faqs: [
-      { question: "Do you support private labeling?", answer: "Yes, we provide custom neck labels, hang tags, and branded packaging for all OEM orders." },
-      { question: "What fabrics do you offer for OEM basketball jerseys?", answer: "We offer a wide range of performance polyesters including 140gsm mesh, 160gsm interlock, and elite pro-stretch fabrics." },
-      { question: "Can you produce custom patterns?", answer: "Yes, our pattern makers can develop custom fits and styles based on your brand's unique specifications." },
-    ],
+      {
+        question: "How should I specify a custom basketball fit?",
+        answer: "Send the finished measurements for a reference size and the intended changes between sizes. Use a sample to check armhole coverage and movement before grading the full run."
+      },
+      {
+        question: "Where should a brand label go on a reversible jersey?",
+        answer: "Mark a proposed location on each view. Ask for a sample that shows whether the label is visible on the court or rubs against the player when the jersey is reversed."
+      },
+      {
+        question: "What should the order sheet include for matching shorts?",
+        answer: "Use separate columns for jersey size, shorts size, color and quantity. Identify whether one pair of shorts works with both jersey sides or each side needs a separate pair."
+      }
+    ]
   },
   {
     slug: "custom-baseball-jerseys-for-clubs",
@@ -286,16 +549,59 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "oem-soccer-apparel-manufacturer",
-    title: "OEM Soccer Apparel Manufacturer | POXIOL",
-    h1: "OEM Soccer Apparel Manufacturer",
-    intro: "Scale your soccer brand with POXIOL's expert OEM manufacturing services. We provide professional-grade soccer apparel production with custom branding and technical specifications.",
-    metaDescription: "OEM soccer apparel production for brands: your patterns and branding, technical spec review and sample approval before bulk production.",
-    content: "As a specialist soccer apparel manufacturer, we support brands and distributors in developing comprehensive soccer kit lines. Our OEM services include advanced fabric sourcing, high-precision sublimation printing, and meticulous QC standards. We help you create unique soccer gear that sets your brand apart in a competitive market. From match-day jerseys to training wear and accessories, POXIOL is your reliable partner for soccer apparel excellence.",
+    title: "OEM Soccer Jersey Manufacturer for Private Labels | POXIOL",
+    h1: "OEM soccer jerseys for your brand",
+    intro: "For a private label soccer jersey, start with one style, one size chart and an artwork file. Specify the neck label and packaging separately so you can compare quotes on the same basis.",
+    metaDescription: "Compare private label soccer jersey quotes by garment, neck label, packaging and sample. Prepare one specification for each style and size range.",
+    content: "Suppose your home and away shirts share a pattern but use different sponsor artwork. Give each version its own reference and quantity. Ask which costs apply to the style, to each design and to each finished piece.",
+    buyerGuide: {
+      product: "Soccer Uniforms",
+      action: "Quote my soccer line",
+      prompt: "Have a style ready to sample?",
+      heading: "What goes in a soccer OEM brief?",
+      steps: [
+        {
+          label: "Shirt and fit",
+          detail: "Send front and back views, collar and sleeve details, a fabric reference and finished measurements for a sample size. Mark where to measure chest width and body length."
+        },
+        {
+          label: "Brand and artwork",
+          detail: "Show the crest, sponsor and number at scale. Specify a printed or sewn label, the size marking and how each SKU should be packed. Ask which items need separate approval."
+        },
+        {
+          label: "Sample and repeat order",
+          detail: "Review the collar, print color and label against the same sample. Save the dated artwork and approved measurement sheet so a reorder can refer to the exact version."
+        }
+      ],
+      links: [
+        {
+          label: "Explore soccer kits",
+          href: "/products/soccer-jerseys/"
+        },
+        {
+          label: "Compare label options",
+          href: "/private-label-teamwear/#label-options"
+        },
+        {
+          label: "Plan an OEM project",
+          href: "/oem-odm/"
+        }
+      ]
+    },
     faqs: [
-      { question: "How is production capacity confirmed for soccer jerseys?", answer: "Available capacity and scheduling are confirmed after the product specification, quantity and target delivery requirements are reviewed." },
-      { question: "Can you source recycled fabrics for soccer kits?", answer: "Yes, we offer various eco-friendly polyester options for sustainable soccer branding." },
-      { question: "Do you provide custom neck tape and labeling?", answer: "Yes, we offer full private-label services including custom neck tape, labels, and tags." },
-    ],
+      {
+        question: "How do I compare a jersey quote with a kit quote?",
+        answer: "Ask for separate lines for the jersey, shorts, socks and any additional branding. Match the size mix, quantities and delivery destination before comparing totals."
+      },
+      {
+        question: "Can I use my own pattern for a soccer jersey?",
+        answer: "Share your pattern or a reference garment with its measurement chart. Ask the manufacturer to confirm the file format, grading and sample changes before approving production."
+      },
+      {
+        question: "Are private labels and individual bags included?",
+        answer: "Confirm the label type, artwork, pack size and cost in writing. A garment price alone does not specify which branding or packing steps it covers."
+      }
+    ]
   },
   {
     slug: "soccer-teamwear-supplier-uk",

@@ -20,7 +20,7 @@ assert.doesNotMatch(hero, /min-\[360px\]:flex-row/, 'Hero CTAs must not be force
 assert.match(hero, /sm:(?:flex-row|grid-cols-2)/, 'Hero CTAs may share a row only from the small breakpoint.')
 assert.match(hero, /w-full/, 'Hero CTA buttons must use the available mobile width.')
 assert.match(hero, /pb-28[^"']*pt-0/, 'Mobile Hero spacing must keep both CTAs above the fixed conversion bar.')
-assert.match(hero, /<p className="mt-4[^"']*leading-8/, 'Mobile Hero description spacing must leave room for both CTAs.')
+assert.match(hero, /<p className=\{`mt-4 [^`]*inlineInquiry \? 'leading-6 sm:leading-8' : 'leading-8'/, 'Compact inquiry copy must keep the mobile leading override and standard desktop rhythm.')
 assert.match(hero, /mt-4 flex[^"']*gap-2/, 'Mobile Hero CTA spacing must stay compact without forcing a single row.')
 assert.match(hero, /pb-28[^"']*md:pb-16/, 'Mobile Hero must reserve space above the fixed CTA bar.')
 assert.match(hero, /lg:grid-cols-\[1\.2fr_0\.8fr\]/, 'Desktop Hero copy needs enough width to keep CTA above the fold.')

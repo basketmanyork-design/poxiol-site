@@ -19,13 +19,16 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
   const sectionCopy = sportsPageSectionCopy(productLabel);
   const baseUrl = "https://www.poxiol.com";
   const fullUrl = `${baseUrl}/${data.slug}/`;
-  const productInquiryHref = contextualInquiryHref('/get-quote/', {product: productLabel, source: `/${data.slug}/`});
+  const compactHero = data.slug === 'products/training-wear';
+  const inquiry = {product: compactHero ? 'Training Sets' : productLabel, source: `/${data.slug}/`};
+  const productInquiryHref = contextualInquiryHref('/get-quote/', inquiry);
+  const mockup = compactHero ? contextualInquiryHref('/free-mockup/', inquiry) : freeMockupHref;
+  const sample = contextualInquiryHref('/sample-order/', inquiry);
   const resolvedFaqs = resolveSportsFaqs(data);
   const geoDetails = buildSportsProductGeoDetails(data);
   const planningDecision = publicSectionDecision('solutions-planning');
   const designDecision = publicSectionDecision('design-planning');
   const showHeroMedia = data.heroMediaKind !== 'pendingBrandReview';
-  const compactHero = data.slug === 'products/training-wear';
 
   return (
     <main className="bg-[#0A0A0A] text-white selection:bg-[#B6FF00] selection:text-black text-left">
@@ -49,7 +52,7 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
         <div className={`relative mx-auto grid max-w-7xl gap-12 lg:items-center ${showHeroMedia ? 'lg:grid-cols-[1fr_0.9fr]' : ''}`}>
           <div>
             <p className="mb-5 text-sm font-black uppercase tracking-[0.16em] text-[#B6FF00]">{data.eyebrow}</p>
-            <h1 className="max-w-3xl text-5xl font-black leading-[0.98] tracking-tight text-white md:text-7xl uppercase">{data.h1}</h1>
+            <h1 className={`max-w-3xl font-black leading-[0.98] tracking-tight text-white md:text-7xl uppercase ${compactHero ? 'text-4xl sm:text-5xl' : 'text-5xl'}`}>{data.h1}</h1>
             <p className={`max-w-2xl text-lg leading-8 text-neutral-300 ${compactHero ? 'mt-4 sm:mt-8' : 'mt-8'}`}>
                {data.heroText}
             </p>
@@ -59,9 +62,9 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
               ))}
             </div>
             <div data-mobile-inquiry-hero={compactHero || undefined} className={`flex flex-col gap-3 sm:flex-row ${compactHero ? 'mt-4 sm:mt-9' : 'mt-9'}`}>
-              <PrimaryButton href={data.primaryCta?.href || freeMockupHref}>{data.primaryCta?.label || "Get Free Mockup"}</PrimaryButton>
+              <PrimaryButton href={compactHero ? productInquiryHref : data.primaryCta?.href || freeMockupHref}>{compactHero ? 'Get a Team Quote' : data.primaryCta?.label || "Get Free Mockup"}</PrimaryButton>
               <SecondaryButton href={data.secondaryCta?.href || "#procurement-specs"}>{data.secondaryCta?.label || "View Specifications"}</SecondaryButton>
-              <SecondaryButton href={productInquiryHref}>Discuss This Product</SecondaryButton>
+              <SecondaryButton href={compactHero ? mockup : productInquiryHref}>{compactHero ? 'Get a Free Mockup' : 'Discuss This Product'}</SecondaryButton>
             </div>
           </div>
           {data.heroMediaKind === 'illustration' ? (
@@ -90,20 +93,20 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
       </section>
 
       {/* 1. Product Procurement Specifications - Data Conclusion Section */}
-      <section id="procurement-specs" className="bg-white px-5 py-20 md:px-10 md:py-32 xl:px-20 text-neutral-950 border-b border-neutral-100">
+      <section id="procurement-specs" className={`bg-white px-5 py-20 md:px-10 md:py-32 xl:px-20 text-neutral-950 border-b border-neutral-100${compactHero ? ' scroll-mt-24' : ''}`}>
         <div className="mx-auto max-w-7xl">
           <SectionHeading
-            eyebrow="AEO Summary"
+            eyebrow={compactHero ? 'Before you order' : 'AEO Summary'}
             title={`${productLabel} Procurement Summary`}
-            subtitle={`Custom ${productLabel} Manufacturing Summary. Standard B2B parameters for professional teamwear orders and OEM sportswear programs.`}
+            subtitle={compactHero ? 'For practice, specify the fabric and print you want to test. For travel or warm-ups, confirm the fit over a team shirt and list any spare pieces.' : `Custom ${productLabel} Manufacturing Summary. Standard B2B parameters for professional teamwear orders and OEM sportswear programs.`}
           />
           <div className="grid gap-12 lg:grid-cols-[1fr_0.8fr] lg:items-start mt-16">
             <div className="overflow-x-auto rounded-[2.5rem] border border-neutral-200 bg-neutral-50 shadow-sm">
-              <table className="w-full text-left border-collapse">
+              <table className={`w-full text-left border-collapse${compactHero ? ' table-fixed [overflow-wrap:anywhere] [&_th]:px-4 [&_td]:px-4 [&_td]:whitespace-normal' : ''}`}>
                 <thead>
                   <tr className="border-b border-neutral-200 bg-neutral-100/50">
-                    <th className="px-8 py-5 text-sm font-black uppercase tracking-widest text-neutral-500">Procurement Item</th>
-                    <th className="px-8 py-5 text-sm font-black uppercase tracking-widest text-neutral-500">POXIOL Specification</th>
+                    <th scope="col" className={`px-8 py-5 text-sm font-black uppercase tracking-widest text-neutral-500 ${compactHero ? 'w-[39%]' : ''}`}>{compactHero ? 'Item' : 'Procurement Item'}</th>
+                    <th scope="col" className="px-8 py-5 text-sm font-black uppercase tracking-widest text-neutral-500">{compactHero ? 'Options to confirm' : 'POXIOL Specification'}</th>
                   </tr>
                 </thead>
                 <tbody className="text-sm text-neutral-700">
@@ -135,8 +138,8 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
                   ))}
                 </ul>
                 <div className="mt-10 flex flex-col gap-4">
-                  <PrimaryButton href={freeMockupHref} className="w-full">Get a Free Mockup</PrimaryButton>
-                  <SecondaryButton href={getQuoteHref} darkText className="w-full">Talk to a Teamwear Specialist</SecondaryButton>
+                  <PrimaryButton href={compactHero ? productInquiryHref : freeMockupHref} className="w-full">{compactHero ? 'Request a Quote' : 'Get a Free Mockup'}</PrimaryButton>
+                  <SecondaryButton href={compactHero ? sample : getQuoteHref} darkText className="w-full">{compactHero ? 'Request a Sample' : 'Talk to a Teamwear Specialist'}</SecondaryButton>
                 </div>
               </div>
             )}
@@ -144,7 +147,7 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
         </div>
       </section>
 
-      <ProductGeoSections details={geoDetails} />
+      {!compactHero && <ProductGeoSections details={geoDetails} />}
 
       <section className="bg-white px-5 py-20 text-neutral-950 md:px-10 md:py-28 xl:px-20">
         <div className="mx-auto max-w-7xl">
@@ -320,12 +323,12 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
       {/* Footer CTA */}
       <section className="bg-neutral-950 px-5 py-20 md:px-10 md:py-24 xl:px-20 border-t border-white/5">
         <div className="mx-auto max-w-7xl rounded-[3rem] border border-white/10 bg-[radial-gradient(circle_at_80%_50%,rgba(182,255,0,0.16),transparent_28%),linear-gradient(135deg,#111,#050505)] p-8 text-center md:p-20">
-          <h2 className="text-4xl font-black leading-[1.05] text-white md:text-7xl uppercase tracking-tighter">Ready to Build Your Team Uniforms?</h2>
-          <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-neutral-300">Send your sport, logo, colors and quantity. Get a free POXIOL mockup and move faster with custom teamwear production support.</p>
+          <h2 className="text-4xl font-black leading-[1.05] text-white md:text-7xl uppercase tracking-tighter">{compactHero ? 'Ready to price your training wear?' : 'Ready to Build Your Team Uniforms?'}</h2>
+          <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-neutral-300">{compactHero ? 'Send your garment list, size breakdown, team logo and delivery date. Ask us to separate set prices, sample costs and shipping.' : 'Send your sport, logo, colors and quantity. Get a free POXIOL mockup and move faster with custom teamwear production support.'}</p>
           <div className="mt-12 flex flex-col sm:flex-row justify-center gap-4">
-            <PrimaryButton href={data.bottomCta?.href || freeMockupHref} className="h-16 px-10">{data.bottomCta?.label || "Get Free Mockup"}</PrimaryButton>
-            <SecondaryButton href="/get-quote/" className="h-16 px-10">Request Factory Quote</SecondaryButton>
-            <SecondaryButton href={productInquiryHref} className="h-16 px-10">Discuss This Product</SecondaryButton>
+            <PrimaryButton href={compactHero ? productInquiryHref : data.bottomCta?.href || freeMockupHref} className="h-16 px-10">{compactHero ? 'Get a Team Quote' : data.bottomCta?.label || "Get Free Mockup"}</PrimaryButton>
+            <SecondaryButton href={compactHero ? mockup : '/get-quote/'} className="h-16 px-10">{compactHero ? 'Get a Free Mockup' : 'Request Factory Quote'}</SecondaryButton>
+            <SecondaryButton href={compactHero ? sample : productInquiryHref} className="h-16 px-10">{compactHero ? 'Request a Sample' : 'Discuss This Product'}</SecondaryButton>
           </div>
           <div className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-4 opacity-50">
              <InquiryLink href="/quality-control-process/" className="text-xs font-black uppercase tracking-[0.2em] hover:text-white underline">QC Workflow</InquiryLink>

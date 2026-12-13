@@ -35,10 +35,20 @@ export function V8BuyerLandingPage({pageId}: {pageId: V8BuyerPageContent['pageId
   const realProofMedia = getV8ProductionAssetsForPage(pageId)
   const supportingVisualizations = getProductVisualizationsForPage(page.canonicalPath)
   const planningDecision = publicSectionDecision('solutions-planning')
+  // The label checklist adds a third link above the fixed mobile contact bar.
+  // Limit the tighter heading, copy and action spacing to this page's first screen.
+  const narrowLabelHero = pageId === 'private-label-teamwear'
+    ? [
+        'max-[390px]:[&_h1]:mt-2 max-[390px]:[&_h1]:text-[1.625rem] max-[390px]:[&_h1+p]:mt-2 max-[390px]:[&_h1+p]:leading-6',
+        'max-[360px]:[&_h1+p+div_a]:px-3 max-[360px]:[&_h1+p+div_a]:text-sm',
+        // The eyebrow repeats the visible labels and packaging introduction.
+        'max-[350px]:[&_[aria-labelledby=v8-hero-title]_p:first-child]:sr-only max-[350px]:[&_h1+p+div]:mt-2',
+      ].join(' ')
+    : ''
 
   return (
-    <main className="bg-white text-neutral-950">
-      <ServiceSchema name={page.label} description={page.seoDescription} url={fullUrl} />
+    <main className={`bg-white text-neutral-950 ${narrowLabelHero}`.trim()}>
+      <ServiceSchema name={page.label} description={page.serviceDescription ?? page.seoDescription} url={fullUrl} />
       <FAQSchema faqs={faqSchemaItems} />
       <BreadcrumbSchema items={[
         {name: 'Home', url: `${V8_BRAND.canonicalBaseUrl}/`},
@@ -48,14 +58,14 @@ export function V8BuyerLandingPage({pageId}: {pageId: V8BuyerPageContent['pageId
       <Header />
       <V8Hero config={config.hero} primary={page.finalCta}>
         {pageId === 'private-label-teamwear' ? (
-          <a href="#label-options" className="mt-4 inline-flex min-h-11 items-center font-bold text-[#B6FF00] underline underline-offset-4">See the label and packaging checklist</a>
+          <a href="#label-options" className="mt-4 inline-flex min-h-11 items-center font-bold text-[#B6FF00] underline underline-offset-4 max-[390px]:mt-2 max-[390px]:text-sm">See the label and packaging checklist</a>
         ) : null}
       </V8Hero>
 
       <section className="px-5 py-14 md:px-10 md:py-20 xl:px-20" aria-labelledby={`${pageId}-buyer-fit-title`}>
         <div className="mx-auto max-w-7xl rounded-3xl border border-neutral-200 bg-white p-7 shadow-sm md:p-10">
           <p className="text-sm font-black uppercase tracking-[0.16em] text-lime-700">Buyer Fit</p>
-          <h2 id={`${pageId}-buyer-fit-title`} className="mt-4 text-3xl font-black uppercase text-neutral-950 md:text-4xl">{pageId === 'private-label-teamwear' ? 'Built for Channel Partners' : `Built for ${buyerLabels.join(' and ')}`}</h2>
+          <h2 id={`${pageId}-buyer-fit-title`} className="mt-4 text-3xl font-black uppercase text-neutral-950 md:text-4xl">{pageId === 'private-label-teamwear' ? 'What does private label mean for teamwear?' : `Built for ${buyerLabels.join(' and ')}`}</h2>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-600">{page.purpose}</p>
           {planningDecision === 'QUALIFIED_EXPLANATION' ? (
             <div className="mt-8 max-w-4xl"><QualifiedExplanationNotice /></div>

@@ -5,6 +5,7 @@ import { pseoPages, getPSEOPageBySlug, getPseoCoreSportLink } from "@/lib/pseo";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { GEO_V1 } from "@/lib/geo-v1";
 import StructuredData from "@/components/seo/StructuredData";
+import { contextualInquiryHref } from "@/lib/inquiry-context";
 import Link from "next/link";
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
 
@@ -46,6 +47,11 @@ export default async function PSEOPage({ params }: Props) {
   if (!page) notFound();
   const coreSportLink = getPseoCoreSportLink(page.slug);
 
+  const guide = page.buyerGuide;
+  const guideHref = guide && contextualInquiryHref(guide.product ? "/get-quote/" : "/contact/", {
+    source: `/${page.slug}/`, product: guide.product,
+  });
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -74,21 +80,59 @@ export default async function PSEOPage({ params }: Props) {
       <RouteBreadcrumbs trail={[{name: page.h1, path: `/${page.slug}/`}]} />
       <Header />
 
-      
-      <section className="bg-neutral-950 px-5 py-20 md:px-10 md:py-28 xl:px-20">
+      <section className={guide ? "bg-neutral-950 px-5 pb-28 pt-12 md:px-10 md:pt-16" : "bg-neutral-950 px-5 py-20 md:px-10 md:py-28 xl:px-20"}>
         <div className="mx-auto max-w-4xl">
-          <SectionHeading level="h1"
-            eyebrow="Specialized Teamwear Solutions" 
-            title={page.h1} 
-            subtitle={page.intro}
-            dark
-            center
-          />
-          
-          <div className="mt-20 space-y-12">
-            <div className="prose prose-invert prose-lime max-w-none text-lg leading-relaxed text-neutral-400">
-              <p>{page.content}</p>
-            </div>
+          {guide ? (
+            <>
+              <div className="border-t-2 border-[#B6FF00] pt-5">
+                <p className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-widest text-[#B6FF00]">
+                  {guide.product ? "Teamwear sourcing" : "The uniform guide"}
+                  {page.publisher ? <span className="text-neutral-400">Published by POXIOL</span> : null}
+                </p>
+                <h1 className="mt-6 max-w-3xl text-balance text-4xl font-black uppercase leading-[1.02] tracking-tight [overflow-wrap:anywhere] md:text-6xl">{page.h1}</h1>
+                <p className="mt-5 max-w-3xl text-lg leading-relaxed text-neutral-200 md:text-xl">{page.intro}</p>
+                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2">
+                  {guide.product ? <PrimaryButton href={guideHref}>{guide.action}</PrimaryButton> : null}
+                  <Link className="inline-flex min-h-11 items-center gap-2 font-bold text-[#B6FF00] underline underline-offset-4" href={guide.links[0].href}>
+                    {guide.links[0].label}<span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+              <section data-buyer-guide aria-labelledby="guide-title" className="mt-10 md:mt-14">
+                <h2 id="guide-title" className="text-balance text-2xl font-black tracking-tight md:text-3xl">{guide.heading}</h2>
+                <ul className="mt-5 divide-y divide-white/15 border-y border-white/15">
+                  {guide.steps.map(({label, detail}) => (
+                    <li key={label} className="grid gap-2 py-5 md:grid-cols-[15rem_1fr] md:gap-7">
+                      <h3 className="text-lg font-bold text-[#B6FF00]">{label}</h3>
+                      <p className="leading-7 text-neutral-300">{detail}</p>
+                    </li>
+                  ))}
+                </ul>
+                {guide.reference ? <a className="mt-2 inline-flex min-h-11 items-center text-sm text-neutral-300 underline underline-offset-4" href={guide.reference.href}>{guide.reference.label}</a> : null}
+                <p className="mt-6 max-w-3xl text-lg leading-relaxed text-neutral-200">{page.content}</p>
+                <div className="mt-3 flex flex-wrap gap-x-7">
+                  {guide.links.slice(1).map(({label, href}) => (
+                    <Link key={href} href={href} className="inline-flex min-h-11 items-center font-bold text-[#B6FF00] underline underline-offset-4">{label}</Link>
+                  ))}
+                </div>
+              </section>
+            </>
+          ) : (
+            <SectionHeading level="h1"
+              eyebrow="Specialized Teamwear Solutions"
+              title={page.h1}
+              subtitle={page.intro}
+              dark
+              center
+            />
+          )}
+
+          <div className={guide ? "mt-10 space-y-10" : "mt-20 space-y-12"}>
+            {!guide ? (
+              <div className="prose prose-invert prose-lime max-w-none text-lg leading-relaxed text-neutral-400">
+                <p>{page.content}</p>
+              </div>
+            ) : null}
 
             {page.decisionSections?.length ? (
               <div className="grid gap-6 md:grid-cols-3">
@@ -101,13 +145,13 @@ export default async function PSEOPage({ params }: Props) {
               </div>
             ) : null}
 
-            {page.publisher ? (
+            {page.publisher && !guide ? (
               <div className="rounded-2xl border border-lime-400/20 bg-lime-400/5 px-6 py-4">
                 <p className="text-sm font-black uppercase tracking-widest text-lime-400">Published by POXIOL</p>
               </div>
             ) : null}
 
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-10">
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-5 sm:p-10">
 
               <h2 className="text-2xl font-black uppercase tracking-tight text-lime-400">Frequently Asked Questions</h2>
               <div className="mt-10 space-y-8">
@@ -120,7 +164,7 @@ export default async function PSEOPage({ params }: Props) {
               </div>
             </div>
 
-            {coreSportLink ? (
+            {coreSportLink && !guide ? (
               <div className="rounded-3xl border border-lime-400/30 bg-lime-400/5 p-8">
                 <p className="text-xs font-black uppercase tracking-widest text-lime-400">Core Product Page</p>
                 <h2 className="mt-3 text-2xl font-black text-white">Continue to the Main Commercial Page</h2>
@@ -131,11 +175,11 @@ export default async function PSEOPage({ params }: Props) {
             ) : null}
 
             <div className="flex flex-col items-center justify-center space-y-6 pt-10">
-              <h2 className="text-center text-3xl font-black uppercase tracking-tight text-white">{page.finalCtaHeading ?? "Ready to Start Your Project?"}</h2>
+              <h2 className="text-center text-3xl font-black uppercase tracking-tight text-white">{guide?.prompt ?? page.finalCtaHeading ?? "Ready to Start Your Project?"}</h2>
               <div className="flex flex-col space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
-                <PrimaryButton href={page.primaryCta?.href}>{page.primaryCta?.label ?? (page.publisher ? "Contact POXIOL" : "Contact Our Experts")}</PrimaryButton>
+                <PrimaryButton href={guideHref ?? page.primaryCta?.href}>{guide?.action ?? page.primaryCta?.label ?? (page.publisher ? "Contact POXIOL" : "Contact Our Experts")}</PrimaryButton>
                 <Link 
-                  href="/free-mockup/"
+                  href={guide ? contextualInquiryHref("/free-mockup/", { source: `/${page.slug}/`, product: guide.product }) : "/free-mockup/"}
                   className="flex h-[60px] items-center justify-center rounded-full border border-white/20 bg-white/5 px-10 text-base font-black uppercase transition hover:bg-white/10"
                 >
                   Request Free Mockup

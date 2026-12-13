@@ -154,10 +154,18 @@ assert.equal(websites[0].about?.['@id'], 'https://www.poxiol.com/#brand')
 
 const operatorStatement = 'POXIOL is a brand operated by Quanzhou Lanren Electronic Commerce Co., Ltd.'
 assert.equal(aboutText.split(operatorStatement).length - 1, 1)
+// Buyer V2 has five more specific actions. Other guides must retain the original CTA.
+const buyerActions = {
+  "custom-soccer-uniforms-for-academies": "Quote academy kits",
+  "what-the-a-and-c-mean-on-a-jersey": "Ask about lettering",
+  "basketball-positions-explained": "Ask about team fit",
+  "volleyball-positions-explained": "Ask about jersey colors",
+  "football-positions-explained": "Ask about numbering"
+}
 for (const [slug, html] of Object.entries(attributedPages)) {
   const text = visibleText(html)
   assert.ok(text.includes('Published by POXIOL'), `${slug} is missing POXIOL attribution`)
-  assert.ok(text.includes('Contact POXIOL'), `${slug} is missing the scoped CTA`)
+  assert.ok(text.includes(buyerActions[slug] ?? 'Contact POXIOL'), `${slug} is missing the scoped CTA`)
   for (const name of ['David Zhang', 'Sarah Miller', 'Michael Chen']) {
     assert.ok(!html.includes(name), `${slug} still contains ${name}`)
   }

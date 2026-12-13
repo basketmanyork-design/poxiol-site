@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import {PrimaryButton} from '@/components/ui'
 import {getApprovedClaimWording} from '@/lib/governance/claims'
 import {contextualInquiryHref} from '@/lib/inquiry-context'
@@ -19,6 +20,7 @@ export function PrivateLabelOptions() {
           <h2 id="label-options-title" className="mt-4 text-3xl font-black uppercase leading-tight md:text-4xl">What should I send for a private-label teamwear sample?</h2>
           <p className="mt-5 leading-7 text-neutral-200">Send the product, estimated quantities by style and artwork you have permission to use. Mark which labels and packaging you want to approve on the sample.</p>
           <p className="mt-4 leading-7 text-neutral-300">{getApprovedClaimWording("private-label-review")}</p>
+          <p className="mt-4 leading-7 text-neutral-300">Still deciding on fabric or fit? <Link className="font-bold text-[#B6FF00] underline underline-offset-4" href="/oem-odm/">Compare OEM and ODM development</Link>.</p>
         </div>
         <dl className="divide-y divide-white/20 border-y border-white/20">
           {options.map(([item, input]) => (
@@ -30,7 +32,8 @@ export function PrivateLabelOptions() {
         </dl>
         <div id="reorders" tabIndex={-1} className="scroll-mt-32 lg:col-span-2">
           <h3 className="text-xl font-black uppercase">Sample approval and repeat orders</h3>
-          <p className="mt-3 max-w-4xl leading-7 text-neutral-300">Ask for quantities and costs for each label, tag and bag in the quote. Approve the sample and final artwork before bulk production. For a reorder, send the approved style reference, revised sizes, quantities and required delivery date so we can recheck materials, costs and timing.</p>
+          <p className="mt-3 max-w-4xl leading-7 text-neutral-300">Ask for quantities and costs for each label, tag and bag in the quote. On the sample, scan the barcode and match the garment size to the tag and bag. Approve the sample and final artwork before bulk production.</p>
+          <p className="mt-3 max-w-4xl leading-7 text-neutral-300">For a reorder, send the approved style reference, revised sizes, quantities and required delivery date. If materials, fit or labels change, check <Link className="font-bold text-[#B6FF00] underline underline-offset-4" href="/guides/sample-first-vs-bulk-teamwear-order/">when to request a new sample</Link>.</p>
           <PrimaryButton
             href={contextualInquiryHref('/get-quote/', {
               product: 'Private Label Teamwear',

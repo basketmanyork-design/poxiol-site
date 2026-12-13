@@ -72,6 +72,20 @@ const AI_DISCOVERY_TRUTH_ROUTES = new Set([
 
 const BUYER_GUIDANCE_RELEASE = new Date('2026-12-13T00:00:00.000Z')
 const BUYER_GUIDANCE_ROUTES = new Set([
+  '/guides/basketball-uniform-size-guide/',
+  '/guides/sublimation-printing-guide/',
+  '/resources/private-label-teamwear-launch-checklist/',
+  '/resources/sports-uniform-fabric-guide/',
+  '/resources/custom-basketball-uniform-manufacturer-guide/',
+  '/resources/custom-soccer-kits-wholesale-guide/',
+  '/products/training-wear/',
+  '/oem-soccer-apparel-manufacturer/',
+  '/oem-basketball-apparel-manufacturer/',
+  '/custom-soccer-uniforms-for-academies/',
+  '/what-the-a-and-c-mean-on-a-jersey/',
+  '/basketball-positions-explained/',
+  '/volleyball-positions-explained/',
+  '/football-positions-explained/',
   '/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
   '/guides/custom-basketball-uniform-cost-factors/', '/private-label-teamwear/', '/oem-odm/',
   '/about/', '/resources/', '/projects/', '/projects/school-athletics-multi-sport-program/',

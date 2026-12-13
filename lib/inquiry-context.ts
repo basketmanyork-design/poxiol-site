@@ -26,9 +26,13 @@ function clean(context: Partial<InquiryContext>): InquiryContext {
   const buyerRole = buyerRoleHints.includes(context.buyerRole as BuyerRoleHint) ? context.buyerRole : undefined
   const source = publicSourcePath(context.source || '')
   const product = reference(context.product)
+  // Match old labels only on their own pages. Solution and style names stay intact.
+  const dropdownProduct = source === '/products/training-wear/' && product === 'Training Wear' ? 'Training Sets'
+    : source === '/products/soccer-jerseys/' && product === 'Soccer Jerseys' ? 'Soccer Uniforms'
+    : source === '/custom-soccer-uniforms-for-academies/' && product === 'Soccer Uniforms For Academies' ? 'Soccer Uniforms'
+    : product
   return {
-    // This product's public slug predates the form's controlled product list.
-    product: source === '/products/soccer-jerseys/' && product === 'Soccer Jerseys' ? 'Soccer Uniforms' : product,
+    product: dropdownProduct,
     style: reference(context.style),
     sport: PROJECT_SPORT_OPTIONS.includes(context.sport as typeof PROJECT_SPORT_OPTIONS[number]) ? context.sport! : '',
     source,
@@ -40,6 +44,9 @@ function clean(context: Partial<InquiryContext>): InquiryContext {
 const referencePages = new Set([
   '/', '/products/', '/solutions/', '/oem-odm/', '/private-label-teamwear/', '/customization/private-label/',
   '/guides/custom-basketball-uniform-cost-factors/',
+  '/oem-soccer-apparel-manufacturer/', '/oem-basketball-apparel-manufacturer/',
+  '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
+  '/volleyball-positions-explained/', '/football-positions-explained/',
   ...['basketball-uniforms','cricket-uniforms','hoodies-jackets','rugby-uniforms','running-track-uniforms',
       'soccer-jerseys','team-accessories','training-wear','warm-up-wear','baseball-uniforms'].map(slug => '/products/'+slug+'/'),
   ...['baseball-jerseys-for-clubs','baseball-softball-uniforms','basketball-jerseys-melbourne',
@@ -53,6 +60,7 @@ const referenceProducts = new Set([
   'Teamwear Package Solution', 'Private Label Teamwear Solution', 'Teamwear Solutions', 'Private Label Teamwear',
   'OEM / ODM Teamwear', 'Soccer Jerseys', 'Soccer Uniforms', 'Running & Track Uniforms', 'Hoodies & Jackets',
   'Warm-Up Wear', 'Training Sets', 'Teamwear Reorder', 'Full Teamwear', 'Teamwear Program',
+  'Training Wear', 'Soccer Uniforms For Academies',
   ...PROJECT_SPORT_OPTIONS.flatMap(sport => [' Teamwear Program',' - Match Day',' - Warm-Up & Training',' - Off-Field & Travel'].map(suffix => sport + suffix)),
   ...Array.from(referencePages).filter(path => path.startsWith('/products/') || path.startsWith('/custom-'))
     .map(path => contextFromPage(path).product),
@@ -82,6 +90,8 @@ export function contextFromPage(pathname: string, search = ''): InquiryContext {
   if (path === '/') return fromQuery(search)
   if (path === '/solutions/') return {...empty, product:'Teamwear Solutions',source:path}
   if (path === '/oem-odm/') return {...empty, product:'OEM / ODM Teamwear',source:path}
+  if (path === '/oem-soccer-apparel-manufacturer/') return {...empty, product:'Soccer Uniforms',sport:'Soccer',source:path}
+  if (path === '/oem-basketball-apparel-manufacturer/') return {...empty, product:'Basketball Uniforms',sport:'Basketball',source:path}
   if (path === '/private-label-teamwear/') return {...empty, product:'Private Label Teamwear',source:path}
   if (!path.startsWith('/products/') && !/^\/custom-[a-z0-9-]+\/$/.test(path)) return {...empty}
   const slug = path.split('/').filter(Boolean).at(-1) || ''

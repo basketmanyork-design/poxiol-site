@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "check:buyer-v2": "node --no-warnings --experimental-strip-types scripts/check-buyer-guides-v2.test.mts --output && node --no-warnings --experimental-strip-types scripts/check-sports-buyer-v2.test.mts --output && node --no-warnings --experimental-strip-types scripts/check-oem-private-label-intent.test.mts --output && node --no-warnings --experimental-strip-types scripts/check-buyer-resources-v2.test.mts --output && node --no-warnings --experimental-strip-types scripts/check-week3-guide-contracts.test.mjs --output && node scripts/check-v8-mobile-layout.test.mjs",
     "check:commercial-claims": "node --no-warnings --experimental-strip-types --test scripts/check-commercial-claim-ledger.test.mts",
     "check:ai-discovery": "node --no-warnings --experimental-strip-types --test scripts/check-ai-discovery-truth.test.mts scripts/check-sitemap-freshness.test.mts",
     "check:ai-discovery:output": "node --no-warnings --experimental-strip-types scripts/check-ai-discovery-truth.test.mts --output && node --test scripts/check-sitemap-freshness-output.test.mjs",

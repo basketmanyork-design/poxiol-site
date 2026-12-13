@@ -208,6 +208,11 @@ function PortableTextContent({content, quoteIndex}: {content: CmsPortableContent
 export function ArticleTemplate({article}: {article: CmsArticle}) {
   const base = basePathFor(article)
   const label = labelFor(article)
+  const buyerGuide = [
+    'basketball-uniform-size-guide', 'sublimation-printing-guide',
+    'private-label-teamwear-launch-checklist', 'sports-uniform-fabric-guide',
+    'custom-basketball-uniform-manufacturer-guide', 'custom-soccer-kits-wholesale-guide',
+  ].includes(article.slug)
   const costGuide = article.articleType === 'guide' && article.slug === 'custom-basketball-uniform-cost-factors'
   const excerpt = article.excerpt || article.intro
   const lead = costGuide && excerpt.startsWith('An accurate basketball uniform cost cannot be judged from a generic per-set question.')
@@ -233,7 +238,7 @@ export function ArticleTemplate({article}: {article: CmsArticle}) {
       <ContentViewTracker event="guide_view" params={{content_type: article.articleType, content_slug: article.slug}} />
       <ArticleJsonLd article={article} />
       <Header />
-      <article className={costGuide ? "mx-auto max-w-5xl px-5 py-8 md:px-10 md:py-16" : "mx-auto max-w-5xl px-5 py-20 md:px-10 md:py-32"}>
+      <article className={buyerGuide ? "mx-auto max-w-5xl px-5 py-8 [overflow-wrap:anywhere] md:px-10 md:py-16" : costGuide ? "mx-auto max-w-5xl px-5 py-8 md:px-10 md:py-16" : "mx-auto max-w-5xl px-5 py-20 md:px-10 md:py-32"}>
         <nav className={`${costGuide ? "mb-5" : "mb-10"} text-xs font-bold uppercase tracking-widest text-neutral-500`} aria-label="Breadcrumb">
           <Link href="/" className="hover:text-lime-400">Home</Link>
           <span className="mx-3">/</span>
@@ -241,7 +246,7 @@ export function ArticleTemplate({article}: {article: CmsArticle}) {
         </nav>
 
         <p className="mb-6 text-sm font-black uppercase tracking-[0.2em] text-[#B6FF00]">{article.eyebrow}</p>
-        <h1 className="text-4xl font-black uppercase leading-[1.05] tracking-tight md:text-6xl">{article.title}</h1>
+        <h1 className={buyerGuide ? "text-3xl font-black uppercase leading-[1.05] tracking-tight min-[390px]:text-4xl md:text-6xl" : "text-4xl font-black uppercase leading-[1.05] tracking-tight md:text-6xl"}>{article.title}</h1>
         <p className={costGuide ? "mt-4 text-lg leading-7 text-neutral-200" : "mt-8 text-xl leading-8 text-neutral-300"}>{lead}</p>
 
         <div className="mt-8 flex flex-wrap gap-3 text-xs font-bold uppercase tracking-widest text-neutral-500">

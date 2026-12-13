@@ -46,6 +46,19 @@ for (const path of ['/', '/products/basketball-uniforms/', '/private-label-teamw
 }
 
 const invalid = renderHook(new URL('https://www.poxiol.com/products/basketball-uniforms/?utm_source=buyer%40example.com&token=private'))
+for(const path of ['/products/training-wear/','/oem-soccer-apparel-manufacturer/','/oem-basketball-apparel-manufacturer/','/custom-soccer-uniforms-for-academies/']){
+  const page=renderHook(new URL('https://www.poxiol.com'+path+'?gclid=test-only&utm_source=google&utm_medium=cpc&private=secret'))
+  page.render();page.flush()
+  const href=new URL(contextualInquiryHref('/get-quote/',page.render()),'https://www.poxiol.com')
+  assert.equal(href.searchParams.get('source'),path)
+  assert.equal(href.searchParams.get('gclid'),'test-only')
+  assert.equal(href.searchParams.get('utm_source'),'google')
+  assert.equal(href.searchParams.has('private'),false)
+  const quote=renderHook(href)
+  quote.render();quote.flush()
+  assert.equal(quote.render().adsAttribution.source_path,path)
+  assert.equal(quote.render().adsAttribution.gclid,'test-only')
+}
 invalid.render(); invalid.flush()
 assert.equal(invalid.render().adsAttribution.utm_source, undefined)
 

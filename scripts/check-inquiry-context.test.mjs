@@ -12,6 +12,55 @@ function call(name, ...args) {
 }
 const basketball = {product: 'Basketball Uniforms', sport: 'Basketball', style: '', source: '/products/basketball-uniforms/'}
 
+test('editorial questions carry only the reviewed article reference to contact',()=>{
+  for(const source of [
+    '/what-the-a-and-c-mean-on-a-jersey/','/basketball-positions-explained/',
+    '/volleyball-positions-explained/','/football-positions-explained/',
+  ]){
+    const path='/contact/?'+new URLSearchParams({source})+'#contact-form'
+    const link=new URL(call('contextualInquiryHref',path,{}),'https://www.poxiol.com')
+    assert.equal(link.hash,'#contact-form')
+    assert.deepEqual([...link.searchParams], [['source',source]])
+    const restored=call('contextFromPage',link.pathname,link.search)
+    assert.deepEqual(restored,{source,product:'',style:'',sport:''})
+    const body=new FormData()
+    call('appendInquiryContext',body,restored)
+    assert.deepEqual(Object.fromEntries(body),{originPage:source})
+    assert.equal(call('contextFromPage','/contact/','?source='+source+'private/').source,'')
+    assert.equal(call('contextFromPage','/contact/','?source='+source+'&source=/').source,'')
+  }
+})
+
+for(const [source,product,sport,oldLabel] of [
+  ['/oem-soccer-apparel-manufacturer/','Soccer Uniforms','Soccer'],
+  ['/oem-basketball-apparel-manufacturer/','Basketball Uniforms','Basketball'],
+  ['/custom-soccer-uniforms-for-academies/','Soccer Uniforms','Soccer','Soccer Uniforms For Academies'],
+  ['/products/training-wear/','Training Sets','','Training Wear'],
+]){
+  test(`${source} carries the reviewed product and page to each inquiry without leaking query text`,()=>{
+    const context={source,product,sport,style:''}
+    assert.deepEqual(call('contextFromPage',source,'?product=arbitrary&email=private'),context)
+    for(const route of ['/get-quote/','/free-mockup/','/sample-order/','/contact/']){
+      const href=new URL(call('contextualInquiryHref',route,context),'https://www.poxiol.com')
+      assert.equal(href.pathname,route)
+      assert.equal(href.searchParams.get('source'),source)
+      assert.deepEqual(call('contextFromPage',route,href.search),context)
+      if(oldLabel){
+        href.searchParams.set('product',oldLabel)
+        assert.deepEqual(call('contextFromPage',route,href.search),context)
+      }
+    }
+  })
+}
+
+test('training styles survive canonical product mapping and similar unapproved paths stay empty',()=>{
+  const query='?product=Training+Wear&style=pro-training-tracksuit&source=/products/training-wear/'
+  assert.deepEqual(call('contextFromPage','/free-mockup/',query),{source:'/products/training-wear/',product:'Training Sets',sport:'',style:'pro-training-tracksuit'})
+  assert.equal(call('contextFromPage','/get-quote/','?source=/oem-soccer-apparel-manufacturer-private/').source,'')
+  assert.equal(call('contextFromPage','/get-quote/','?source=/oem-soccer-apparel-manufacturer/&source=/').source,'')
+  assert.equal(call('contextFromPage','/get-quote/','?product=Training+Wear+Solution&source=/solutions/').product,'Training Wear Solution')
+})
+
 for (const [route,product] of [['/oem-odm/','OEM / ODM Teamwear'],['/private-label-teamwear/','Private Label Teamwear']]) {
   test(`${route} keeps its public program context through inquiry switching without copying page query data`, () => {
     const context = call('contextFromPage',route,'?product=Unexpected&email=synthetic%40example.invalid&sport=Soccer')

@@ -73,10 +73,10 @@ for (const term of ['shirt only', 'shirt and shorts', 'custom socks', 'goalkeepe
 }
 assert.match(soccer.hero.description, /football kit/i)
 assert.match(soccer.faqs.find(item => item.id === 'soccer-reorder-faq')!.answer, /mid-season.*previous design.*sizes.*quantities.*fabric/i)
-assert.equal(soccer.seoTitle, 'Custom Soccer Jerseys & Kits Manufacturer | POXIOL')
-assert.equal(soccer.seoDescription, 'Custom soccer jerseys and full kits for distributors, brands and custom resellers. Review full-kit scope, sample approval, wholesale sourcing and reorders.')
+assert.equal(soccer.seoTitle, 'Custom Soccer Jerseys & Wholesale Soccer Kits | POXIOL')
+assert.equal(soccer.seoDescription, 'POXIOL supplies custom soccer kits for distributors, brands and custom resellers. Request prices for shirts, full sets, goalkeeper kits and printing.')
 assert.equal(soccer.hero.title, 'Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs')
-assert.equal(soccer.hero.description, 'For clubs, teamwear distributors, sportswear brands and custom resellers. Request a shirt, a shirt and shorts, or a full football kit with socks. List goalkeeper colours and quantities separately, even for one squad.')
+assert.equal(soccer.hero.description, 'Clubs, distributors, brands and custom resellers can order shirts, two-piece sets or a full football kit with socks. List goalkeeper colours and quantities separately.')
 assert.equal(soccer.productSummaryTitle, 'Custom Soccer Jerseys and Full Kits for Wholesale Programs')
 assert.deepEqual(soccer.secondaryKeywords, [
   'soccer jersey',
@@ -93,6 +93,7 @@ const soccerSearchIntentLinks = (soccer as unknown as {searchIntentLinks?: reado
 assert.deepEqual(soccerSearchIntentLinks, [
   {id: 'soccer-wholesale-guide', audience: 'Supplier comparison', title: 'Wholesale Soccer Kit Sourcing', description: 'Compare supplier evaluation, samples, specifications and quality verification before requesting a quote.', href: '/resources/custom-soccer-kits-wholesale-guide/', ctaLabel: 'Read Wholesale Soccer Kit Guide'},
   {id: 'soccer-buying-guide', audience: 'Product planning', title: 'Soccer Jersey Buying Guide', description: 'Review kit components, customization, artwork, sizing and order information before preparing the project brief.', href: '/soccer-jersey-buying-guide/', ctaLabel: 'Soccer Jersey Buying Guide'},
+  {id: 'soccer-oem', audience: 'Own-brand collections', title: 'Need a Private Label Soccer Jersey Manufacturer?', description: 'For a collection sold under your brand, share your size chart, jersey artwork, label files and packaging requirements for a sample review.', href: '/oem-soccer-apparel-manufacturer/', ctaLabel: 'Plan an OEM soccer jersey range'},
   {id: 'soccer-usa', audience: 'United States', title: 'Soccer Teamwear Supplier USA', description: 'Continue to the market page for USA clubs, academies, schools, distributors and sports organizations.', href: '/soccer-teamwear-supplier-usa/', ctaLabel: 'View USA Soccer Teamwear'},
   {id: 'soccer-uk', audience: 'United Kingdom', title: 'Soccer Teamwear Supplier UK', description: 'Continue to the market page for clubs, academies, schools and distributors in England, Scotland and Wales.', href: '/soccer-teamwear-supplier-uk/', ctaLabel: 'View UK Soccer Teamwear'},
   {id: 'soccer-australia', audience: 'Australia', title: 'Soccer Jersey Supplier Australia', description: 'Continue to the market page for Australian clubs, schools, leagues and distributors.', href: '/soccer-jersey-supplier-australia/', ctaLabel: 'Soccer Jersey Supplier Australia'},

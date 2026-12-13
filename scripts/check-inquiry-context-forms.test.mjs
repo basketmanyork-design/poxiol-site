@@ -127,6 +127,21 @@ test('quote prefill is editable and actual submitted data reflects buyer correct
   assert.equal(body.get('originPage'),'/products/basketball-uniforms/')
   assert.equal(body.get('sourcePage'),'/get-quote/')
 })
+test('article-only question has no inferred product or misleading prefill guidance',async()=>{
+  const source='/what-the-a-and-c-mean-on-a-jersey/'
+  const ui=formHarness('components/forms/GeneralInquiryForm.tsx','contact','?source='+encodeURIComponent(source))
+  const rendered=ui.render()
+  assert.equal(rendered.some(node=>typeof node.props?.children==='string' && node.props.children.startsWith('Brought from the page')),false)
+  ui.edit('general-message','Can you help explain the marking?')
+  ui.edit('general-email','buyer@example.invalid')
+  await ui.send()
+  assert.equal(ui.sent.length,1)
+  assert.equal(ui.sent[0].get('originPage'),source)
+  assert.equal(ui.sent[0].has('requested_product'),false)
+  assert.equal(ui.sent[0].has('sourceSport'),false)
+  assert.equal(ui.sent[0].has('leadPriority'),false)
+})
+
 test('general question retains context without requiring project fields',async()=>{
   const ui=formHarness('components/forms/GeneralInquiryForm.tsx','contact',query)
   assert.equal(ui.find('inquiry-product')?.props.value,'Basketball Uniforms')

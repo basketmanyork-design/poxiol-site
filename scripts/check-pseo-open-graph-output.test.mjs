@@ -140,7 +140,15 @@ test("all 26 pSEO outputs mirror their existing page metadata into Open Graph", 
     assert.deepEqual(jsonLd[0], expectedSchema, `${route} Schema`);
 
     assert.match(html, /href="\/get-quote\/(?:[?#][^"]*)?"/, `${route} Get Quote CTA`);
-    assert.match(html, /href="\/free-mockup\/"/, `${route} Free Mockup CTA`);
+    if (page.buyerGuide) {
+      const query = new URLSearchParams();
+      if (page.buyerGuide.product) query.set("product", page.buyerGuide.product);
+      query.set("source", route);
+      const sample = "/free-mockup/?" + query + "#free-mockup-form";
+      assert.ok([...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].some(([,href])=>decodeHtml(href) === sample), route + " sourced Free Mockup CTA");
+    } else {
+      assert.match(html, /href="\/free-mockup\/"/, `${route} Free Mockup CTA`);
+    }
     assert.doesNotMatch(html, /<form\b/i, `${route} must not gain a form`);
   }
 });

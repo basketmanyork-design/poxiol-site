@@ -1,3 +1,4 @@
+import {applyBuyerGuide} from '@/lib/cms/buyer-guides'
 import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {ArticleTemplate, metadataFromArticle} from '@/components/cms/ArticleTemplate'
@@ -15,14 +16,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {slug} = params
-  const article = await getArticle(slug)
+  const article = applyBuyerGuide(await getArticle(slug))
   if (!article || article.articleType !== 'guide') return {title: 'Not Found'}
   return metadataFromArticle(article)
 }
 
 export default async function ArticleDetailPage({params}: Props) {
   const {slug} = params
-  const article = await getArticle(slug)
+  const article = applyBuyerGuide(await getArticle(slug))
   if (!article || article.articleType !== 'guide') notFound()
   return <ArticleTemplate article={article} />
 }

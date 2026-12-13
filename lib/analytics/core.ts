@@ -51,8 +51,12 @@ const formOriginPages = [
   '/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
   '/customization/private-label/', '/private-label-teamwear/', '/oem-odm/',
   '/guides/custom-basketball-uniform-cost-factors/',
+  '/products/training-wear/', '/oem-soccer-apparel-manufacturer/',
+  '/oem-basketball-apparel-manufacturer/', '/custom-soccer-uniforms-for-academies/',
+  '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
+  '/volleyball-positions-explained/', '/football-positions-explained/',
 ] as const
-const analyticsEntryProducts = ['Basketball Uniforms', 'Private Label Teamwear', 'Soccer Uniforms', 'OEM / ODM Teamwear'] as const
+const analyticsEntryProducts = ['Basketball Uniforms', 'Private Label Teamwear', 'Soccer Uniforms', 'OEM / ODM Teamwear', 'Training Sets'] as const
 
 export function normalizeFormOriginPage(value: string | undefined): string | undefined {
   return formOriginPages.find(origin => origin === value)

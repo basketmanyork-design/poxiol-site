@@ -139,6 +139,7 @@ export type V8BuyerPageContent = {
   purpose: string
   seoTitle: string
   seoDescription: string
+  serviceDescription?: string
   heroEyebrow: string
   heroTitle: string
   heroDescription: string

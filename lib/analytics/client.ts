@@ -108,14 +108,17 @@ function formParams(context: LeadEventContext, details: FormEventDetails = {}): 
 }
 
 export function trackFormStart(context: LeadEventContext, details?: FormEventDetails) {
-  const key = `${context.form_id}:${typeof window === 'undefined' ? '' : window.location.pathname}`
+  // Do not consume the first permitted edit, or replay earlier edits on opt-in.
+  if (typeof window === 'undefined' || !window.__poxiolAnalyticsEnabled || !window.gtag) return
+  const key = `${context.form_id}:${window.location.pathname}`
   if (startedForms.has(key)) return
   startedForms.add(key)
   trackEvent('form_start', formParams(context, details))
 }
 
 export function trackSampleFormStart(context: LeadEventContext, details?: FormEventDetails) {
-  const key = `sample:${context.form_id}:${typeof window === 'undefined' ? '' : window.location.pathname}`
+  if (typeof window === 'undefined' || !window.__poxiolAnalyticsEnabled || !window.gtag) return
+  const key = `sample:${context.form_id}:${window.location.pathname}`
   if (startedForms.has(key)) return
   startedForms.add(key)
   trackEvent('sample_form_start', formParams(context, details))

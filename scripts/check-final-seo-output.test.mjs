@@ -59,7 +59,7 @@ test('does not publish a structured image for a withheld proof asset', () => {
   assert.equal(/"image"\s*:\s*"[^"]*factory/i.test(html), false)
 })
 
-test('soccer product pillar aligns global supplier intent and exposes five bounded sourcing paths', () => {
+test('soccer product pillar aligns global supplier intent and exposes six bounded sourcing paths', () => {
   const route = '/products/soccer-jerseys/'
   const html = readRouteHtml(route)
   const visibleHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
@@ -69,8 +69,8 @@ test('soccer product pillar aligns global supplier intent and exposes five bound
     text: body.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(),
   }))
 
-  assert.match(html, /<title>Custom Soccer Jerseys &amp; Kits Manufacturer \| POXIOL<\/title>/)
-  assert.match(html, /<meta[^>]+name="description"[^>]+content="Custom soccer jerseys and full kits for distributors, brands and custom resellers\. Review full-kit scope, sample approval, wholesale sourcing and reorders\."/)
+  assert.match(html, /<title>Custom Soccer Jerseys &amp; Wholesale Soccer Kits \| POXIOL<\/title>/)
+  assert.match(html, /<meta[^>]+name="description"[^>]+content="POXIOL supplies custom soccer kits for distributors, brands and custom resellers\. Request prices for shirts, full sets, goalkeeper kits and printing\."/)
   assert.equal((visibleHtml.match(/<h1\b/gi) || []).length, 1)
   assert.match(visibleHtml, /<h1[^>]*>Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs<\/h1>/)
   assert.equal(visibleText.includes('Soccer Sourcing Paths'), true)
@@ -80,6 +80,7 @@ test('soccer product pillar aligns global supplier intent and exposes five bound
   const expectedLinks = [
     ['/resources/custom-soccer-kits-wholesale-guide/', 'Read Wholesale Soccer Kit Guide'],
     ['/soccer-jersey-buying-guide/', 'Soccer Jersey Buying Guide'],
+    ['/oem-soccer-apparel-manufacturer/', 'Plan an OEM soccer jersey range'],
     ['/soccer-teamwear-supplier-usa/', 'View USA Soccer Teamwear'],
     ['/soccer-teamwear-supplier-uk/', 'View UK Soccer Teamwear'],
     ['/soccer-jersey-supplier-australia/', 'Soccer Jersey Supplier Australia'],

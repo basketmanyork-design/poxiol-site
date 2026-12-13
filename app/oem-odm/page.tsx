@@ -118,20 +118,20 @@ export default async function OEMPage() {
       <Header />
 
       {/* Hero Section */}
-      <section className="relative px-5 py-24 md:px-10 md:py-32 xl:px-20 overflow-hidden border-b border-white/5">
+      <section className="relative px-5 pt-3 pb-16 md:pt-10 md:px-10 md:pb-24 xl:px-20 overflow-hidden border-b border-white/5">
         <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-[800px] h-[800px] bg-lime-500/10 blur-[160px] rounded-full"></div>
         <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2 lg:items-center relative z-10">
           <div>
-            <p className="mb-6 text-sm font-black uppercase tracking-[0.2em] text-lime-400">{page.eyebrow || "Strategic Manufacturing"}</p>
-            <h1 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl uppercase">
+            <p className="mb-2 text-xs font-black uppercase tracking-[0.14em] text-lime-400 sm:mb-5 sm:text-sm">{page.eyebrow || "Strategic Manufacturing"}</p>
+            <h1 className="text-[1.625rem] font-black leading-[1.05] tracking-tight min-[360px]:text-[2rem] sm:text-5xl lg:text-6xl uppercase">
               {oemPositioning.heading}
             </h1>
-            <p className="mt-8 max-w-xl text-xl leading-relaxed text-neutral-400">
-              {oemPositioning.description}
+            <p className="mt-3 max-w-xl text-base leading-6 text-neutral-400 sm:mt-6 sm:text-xl sm:leading-relaxed">
+              OEM follows your specifications. ODM adapts a reference style. For teamwear distributors, dealers, sportswear brands and custom resellers worldwide.
             </p>
-            <div className="mt-10 flex flex-wrap gap-4">
-              <PrimaryButton href="/get-quote/">Discuss Your OEM Project</PrimaryButton>
-              <SecondaryButton href="/contact/">Ask a Project Question</SecondaryButton>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:mt-8 sm:gap-4">
+              <PrimaryButton href="/get-quote/" className="min-h-14 max-[360px]:px-3 max-[360px]:text-sm sm:flex-1 sm:px-3">Discuss Your OEM Project</PrimaryButton>
+              <SecondaryButton href="/contact/" className="min-h-14 sm:flex-1 sm:px-3">Ask a Project Question</SecondaryButton>
             </div>
           </div>
           <div className="relative group">
@@ -155,9 +155,9 @@ export default async function OEMPage() {
       {/* Overview */}
       <section className="bg-white text-neutral-950 px-5 py-24 md:px-10 md:py-32 xl:px-20">
         <div className="mx-auto max-w-4xl text-center">
-          <SectionHeading eyebrow="Service Overview" title="Teamwear Development Support" center />
+          <SectionHeading eyebrow="Service Overview" title="When should I choose OEM or ODM for teamwear?" center />
           <p className="mt-8 text-xl text-neutral-600 leading-relaxed">
-            Have a finished specification? Send your tech pack, artwork and size chart for OEM review. If you need to develop a range together, start with your target market, sport and reference styles for ODM review.
+            Choose OEM when your tech pack defines the cut, fabric and measurements. Send your size chart and authorized artwork. Choose ODM when you need to adapt a reference style to your market and still have decisions to make about fit or fabric.
           </p>
           <p className="mt-5 text-lg leading-8 text-neutral-700">
             Compare <Link className="font-bold underline decoration-lime-600 underline-offset-4" href="/products/basketball-uniforms/">basketball uniform options</Link> and <Link className="font-bold underline decoration-lime-600 underline-offset-4" href="/products/soccer-jerseys/">soccer kit configurations</Link> before listing the items in each set.
@@ -290,7 +290,7 @@ export default async function OEMPage() {
           <div className="grid gap-16 lg:grid-cols-2 lg:items-end mb-16">
             <SectionHeading eyebrow="Product Scope" title="OEM/ODM Product Categories" dark />
             <p className="text-xl text-neutral-400">
-               Multi-sport development across all major uniform categories including basketball, soccer, baseball, running, training, and corporate sportswear.
+              List the garments in each set and the sizes you need. Separate match kits, training layers and staff apparel so each item can be quoted clearly.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -348,23 +348,23 @@ export default async function OEMPage() {
       <section className="bg-neutral-950 border-t border-white/5 px-5 py-20 text-white md:px-10 xl:px-20">
         <div className="mx-auto max-w-7xl">
           <h2 className="text-3xl font-black uppercase tracking-tight md:text-4xl">Sport-specific development paths</h2>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-neutral-400">Each sport carries its own construction and decoration questions. These pages describe what changes when the programme is built around a single sport.</p>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-neutral-400">Use the guide for your sport to check what the sample should show before you approve the specification.</p>
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Link key="/oem-basketball-apparel-manufacturer/" href="/oem-basketball-apparel-manufacturer/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
               <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">OEM Basketball Apparel</h3>
-              <p className="mt-2 text-sm leading-6 text-neutral-400">Development path for a basketball apparel line.</p>
+              <p className="mt-2 text-sm leading-6 text-neutral-400">Specify the artwork on both sides of a reversible jersey and whether shorts are included.</p>
             </Link>
             <Link key="/oem-soccer-apparel-manufacturer/" href="/oem-soccer-apparel-manufacturer/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
               <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">OEM Soccer Apparel</h3>
-              <p className="mt-2 text-sm leading-6 text-neutral-400">Development path for soccer kits and training layers.</p>
+              <p className="mt-2 text-sm leading-6 text-neutral-400">List outfield and goalkeeper kits separately. Identify the shirts, shorts and socks in each set.</p>
             </Link>
             <Link key="/oem-baseball-apparel-manufacturer/" href="/oem-baseball-apparel-manufacturer/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
               <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">OEM Baseball Apparel</h3>
-              <p className="mt-2 text-sm leading-6 text-neutral-400">Development path for baseball and softball apparel.</p>
+              <p className="mt-2 text-sm leading-6 text-neutral-400">Confirm the jersey opening, sleeve length and number placement for each baseball or softball style.</p>
             </Link>
             <Link key="/oem-volleyball-apparel-manufacturer/" href="/oem-volleyball-apparel-manufacturer/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
               <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">OEM Volleyball Apparel</h3>
-              <p className="mt-2 text-sm leading-6 text-neutral-400">Development path for volleyball uniforms.</p>
+              <p className="mt-2 text-sm leading-6 text-neutral-400">Specify the libero color and check number visibility on the front and back of each jersey.</p>
             </Link>
             <Link key="/oem-vs-odm-sportswear/" href="/oem-vs-odm-sportswear/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
               <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">OEM vs ODM</h3>
@@ -401,17 +401,6 @@ export default async function OEMPage() {
         </div>
       </section>
 
-            <section className="bg-neutral-950 px-5 pb-20 md:px-10 xl:px-20">
-        <div className="mx-auto max-w-4xl border-t border-white/10 pt-10">
-          <h2 className="text-sm font-black uppercase tracking-widest text-white/50">OEM programs by sport</h2>
-          <ul className="mt-5 grid gap-3 text-sm md:grid-cols-2">
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/oem-basketball-apparel-manufacturer/">Basketball Apparel Manufacturing</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/oem-soccer-apparel-manufacturer/">Soccer Apparel Manufacturing</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/oem-baseball-apparel-manufacturer/">Baseball Apparel Manufacturing</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/oem-volleyball-apparel-manufacturer/">Volleyball Apparel Manufacturing</a></li>
-          </ul>
-        </div>
-      </section>
       <section className="bg-neutral-950 px-5 py-20 md:px-10 xl:px-20 border-t border-white/5">
         <div className="mx-auto max-w-4xl">
           <h2 className="text-3xl font-black uppercase tracking-tight text-white md:text-4xl">OEM and ODM Questions</h2>

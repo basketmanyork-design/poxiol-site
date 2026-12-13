@@ -85,6 +85,40 @@ test('quote funnel includes the reviewed buying paths and excludes unrelated pat
   assert.equal(normalizeAnalyticsEntryProduct('buyer@example.com'), undefined)
 })
 
+test('editorial form origins keep the article path without guessing a product',()=>{
+  for(const origin_page of [
+    '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
+    '/volleyball-positions-explained/', '/football-positions-explained/',
+  ]){
+    assert.deepEqual(sanitizeEventParams({origin_page,entry_product:''}),{origin_page})
+    assert.deepEqual(sanitizeEventParams({origin_page:origin_page+'extra/'}),{})
+  }
+})
+
+test('training and manufacturer pages are allowed only as exact public origins', () => {
+  for (const origin_page of ['/products/training-wear/', '/oem-soccer-apparel-manufacturer/', '/oem-basketball-apparel-manufacturer/', '/custom-soccer-uniforms-for-academies/']) {
+    assert.equal(normalizeFormOriginPage(origin_page),origin_page)
+    assert.equal(normalizeFormOriginPage(origin_page+'?private=value'),undefined)
+    assert.equal(normalizeFormOriginPage(origin_page+'other/'),undefined)
+  }
+  assert.equal(normalizeAnalyticsEntryProduct('Training Sets'),'Training Sets')
+  assert.equal(normalizeAnalyticsEntryProduct('Training Sets private'),undefined)
+})
+
+test('edits before consent do not consume or replay the first consented form start', () => {
+  const calls: unknown[][] = []
+  const browser = {__poxiolAnalyticsEnabled:false,gtag:(...args:unknown[])=>calls.push(args),location:{pathname:'/sample-order/'}}
+  const client = loadAnalyticsClient(browser)
+  const context = createLeadEventContext('production_sample_form','Sample Application')
+  const edit = () => { client.trackFormStart(context); client.trackSampleFormStart(context) }
+  edit()
+  browser.__poxiolAnalyticsEnabled=true
+  assert.equal(calls.length,0)
+  edit()
+  edit()
+  assert.deepEqual(calls.map(call=>call[1]),['form_start','sample_form_start'])
+})
+
 test('native quote navigation retains the external landing page and campaign without internal query data', () => {
   const values = new Map<string, string>()
   const storage = {
