@@ -1,6 +1,7 @@
 import KitPlanner from '@/components/KitPlanner'
 import type {Metadata} from 'next'
 import {CmsPageTemplate, metadataFromCmsPage} from '@/components/cms/PageTemplate'
+import type {CmsStep} from '@/lib/cms/types'
 import {getSiteChrome, getSitePage} from '@/lib/sanity/content'
 import {ProjectQualificationForm} from '@/components/v8/ProjectQualificationForm'
 import {ConversionEntryGuide} from '@/components/v8/ConversionEntryGuide'
@@ -11,13 +12,36 @@ import {legalPolicyApproved} from '@/lib/legal-release'
 
 const pageKey = 'get-quote'
 
+// Both the CMS and its fallback can supply these old steps. Only replace the
+// known wording on this route, leaving revised steps and other pages intact.
+const quoteChecks = new Map<string, CmsStep>([
+  ['Locked pricing tiers based on quantity, product mix and customization level.', {
+    title: 'First orders and reorders',
+    description: 'Request separate prices for your first order and a smaller reorder. Ask how long each quote is valid.',
+  }],
+  ['Quotes include fabric options, sublimation confirmation and label details.', {
+    title: 'Customisation costs',
+    description: 'Specify the fabric, print and labels. Ask which charges apply once and which apply to each garment.',
+  }],
+  ['Estimated door-to-door express shipping rates to key markets.', {
+    title: 'Shipping costs',
+    description: 'Give your delivery destination. Check whether each price includes shipping and which duties or taxes you would pay separately.',
+  }],
+])
+
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getSitePage(pageKey)
   return metadataFromCmsPage(page)
 }
 
 export default async function Page() {
-  const [page, chrome] = await Promise.all([getSitePage(pageKey), getSiteChrome()])
+  const [source, chrome] = await Promise.all([getSitePage(pageKey), getSiteChrome()])
+  const page = {
+    ...source,
+    sections: source.sections.map(section => section.steps?.length
+      ? {...section, steps: section.steps.map(step => quoteChecks.get(step.description.trim()) ?? step)}
+      : section),
+  }
   const pageWithFaqs = withGetQuoteFaqs(page, GET_QUOTE_FAQS)
   return (
     <>

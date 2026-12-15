@@ -6,6 +6,9 @@ export type InquiryContext = {product: string; sport: string; style: string; sou
 const empty: InquiryContext = {product: '', sport: '', style: '', source: ''}
 const site = 'https://www.poxiol.com'
 const buyerRoleHints: readonly BuyerRoleHint[] = ['Team / School / Club', 'Brand / Reseller']
+export function isBuyerRoleHint(value: unknown): value is BuyerRoleHint {
+  return buyerRoleHints.some(role => value === role)
+}
 
 // Only public path/reference data crosses a CTA. Never forward arbitrary queries,
 // names, email addresses, phone numbers, message text or external origin URLs.
@@ -23,7 +26,7 @@ function reference(value: string | null | undefined) {
   return text.length <= 120 && /^[a-zA-Z0-9][a-zA-Z0-9 ._&/()'-]*$/.test(text) && !/\d{7,}/.test(text) ? text : ''
 }
 function clean(context: Partial<InquiryContext>): InquiryContext {
-  const buyerRole = buyerRoleHints.includes(context.buyerRole as BuyerRoleHint) ? context.buyerRole : undefined
+  const buyerRole = isBuyerRoleHint(context.buyerRole) ? context.buyerRole : undefined
   const source = publicSourcePath(context.source || '')
   const product = reference(context.product)
   // Match old labels only on their own pages. Solution and style names stay intact.

@@ -115,7 +115,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   },[progressive,step,formId,formType,context.queryReady,context.source])
 
   const plannerRow = useRef<AppliedBrief|null>(null)
-  const [briefNotice,setBriefNotice] = useState<{text:string; pending?:QuoteBrief}|null>(null)
+  const [briefNotice,setBriefNotice] = useState<{text:string; pending?:QuoteBrief; action?:string}|null>(null)
   const briefRef = useRef<HTMLDivElement>(null)
   const onBrief = useRef<(brief:QuoteBrief,confirm?:boolean)=>void>(()=>{})
   const [sampleDraft,setSampleDraft]=useState<QuoteBrief|null>(null)
@@ -144,14 +144,18 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         setBriefNotice({text:'Your entries are unchanged. Make room for the plan by checking the six-product limit and the 4,000-character details limit, then try again.'})
         return
       }
-      if (plan.confirm && !confirm) {
-        setBriefNotice({pending:brief,text:'Your current entries are unchanged. Add this plan as a separate product and keep your existing notes?'})
+      const roleConflict = brief.buyerRole && fields.buyerRole && fields.buyerRole !== brief.buyerRole
+      if (!confirm && (plan.confirm || roleConflict)) {
+        const roleChange = roleConflict ? ' Change the buyer type from “'+fields.buyerRole+'” to “'+brief.buyerRole+'”?' : ''
+        const productChange = plan.confirm ? ' Add this plan as a separate product and keep your existing notes?' : ''
+        setBriefNotice({pending:brief,text:'Your current entries are unchanged.'+roleChange+productChange,
+          action:roleConflict ? (plan.confirm ? 'Change buyer and add separately' : 'Change buyer and use plan') : 'Add separately'})
         return
       }
       plannerRow.current = plan.applied
       if(intent==='sample')setSampleDraft(null)
       appliedToken.current = intent==='quote'?{}:null
-      setFields(current=>({...current,products:plan.products,additionalDetails:plan.additionalDetails}))
+      setFields(current=>({...current,buyerRole:brief.buyerRole ?? current.buyerRole,products:plan.products,additionalDetails:plan.additionalDetails}))
       setMessage('')
       setErrors({})
       setBriefNotice({text:intent==='sample'?'One sample added. Estimated bulk quantities are in Additional Details. Review the piece, quantities and qualification fields before submitting.':'Plan added to product '+(plan.applied.index+1)+' and Additional Details. Review the quantities and notes before continuing.'})
@@ -192,6 +196,8 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
 
   function edit<K extends keyof ProcurementFields>(key: K, value: ProcurementFields[K]) {
     if (state === 'accepted' || state === 'sending') return
+    // Confirmation is only valid for the entries the buyer just reviewed.
+    if (briefNotice?.pending && (key === 'buyerRole' || key === 'products' || key === 'additionalDetails')) setBriefNotice(null)
     setFields(current => ({...current,[key]:value}))
     setErrors(current => {const next={...current};delete next[String(key)];return next})
     try {trackFormStart(analytics,analyticsDetails());if(intent==='sample')trackSampleFormStart(analytics,analyticsDetails())} catch {}
@@ -336,7 +342,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         <p className="w-full">{briefNotice.pending.quantity} {briefNotice.pending.unit} · {briefNotice.pending.product}</p>
         <button type="button" className="min-h-11 rounded-full bg-neutral-950 px-4 font-bold text-white" onClick={()=>{
           if (briefNotice.pending) onBrief.current(briefNotice.pending,true)
-        }}>Add separately</button>
+        }}>{briefNotice.action}</button>
         <button type="button" className="min-h-11 px-4 font-bold underline" onClick={()=>setBriefNotice(null)}>Keep current entries</button>
       </div>}
     </div>}

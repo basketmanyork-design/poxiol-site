@@ -2,9 +2,9 @@
 
 import {useEffect, useRef, useState} from 'react'
 import {usePlannerMetrics} from '@/lib/analytics/planner'
-import {buildBrief, compareRows, sampleSheet, fabricNotes, garments, initialPlan, labels, modes, plannerMode, rosterCsv, sampleChecks, type Mode, type Plan} from '@/lib/kit-planner'
+import {availableChecks, buildBrief, compareRows, sampleSheet, fabricNotes, garments, initialPlan, labels, modes, plannerMode, rosterCsv, type Mode, type Plan} from '@/lib/kit-planner'
 import css from './KitPlanner.module.css'
-import {entryMode,matchBreakdown,sampleOptions,sampleRequest,teamsFor} from '@/lib/kit-planner'
+import {buyerChoices,entryMode,matchBreakdown,sampleOptions,sampleRequest,soccerUpgrade,teamsFor} from '@/lib/kit-planner'
 import {contextFromPage} from '@/lib/inquiry-context'
 import {openSampleReview} from '@/lib/sample-handoff'
 
@@ -21,7 +21,7 @@ function Choices({title,items,active,change}:{title:string;items:string[];active
 }
 
 // A diagram only. It does not represent a garment, customer or approved design.
-function Jersey({basket}:{basket:boolean}){
+function Jersey({basket,numbered}:{basket:boolean;numbered:boolean}){
   return <svg className={css.diagram} viewBox="0 0 176 160" aria-hidden="true">
     <defs><pattern id="kp-lines" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#141711" strokeWidth="2" opacity=".12"/></pattern></defs>
     <g transform="translate(13 2) rotate(9 76 80)" fill="#383e33" stroke="#818875" strokeWidth="1.5">
@@ -32,7 +32,7 @@ function Jersey({basket}:{basket:boolean}){
       <use href="#kp-front" style={{fill:'url(#kp-lines)'}}/>
       <path d="M59 11Q74 35 92 11M37 133Q74 139 113 133" stroke="#131710" strokeWidth="3" fill="none"/>
       {basket?<path d="M44 15Q45 41 34 55M106 15Q104 42 116 55" stroke="#131710" strokeWidth="4" fill="none"/>:<path d="M9 53 33 67M118 67 141 53" stroke="#131710" strokeWidth="5"/>}
-      <text x="75" y="99" fontSize="54" letterSpacing="-4" fontWeight="900" textAnchor="middle" fill="#131710">07</text>
+      {numbered&&<text x="75" y="99" fontSize="54" letterSpacing="-4" fontWeight="900" textAnchor="middle" fill="#131710">07</text>}
     </g>
   </svg>
 }
@@ -44,6 +44,8 @@ export default function KitPlanner(){
   const [ready,setReady]=useState(false)
   const [expanded,setExpanded]=useState(false)
   const drafts=useRef<Partial<Record<Mode,Plan>>>({})
+  const [soccerReference,setSoccerReference]=useState<string|null>(null)
+  const editorTitle=useRef<HTMLHeadingElement>(null)
   const root=useRef<HTMLElement>(null)
   const focusNewTeam=useRef<number|null>(null)
   const number=useRef<HTMLInputElement>(null)
@@ -61,10 +63,21 @@ export default function KitPlanner(){
   const saved=snapshots[p.mode]
   const changes=saved&&brief?compareRows(saved,p):[]
   const patch=(v:Partial<Plan>)=>{setPlan(old=>({...old,...v}));setNotice('')}
-  const pick=(mode:Mode)=>{
+  const pick=(mode:Mode,homeAway=false)=>{
     if(mode===p.mode)return
     drafts.current[p.mode]=p
-    setPlan(drafts.current[mode] ?? {...initialPlan(mode),buyer:p.buyer})
+    if(mode==='soccer' && homeAway){
+      const {plan,reference}=soccerUpgrade(p,drafts.current.soccer)
+      setSoccerReference(reference)
+      setPlan(plan)
+      requestAnimationFrame(()=>{
+        editorTitle.current?.focus({preventScroll:true})
+        editorTitle.current?.scrollIntoView({block:'start',behavior:'instant'})
+      })
+    }else{
+      setSoccerReference(null)
+      setPlan(drafts.current[mode] ?? {...initialPlan(mode),buyer:p.buyer})
+    }
     setSampling(false)
     setItem('')
     setNotice('')
@@ -138,11 +151,19 @@ export default function KitPlanner(){
         </div>
         <div className={css.layout}>
           <div className={css.editor}>
-            <h2>{({soccer:'Plan your soccer kit',basketball:'Build a basketball set',label:'Specify your branding',training:'Plan your training kit',reorder:'Prepare a repeat order',teamwear:'Plan a teamwear order'})[p.mode]}</h2>
+            <h2 ref={editorTitle} tabIndex={-1}>{({soccer:'Plan your soccer kit',basketball:'Build a basketball set',label:'Specify your branding',training:'Plan your training kit',reorder:'Prepare a repeat order',teamwear:'Plan a teamwear order'})[p.mode]}</h2>
             <p>{({soccer:'Enter outfield and goalkeeper counts separately. For goalkeeper-only requests, use the quote form below.',basketball:'Choose each piece separately, including which sides need print.',training:'Choose a combination and review fit across the squad.',label:'Choose a garment, then select the labels and packaging to include in your quote.',reorder:'Keep the original design reference ready. Availability and timing need a fresh check.',teamwear:'Build one product line here. Add different sports or styles in the quote form.'})[p.mode]}</p>
+            {soccer&&soccerReference!==null&&(soccerReference||p.kit!=='Home and away')&&<p className={css.reference}>
+              {soccerReference&&<><strong>Teamwear draft: {soccerReference}.</strong> Confirm your player counts below. Return to Teamwear to review the original order. </>}
+              {p.kit!=='Home and away'&&'Select Home and away under Kit per player for item totals.'}
+            </p>}
             <div className={css.fields}>
               {multi&&dropdown('Product','product',garments)}
               {multi&&<Select title="Quote unit" value={p.unit} items={['sets','pieces']} change={v=>patch({unit:v as Plan['unit']})}/>}
+              {p.mode==='teamwear'&&p.product==='Soccer Uniforms'&&<div className={css.upgrade}>
+                <button type="button" onClick={()=>pick('soccer',true)}>Plan home &amp; away kits <span aria-hidden="true">→</span></button>
+                <span>Count shirts, shorts and socks by player. Your Teamwear draft stays here while you plan.</span>
+              </div>}
               {inputCount(p.quantity,soccer?'Outfield players':'Quantity','quantity')}
               {soccer&&inputCount(p.keepers,'Goalkeepers','keepers')}
               {soccer&&dropdown('Kit per player','kit',['Jersey only','Shirt and shorts','Shirt, shorts and socks','Home and away'])}
@@ -158,10 +179,10 @@ export default function KitPlanner(){
               {p.mode==='reorder'&&dropdown('Changes','repeat',['Sizes and quantities only','New names or numbers','Artwork changes','Check a replacement fabric'])}
               {p.mode==='reorder'&&dropdown('Available reference','reference',['To be located','Previous sample','Approved artwork','Order reference','Garment photos'])}
               {p.mode==='reorder'&&dropdown('Review needed','review',['Confirm changes first','New print proof','Fabric comparison','Revised size check','Replacement sample'])}
-              {dropdown('Personalisation','printing',['Names and numbers','Numbers only','No roster print'])}
+              {dropdown('Personalisation','printing',[...(p.mode==='label'?['Confirm later']:[]),'Names and numbers','Numbers only','No roster print'])}
               {basket&&p.jersey==='Reversible'&&p.printing!=='No roster print'&&dropdown('Jersey print','mark',['One side','Both sides'])}
               {dropdown('Size range','sizes',['Confirm later','Youth','Adult','Mixed youth and adult'])}
-              {dropdown('Buying for','buyer',['Team or club','School or academy','Sports brand','Retailer or distributor'])}
+              {dropdown('Buying for','buyer',buyerChoices)}
             </div>
             {parts&&<div id="piece-count" className={css.parts}>
               <h3>Home &amp; away breakdown</h3>
@@ -207,7 +228,7 @@ export default function KitPlanner(){
               <div className={css.fabric}>
                 {(Object.keys(fabricNotes) as (keyof typeof fabricNotes)[]).map(f=><button key={f} type="button" aria-pressed={p.fabric===f} onClick={()=>patch({fabric:f})}><strong>{f}</strong>{fabricNotes[f]}</button>)}
               </div>
-              <Choices title="Sample approval checklist" items={sampleChecks} active={p.checks} change={v=>patch({checks:v})}/>
+              <Choices title="Sample approval checklist" items={availableChecks(p.printing)} active={p.checks} change={v=>patch({checks:v})}/>
               <p>Choose checks for a printable review sheet. Leave them all clear for the full list. Add a quantity first.</p>
               <button type="button" className={css.sheet} disabled={!brief} onClick={()=>download('sample')}>Save sample checklist (.txt)</button>
               <a href="/fabric-guide/" target="_blank" rel="noopener">Read the fabric guide ↗</a>
@@ -235,7 +256,7 @@ export default function KitPlanner(){
           <aside className={css.preview} aria-label="Your brief">
             <div className={css.total}>
               <div><strong>YOUR BRIEF</strong><div aria-live="polite"><b>{brief?.quantity??'—'}</b> {brief?.quantity===1?brief.unit.slice(0,-1):brief?.unit??'items'}</div></div>
-              <Jersey basket={basket}/>
+              <Jersey basket={basket} numbered={['Names and numbers','Numbers only'].includes(p.printing)}/>
             </div>
             <p className={css.brief}>{brief?.summary??'Enter a whole quantity to see your brief. Review each choice before adding it to your request.'}</p>
             {!brief && (p.quantity!==''||p.groups.length>0)&&<p role="alert" className={css.error}>Check {p.groups.length?'the counts for each team':soccer?'both counts':'the quantity'}. Enter {soccer?'at least one outfield player and zero or more goalkeepers':'a positive whole number'}. Limit of 1,000,000 items per line.</p>}

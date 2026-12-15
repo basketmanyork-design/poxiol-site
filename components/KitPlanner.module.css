@@ -35,8 +35,13 @@
 .nav button:hover,.choices button:hover,.fabric button:hover{border-color:#647f19}
 .layout{display:grid;grid-template-columns:1.48fr 1fr;gap:32px;padding:30px 32px 34px;align-items:start}
 .editor,.preview,.fields label{min-width:0}
-.editor h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;line-height:1.15;font-weight:900}
+.editor h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;line-height:1.15;font-weight:900;scroll-margin-top:7rem}
 .editor p{color:#51564d;font-size:15px;line-height:1.5;margin-top:7px;max-width:57ch}
+.upgrade,.editor .reference{padding:10px 14px;border-left:3px solid #86b422;background:#ebf3da;line-height:1.45;color:#35432b;font-size:14px}
+.upgrade{grid-column:1/-1;padding-top:3px}
+.upgrade button{display:block;min-height:44px;color:#152007;font-size:15px;font-weight:800;text-align:left;text-decoration:underline;text-underline-offset:4px}
+.upgrade button span{display:inline-block;margin-left:4px;text-decoration:none}
+.upgrade button:hover{color:#396209}
 .fields,.fabric{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
 .fields label,.choices legend{font-size:14px;font-weight:750}
 .fields :is(select,input){margin-top:5px;display:block;width:100%;font-size:16px;font-weight:500;border-radius:9px;padding:10px 11px;min-height:48px;border:1px solid #bfc4ba;background:white;color:#171914}

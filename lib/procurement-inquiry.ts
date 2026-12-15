@@ -1,22 +1,22 @@
-import {publicSourcePath} from './inquiry-context.ts'
+import {publicSourcePath,isBuyerRoleHint,type BuyerRoleHint} from './inquiry-context.ts'
 import {appendGoogleAdsAttribution, type GoogleAdsAttribution} from './google-ads-attribution.ts'
 import type {V8ConversionIntent} from './v8/leads.ts'
 import {sampleQualificationOutcome, validateSampleQualification, type SampleQualificationFields} from './v8/sample-qualification.ts'
 
 export const PRODUCT_OPTIONS = ['Soccer Uniforms','Basketball Uniforms','Baseball Uniforms','Training Sets','Running & Track Uniforms','Warm-Up Wear','Other'] as const
 export type ProductLine = {product: string; quantity: string; unit: 'pieces' | 'sets'}
-export type QuoteBrief = {product:typeof PRODUCT_OPTIONS[number]; quantity:number; unit:ProductLine['unit']; summary:string}
+export type QuoteBrief = {product:typeof PRODUCT_OPTIONS[number]; quantity:number; unit:ProductLine['unit']; summary:string; buyerRole?:BuyerRoleHint}
 export type AppliedBrief = {line:ProductLine; index:number; summary:string}
 
 // The planner and the form share a document, never a URL or persistent storage.
 export function quoteBrief(value:unknown):QuoteBrief|null {
   if (!value || typeof value !== 'object') return null
-  const {product,quantity,unit,summary} = value as Partial<QuoteBrief>
+  const {product,quantity,unit,summary,buyerRole} = value as Partial<QuoteBrief>
   if (!product || !PRODUCT_OPTIONS.includes(product) ||
       typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000000 ||
       (unit !== 'pieces' && unit !== 'sets') ||
       typeof summary !== 'string' || !summary.trim() || summary.length > 4000) return null
-  return {product,quantity,unit,summary:summary.trim()}
+  return {product,quantity,unit,summary:summary.trim(),...(isBuyerRoleHint(buyerRole) ? {buyerRole} : {})}
 }
 
 // Only replace an untouched planner row. Existing notes always stay editable.

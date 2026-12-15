@@ -1,3 +1,5 @@
+import type {BuyerRoleHint} from './inquiry-context.ts'
+
 export const modes = {
   soccer: 'Soccer kits', basketball: 'Basketball', training: 'Training wear',
   label: 'Private label', reorder: 'Reorders', teamwear: 'Teamwear'
@@ -8,6 +10,13 @@ export const plannerMode = (text?:string|null):Mode|null =>
 
 export const garments = ['Soccer Uniforms','Basketball Uniforms','Baseball Uniforms','Training Sets','Running & Track Uniforms','Warm-Up Wear','Other']
 export const labels = ['Neck label','Size label','Care label','Hang tag','Barcode','Individual bag']
+const buyerRoles = new Map<string,BuyerRoleHint>([
+  ['Team or club','Team / School / Club'],
+  ['School or academy','Team / School / Club'],
+  ['Sports brand','Brand / Reseller'],
+  ['Retailer or distributor','Brand / Reseller']
+])
+export const buyerChoices = ['Confirm later',...Array.from(buyerRoles.keys())]
 export const sampleChecks = ['Size and fit','Fabric and colour','Logo placement','Names and numbers','Packing layout']
 export const fabricNotes = {
   'Compare samples': 'Compare the same size and artwork on two swatches. Ask for fibre content, weight and finish.',
@@ -23,11 +32,31 @@ export function entryMode(mode: Mode, product: string): Mode {
 export function initialPlan(mode:Mode,product = ''){
   return {mode,groups:[] as Squad[],reference:'To be located',review:'Confirm changes first',quantity:'',keepers:'0',kit:'Shirt, shorts and socks',socks:'Club colours',jersey:'Single layer',
     shortStyle:'Shared',sockPairs:'2',keeperKit:'One full kit',
-    shorts:'Single layer',mark:'One side',sizes:'Confirm later',printing:'Names and numbers',fabric:'Compare samples',
+    shorts:'Single layer',mark:'One side',sizes:'Confirm later',printing:mode==='label'?'Confirm later':'Names and numbers',fabric:'Compare samples',
     product:mode==='teamwear' && garments.includes(product) ? product : mode==='reorder'?'Soccer Uniforms':'Other',unit:'sets' as 'sets'|'pieces',labels:[] as string[],
-    checks:[] as string[],training:'Top and pants',repeat:'Sizes and quantities only', buyer:'Team or club'}
+    checks:[] as string[],training:'Top and pants',repeat:'Sizes and quantities only', buyer:'Confirm later'}
 }
 export type Plan = ReturnType<typeof initialPlan>
+export function availableChecks(printing:string){
+  return ['Names and numbers','Numbers only'].includes(printing)
+    ? sampleChecks : sampleChecks.filter(check=>check!=='Names and numbers')
+}
+function selectedChecks(p:Plan){
+  const allowed=availableChecks(p.printing)
+  return p.checks.filter(check=>allowed.includes(check))
+}
+// Teamwear quantities can represent pieces or several squads. Keep that draft
+// intact and ask for player counts separately, even when its unit was sets.
+export function soccerUpgrade(source:Plan,existing?:Plan){
+  const scope=buildBrief(source)
+  const reference=scope ? scope.quantity+' '+(scope.quantity===1?scope.unit.slice(0,-1):scope.unit) : ''
+  const plan=existing??{
+    ...initialPlan('soccer'),kit:'Home and away',buyer:source.buyer,
+    sizes:source.groups.length?'Confirm later':source.sizes,
+    fabric:source.fabric,printing:source.printing,checks:source.checks
+  }
+  return {plan,reference}
+}
 const count = (n:string)=>/^(0|[1-9]\d{0,6})$/.test(n) ? Number(n) : NaN
 function counts(p:Plan) {
   const teams=teamsFor(p)
@@ -56,7 +85,8 @@ export function buildBrief(p:Plan) {
   const {teams,qty,keepers,quantity}=c
   let product=p.product
   let unit=p.unit
-  const lines = [modes[p.mode]+' · '+p.buyer]
+  const buyerRole=buyerRoles.get(p.buyer)
+  const lines = [modes[p.mode]+' · '+(buyerRole?p.buyer:'Buyer to confirm')]
   if(p.mode==='soccer'){
     product='Soccer Uniforms'
     unit=p.kit==='Jersey only'?'pieces':'sets'
@@ -85,9 +115,13 @@ export function buildBrief(p:Plan) {
   if(!garments.includes(product))return null
   lines.push('Quote scope: '+quantity+' '+(quantity===1?unit.slice(0,-1):unit)+' · '+product+'.','Sizing: '+(p.groups.length?'See team split':p.sizes)+'. Print: '+p.printing+'.','Fabric to review: '+p.fabric+'.')
   if(p.groups.length)lines.push('Pack separately by team:',...teams.map((t,i)=>teamLine(p,t,i)))
-  if(p.mode==='label')lines.push('Please itemise branding and packing: '+(p.labels.join(', ')||'Options to discuss')+'.')
-  if(p.checks.length)lines.push('Before bulk production, review: '+p.checks.join(', ')+'.')
-  return {product,quantity,unit,summary:lines.map(v=>v.trim()).join('\n')}
+  if(p.mode==='label'){
+    lines.push('Please itemise branding and packing: '+(p.labels.join(', ')||'Options to discuss')+'.')
+    if(p.labels.length)lines.push('Please confirm minimum quantities and any setup fees for each selected item.')
+  }
+  const checks=selectedChecks(p)
+  if(checks.length)lines.push('Before bulk production, review: '+checks.join(', ')+'.')
+  return {product,quantity,unit,summary:lines.map(v=>v.trim()).join('\n'),...(buyerRole?{buyerRole}:{})}
 }
 // The worksheet is generated locally. No personal details are requested or sent.
 export function rosterCsv(p:Plan){
@@ -155,7 +189,7 @@ export function compareRows(a:Plan,b:Plan):string[][] {
     if(p.mode==='label')rows.Packaging=labels.filter(label=>p.labels.includes(label)).join(', ')
     if(p.mode==='training')rows.Pieces=p.training
     if(p.mode==='reorder')Object.assign(rows,{Changes:p.repeat,Reference:p.reference,Review:p.review})
-    rows['Sample checks']=sampleChecks.filter(check=>p.checks.includes(check)).join(', ')
+    rows['Sample checks']=availableChecks(p.printing).filter(check=>p.checks.includes(check)).join(', ')
     return rows
   }
   const l=columns(a),r=columns(b)
@@ -183,7 +217,7 @@ export function sampleOptions(p:Plan):string[]{
 export function sampleRequest(p:Plan,selection:string){
   const b=buildBrief(p)
   if(!b||!sampleOptions(p).includes(selection))return null
-  return {product:b.product,quantity:1,unit:'pieces' as const,
+  return {product:b.product,quantity:1,unit:'pieces' as const,...(b.buyerRole?{buyerRole:b.buyerRole}:{}),
     summary:['Sample requested: 1 piece · '+selection+'. Subject to review.',
       'Planned bulk order for context only (not the sample quantity):',
       b.summary.replace('Quote scope:','Estimated bulk:').replace('Quote these totals','Bulk totals')].join('\n')}
@@ -196,11 +230,12 @@ export function sampleSheet(p:Plan){
     'Fabric and colour':'Compare the swatch and approved colour reference in the same light.',
     'Logo placement':'Match artwork revision, position and dimensions against the proof.',
     'Names and numbers':'Check each printed side against the final roster.',
-    'Packing layout':'Match each size and bag label with the team and carton list.'
+    'Packing layout':p.mode==='label'?'Compare the garment size, hang tag and bag barcode against the approved size list.':'Match each size and bag label with the team and carton list.'
   }
+  const checks=selectedChecks(p)
   return ['SAMPLE REVIEW  /  Working copy only','Reference: ______   Revision: ______   Date: ______',item.summary,
     'Mark each line after checking the physical sample.',
-    ...(p.checks.length?p.checks:sampleChecks).map(k=>'[ ] '+k+' · '+cues[k]+'\n    Observation / revision needed: _____________________'),
+    ...(checks.length?checks:availableChecks(p.printing)).map(k=>'[ ] '+k+' · '+cues[k]+'\n    Observation / revision needed: _____________________'),
     'Before dispatch: Request revision photos. Confirm sample and logo charges, any credit toward bulk, shipping scope and exclusions in writing.',
     'Open questions: _____________________','Next review date: ___________'].join('\r\n\r\n')
 }

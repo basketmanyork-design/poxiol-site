@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import InquiryLink from '@/components/InquiryLink'
 import {PrimaryButton} from '@/components/ui'
 import {getApprovedClaimWording} from '@/lib/governance/claims'
 import {contextualInquiryHref} from '@/lib/inquiry-context'
@@ -20,6 +21,13 @@ export function PrivateLabelOptions() {
           <h2 id="label-options-title" className="mt-4 text-3xl font-black uppercase leading-tight md:text-4xl">What should I send for a private-label teamwear sample?</h2>
           <p className="mt-5 leading-7 text-neutral-200">Send the product, estimated quantities by style and artwork you have permission to use. Mark which labels and packaging you want to approve on the sample.</p>
           <p className="mt-4 leading-7 text-neutral-300">{getApprovedClaimWording("private-label-review")}</p>
+          <div id="sample-costs" tabIndex={-1} className="mt-6 scroll-mt-32 border-l-2 border-[#B6FF00] pl-4">
+            <h3 className="text-lg font-bold">Need two sizes to check the packaging?</h3>
+            <p className="mt-2 leading-6 text-neutral-200">Name both sizes and one colour. Ask about costs for the second sample, custom labels, hangtags and bags. Request a separate estimate for international shipping.</p>
+            <InquiryLink href="/contact/" className="mt-1 inline-flex min-h-11 items-center font-bold text-[#B6FF00] underline underline-offset-4">
+              Ask about sample and packaging costs
+            </InquiryLink>
+          </div>
           <p className="mt-4 leading-7 text-neutral-300">Still deciding on fabric or fit? <Link className="font-bold text-[#B6FF00] underline underline-offset-4" href="/oem-odm/">Compare OEM and ODM development</Link>.</p>
         </div>
         <dl className="divide-y divide-white/20 border-y border-white/20">
@@ -32,7 +40,7 @@ export function PrivateLabelOptions() {
         </dl>
         <div id="reorders" tabIndex={-1} className="scroll-mt-32 lg:col-span-2">
           <h3 className="text-xl font-black uppercase">Sample approval and repeat orders</h3>
-          <p className="mt-3 max-w-4xl leading-7 text-neutral-300">Ask for quantities and costs for each label, tag and bag in the quote. On the sample, scan the barcode and match the garment size to the tag and bag. Approve the sample and final artwork before bulk production.</p>
+          <p className="mt-3 max-w-4xl leading-7 text-neutral-300">Confirm the minimum quantity and unit cost for each label, tag and bag. For each sample, scan the barcode and match the garment size to the hangtag and bag. Approve the sample and final artwork before bulk production.</p>
           <p className="mt-3 max-w-4xl leading-7 text-neutral-300">For a reorder, send the approved style reference, revised sizes, quantities and required delivery date. If materials, fit or labels change, check <Link className="font-bold text-[#B6FF00] underline underline-offset-4" href="/guides/sample-first-vs-bulk-teamwear-order/">when to request a new sample</Link>.</p>
           <PrimaryButton
             href={contextualInquiryHref('/get-quote/', {

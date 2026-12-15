@@ -8,6 +8,15 @@ const training = '/products/training-wear/'
 const running = '/products/running-track-uniforms/'
 const site = 'https://www.poxiol.com'
 const warm = 'Warm-Up Wear'
+test('brief handoff accepts only the two public buyer categories and no extra fields', () => {
+  const line = {product:'Basketball Uniforms',quantity:100,unit:'sets',summary:'Check the labels'}
+  for (const buyerRole of ['Team / School / Club','Brand / Reseller']) {
+    assert.deepEqual(quoteBrief({...line,buyerRole,unrelated:'private'}), {...line,buyerRole})
+  }
+  for (const buyerRole of [null,'','Other Business Buyer','arbitrary', ['Brand / Reseller']]) {
+    assert.deepEqual(quoteBrief({...line,buyerRole}),line)
+  }
+})
 const selection = '?product=Warm-Up+Wear'
 const choices = [
   ['/products/soccer-jerseys/', '', 'Soccer Uniforms'],

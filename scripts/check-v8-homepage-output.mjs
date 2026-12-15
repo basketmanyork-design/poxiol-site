@@ -41,7 +41,13 @@ assert.match(heroVideo,/Pause background video/)
 assert.match(heroVideo,/Play background video/)
 assert.match(body,/id="sample"[\s\S]*POXIOL-RP-001_Fabric.webp[\s\S]*POXIOL-RP-001_Collar.webp/)
 assert.doesNotMatch(body,/POXIOL-RP-001_Number.webp/)
-for(const [route,anchor,count] of [['free-mockup','free-mockup-form',2],['sample-order','sample-request-form',1],['get-quote','quote-form',1],['contact','contact-form',1]]) {
+for(const [route,anchor,count] of [['free-mockup','free-mockup-form',2],['sample-order','sample-request-form',1],['get-quote','quote-form',1],['contact','contact-form',2]]) {
   assert.equal(body.split('href="/'+route+'/?source=%2F#'+anchor+'"').length-1,count,route+' attribution')
 }
+const buyers = body.split('id="who-we-help"')[1].split('id="product-discovery"')[0]
+for (const planner of ['soccer','label']) {
+  assert.equal(buyers.split('href="/get-quote/?source=%2F&amp;planner='+planner+'#kit-planner"').length-1,1,planner+' planning shortcut')
+}
+assert.equal((buyers.match(/href="\/\?buyerRole=[^"]+#contact"/g)||[]).length,2)
+assert.match(body.split('id="delivery-group"')[1].split('id="delivery-date"')[0],/href="\/contact\/\?source=%2F#contact-form" target="_blank" rel="noopener"/)
 console.log('POXIOL homepage V6 order, assets, product selection and inquiry checks passed.')

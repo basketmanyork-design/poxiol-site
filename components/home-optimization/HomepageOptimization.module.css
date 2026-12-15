@@ -27,13 +27,16 @@
 .hero a:focus-visible,.hero .videoButton:focus-visible,.buyers a:focus-visible{outline:3px solid #b7ff00;outline-offset:3px}
 .buyers{background:#10150f;color:#fafcf8;border-top:1px solid #394136;padding-inline:clamp(1rem,4vw,2.5rem)}
 .buyers .container{display:grid;grid-template-columns:1fr 1fr}
-.buyers a{position:relative;display:flex;flex-direction:column;justify-content:center;padding:1.5rem 3rem 1.5rem 0;gap:.25rem;text-decoration:none}
-.buyers a+a{border-left:1px solid #40483d;padding-left:clamp(1rem,4vw,4rem)}
-.buyers a:after{content:'→';position:absolute;right:.5rem;top:50%;transform:translateY(-50%);color:#b7ff00;font-size:1.6rem}
-.buyers a:first-child:after{right:1.45rem}
+.buyerPath{min-width:0;padding:.65rem 0}
+.buyerPath+.buyerPath{border-left:1px solid #40483d;padding-left:clamp(1rem,4vw,4rem)}
+.buyerPath a{display:flex;min-height:44px;align-items:center;text-decoration:none}
+.buyerPath a:first-child{justify-content:space-between;gap:1rem;padding-right:.5rem}
+.buyerPath a:first-child:after{content:'→';color:#b7ff00;font-size:1.5rem}
+.buyerPath:first-child{padding-right:clamp(1rem,4vw,4rem)}
+.buyerPath .plannerLink{width:fit-content;font-size:.94rem;font-weight:600;color:#dcebd4;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#849d77}
+.buyerPath .plannerLink:hover{color:#b7ff00;text-decoration-color:currentColor}
 .buyers strong{font-size:clamp(1.15rem,1.8vw,1.55rem);line-height:1.18;letter-spacing:-.025em}
 .buyers a:hover strong{color:#b7ff00}
-.buyers span{font-size:.93rem;line-height:1.45;color:#d0d8cb}
 .products{padding-block:clamp(2.3rem,4vw,4rem) 2rem}
 .products h2{max-width:100%;font-size:clamp(1.8rem,3.15vw,2.85rem)}
 .productLinks{display:flex;flex-wrap:wrap;column-gap:1.5rem;margin-top:.55rem}
@@ -90,7 +93,8 @@
 @media(max-width:900px){.fourGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){
   .sampleBand{grid-template-columns:1fr}
-  .buyers a+a{padding-left:1.2rem}
+  .buyerPath+.buyerPath{padding-left:1.2rem}
+  .buyerPath:first-child{padding-right:1.2rem}
 }
 @media(max-width:640px){
   .section{padding:2.7rem 1rem}
@@ -107,10 +111,10 @@
   .heroTools{font-size:.84rem;gap:.8rem;padding-right:46px;flex-wrap:wrap}
   .videoButton{width:44px;height:44px;bottom:.95rem;right:1rem}
   .buyers .container{grid-template-columns:1fr}
-  .buyers a,.buyers a+a{padding:.88rem 2rem .88rem 0;gap:.18rem;border-left:none}
-  .buyers a+a{border-top:1px solid #414b3e}
-  .buyers a:first-child:after{right:.5rem}
-  .buyers a span{font-size:.82rem}
+  .buyerPath:first-child,.buyerPath+.buyerPath{padding:0;border-left:none}
+  .buyerPath+.buyerPath{border-top:1px solid #414b3e}
+  .buyerPath a:first-child{align-items:end;padding-bottom:.15rem}
+  .buyerPath .plannerLink{align-items:start;padding-top:.25rem;font-size:.875rem}
   .products{padding-block:1.95rem 1.4rem}
   .products h2{font-size:1.75rem}
   .productGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:1rem}

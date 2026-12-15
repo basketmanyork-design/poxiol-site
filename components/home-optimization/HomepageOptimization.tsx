@@ -30,7 +30,7 @@ const faqs = [
 ] as const
 
 const homeInquiry = (path: '/free-mockup/' | '/contact/' | '/sample-order/') => contextualInquiryHref(path, {source: '/'})
-function planHref(mode: 'teamwear' | 'reorder') {
+function planHref(mode: 'teamwear' | 'reorder' | 'soccer' | 'label') {
   const quote = new URL(contextualInquiryHref('/get-quote/', {source: '/'}), 'https://www.poxiol.com')
   quote.searchParams.set('planner', mode)
   return quote.pathname + quote.search + '#kit-planner'
@@ -84,14 +84,20 @@ export function HomepageOptimization({publicEmail, whatsappHref, privacyPolicyAp
     <section id="who-we-help" className={styles.buyers} aria-labelledby="buyers-title">
       <h2 className="sr-only" id="buyers-title">{copy.buyersHeading || 'Team Orders or Brand Collections — Start Here'}</h2>
       <div className={styles.container}>
-        <Link href="/?buyerRole=Team%20%2F%20School%20%2F%20Club#contact">
-          <strong>For Teams, Schools &amp; Clubs</strong><span>Player sizes, names, numbers and kit counts</span>
-          <span className="sr-only">Discuss Your Team Order</span>
-        </Link>
-        <Link href="/?buyerRole=Brand%20%2F%20Reseller#contact">
-          <strong>For Brands &amp; Resellers</strong><span>Private labels, samples and packaging</span>
-          <span className="sr-only">Discuss Your Business Project</span>
-        </Link>
+        <div className={styles.buyerPath}>
+          <Link href="/?buyerRole=Team%20%2F%20School%20%2F%20Club#contact">
+            <strong>For Teams, Schools &amp; Clubs</strong>
+            <span className="sr-only">Discuss Your Team Order</span>
+          </Link>
+          <a className={styles.plannerLink} href={planHref('soccer')} rel="nofollow">Plan soccer kits by player</a>
+        </div>
+        <div className={styles.buyerPath}>
+          <Link href="/?buyerRole=Brand%20%2F%20Reseller#contact">
+            <strong>For Brands &amp; Resellers</strong>
+            <span className="sr-only">Discuss Your Business Project</span>
+          </Link>
+          <a className={styles.plannerLink} href={planHref('label')} rel="nofollow">Plan labels &amp; packaging</a>
+        </div>
       </div>
     </section>
 
