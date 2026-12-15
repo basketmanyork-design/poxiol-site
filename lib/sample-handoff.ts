@@ -1,6 +1,6 @@
 import {quoteBrief,type QuoteBrief} from './procurement-inquiry'
 
-// Two same-origin tabs exchange only a one-piece specification, once. No contact data,
+// Two same-origin tabs exchange a one-piece specification and a bulk estimate once. No contact data,
 // tracking identifiers, stored drafts, or project details in URLs.
 const ready='poxiol:review-sample-ready'
 const transfer='poxiol:review-sample-item'

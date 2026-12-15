@@ -13,7 +13,7 @@ type Guide = {
 // Buyer questions only. Charges and quantities must be confirmed on each quote.
 const quoteChecks: Record<EvidenceMode,string> = {
   soccer: 'Can youth and adult sizes share one order? Ask for a sample in a specified size with your authorised crest before you confirm the full size run.',
-  wholesale: 'Ask which quantities qualify for each price break. Request a separate breakdown for delivery to your destination and any import charges excluded from the quote.',
+  wholesale: 'Ask which quantities qualify for each price break. Request a separate breakdown for delivery to your destination and any import charges excluded from the quote. Add garment, print, setup and shipping charges on the same currency and delivery terms. Divide this subtotal by 12 players to compare the offers per player. Keep any unquoted costs open.',
   basketball: 'If the reverse print changes, ask whether a revised sample costs extra. Request photos of both playing sides before arranging sample dispatch.',
   label: 'Ask whether each logo is charged once per order or on every piece, and whether any sample fee can be credited against the bulk order.',
   oem: 'Ask for the minimum by design and colour, then compare the same specification at two order quantities. Keep setup and repeat charges separate.',
@@ -120,7 +120,7 @@ export function BuyerEvidence({mode, assets = []}: {mode: EvidenceMode; assets?:
       </p>
       {mode === 'basketball' && <SampleDetails assets={assets} />}
       {mode === 'label' && <a href="#sample-costs" className="mr-6 mt-3 inline-flex min-h-11 items-center text-sm font-bold text-neutral-950 underline underline-offset-4 hover:decoration-2">Check costs for two sizes<span aria-hidden="true" className="ml-2">→</span></a>}
-      {mode === 'wholesale' && <div><a className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#B6FF00] px-5 py-3 text-sm font-bold text-neutral-950" href="/get-quote/?planner=soccer&amp;example=two-kits#kit-planner">Edit this 12-player example →</a></div>}
+      {mode === 'wholesale' && <div><p className="mt-4 text-sm text-neutral-200">Open the example and download the pricing worksheet. Give each supplier the same quantities and flag any items they have excluded.</p><a className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#B6FF00] px-5 py-3 text-sm font-bold text-neutral-950" href="/get-quote/?planner=soccer&amp;example=two-kits#kit-planner">Edit this 12-player example →</a></div>}
       <a href={info.link[0]} className={'mt-3 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4 hover:decoration-2 ' + (dark ? 'text-[#B6FF00]' : 'text-neutral-950')}>{info.link[1]}<span aria-hidden="true" className="ml-2">→</span></a>
     </section>
   )

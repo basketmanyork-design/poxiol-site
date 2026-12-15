@@ -73,8 +73,8 @@ for (const term of ['shirt only', 'shirt and shorts', 'custom socks', 'goalkeepe
 }
 assert.match(soccer.hero.description, /football kit/i)
 assert.match(soccer.faqs.find(item => item.id === 'soccer-reorder-faq')!.answer, /mid-season.*previous design.*sizes.*quantities.*fabric/i)
-assert.equal(soccer.seoTitle, 'Custom Soccer Jerseys & Wholesale Soccer Kits | POXIOL')
-assert.equal(soccer.seoDescription, 'POXIOL supplies custom soccer kits for distributors, brands and custom resellers. Request prices for shirts, full sets, goalkeeper kits and printing.')
+assert.equal(soccer.seoTitle, 'Soccer Jersey Supplier & Wholesale Soccer Kits | POXIOL')
+assert.equal(soccer.seoDescription, 'Source custom soccer jerseys and wholesale soccer uniforms by squad. Compare home and away kit costs, choose collar and fabric references, and request a sample.')
 assert.equal(soccer.hero.title, 'Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs')
 assert.equal(soccer.hero.description, 'Clubs, distributors, brands and custom resellers can order shirts, two-piece sets or a full football kit with socks. List goalkeeper colours and quantities separately.')
 assert.equal(soccer.productSummaryTitle, 'Custom Soccer Jerseys and Full Kits for Wholesale Programs')

@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from 'react'
 import {usePlannerMetrics} from '@/lib/analytics/planner'
 import {availableChecks, buildBrief, compareRows, sampleSheet, fabricNotes, garments, initialPlan, labels, modes, plannerMode, rosterCsv, type Mode, type Plan} from '@/lib/kit-planner'
 import css from './KitPlanner.module.css'
+import BuyerWorksheet from './BuyerWorksheet'
 import {buyerChoices,entryMode,matchBreakdown,sampleOptions,sampleRequest,soccerUpgrade,teamsFor} from '@/lib/kit-planner'
 import {contextFromPage} from '@/lib/inquiry-context'
 import {openSampleReview} from '@/lib/sample-handoff'
@@ -252,6 +253,7 @@ export default function KitPlanner(){
                 </div>
               </>}
             </div>
+            <BuyerWorksheet plan={p} download={()=>download('roster')}/>
           </div>
           <aside className={css.preview} aria-label="Your brief">
             <div className={css.total}>

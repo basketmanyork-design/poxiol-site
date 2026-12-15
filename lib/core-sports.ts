@@ -63,7 +63,7 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     priority: 45,
     canonicalPath: '/products/basketball-uniforms/',
     seoTitle: 'Custom Basketball Uniform Manufacturer | POXIOL',
-    seoDescription: 'Custom basketball uniforms for teamwear distributors, dealers, sportswear brands and custom resellers worldwide. Plan client orders, samples and reorders.',
+    seoDescription: 'Compare custom basketball uniforms for youth and adult teams. Inspect a finished jersey and shorts, check reversible options and plan a distributor order.',
     primaryKeyword: 'custom basketball uniforms',
     secondaryKeywords: ['basketball uniform manufacturer', 'custom basketball jerseys', 'custom team basketball uniforms', 'sublimated basketball uniforms'],
     hero: {
@@ -115,8 +115,8 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     label: 'Soccer',
     priority: 35,
     canonicalPath: '/products/soccer-jerseys/',
-    seoTitle: 'Custom Soccer Jerseys & Wholesale Soccer Kits | POXIOL',
-    seoDescription: 'POXIOL supplies custom soccer kits for distributors, brands and custom resellers. Request prices for shirts, full sets, goalkeeper kits and printing.',
+    seoTitle: 'Soccer Jersey Supplier & Wholesale Soccer Kits | POXIOL',
+    seoDescription: 'Source custom soccer jerseys and wholesale soccer uniforms by squad. Compare home and away kit costs, choose collar and fabric references, and request a sample.',
     primaryKeyword: 'custom soccer jerseys',
     secondaryKeywords: ['soccer jersey', 'soccer kit manufacturer', 'soccer jersey manufacturer', 'custom soccer kits', 'custom soccer uniforms', 'soccer kit supplier', 'soccer jersey supplier', 'soccer kits wholesale'],
     hero: {

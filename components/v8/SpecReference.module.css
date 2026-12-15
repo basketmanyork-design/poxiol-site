@@ -1,0 +1,21 @@
+.desk{margin:1.5rem auto 0;max-width:80rem;scroll-margin-top:8rem;background:#171a18;color:white;padding:clamp(18px,3vw,36px);border-radius:18px;text-align:left}
+.top,.bar{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.desk small,.desk label{display:block;color:#b6ff00;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.desk h3{font-size:clamp(21px,2vw,30px);font-weight:850;letter-spacing:-.035em;line-height:1.12;margin-top:8px;text-wrap:balance}
+.desk p{color:#d4d7d2;font-size:14px;line-height:1.5;max-width:60ch}
+.desk b{color:white}
+.grid,.duo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-block:22px}
+.pick svg,.photo img{width:100%;height:clamp(140px,14vw,226px);background:#f6f7f5;border-radius:10px;object-fit:contain;margin-bottom:10px}
+.photo{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.desk select,.desk input{background:#fff;color:#151712;display:block;padding:9px;font-size:16px;letter-spacing:0;text-transform:none;border:1px solid #acb4a6;width:100%;min-width:0;min-height:44px;border-radius:6px;margin-top:5px;font-weight:600}
+.desk :focus-visible{outline:3px solid #b6ff00;outline-offset:3px}
+.bar{border-top:1px solid #474d45;padding-top:18px}
+.bar a,.bar button{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:46px;background:#b6ff00;color:#151712;border-radius:30px;font-size:14px;font-weight:800;padding:12px 20px;text-align:center;line-height:1.4}
+.bar a:hover,.bar button:hover{background:white}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo fieldset{min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo legend{font-weight:800;margin-bottom:10px}
+.duo label{min-width:0;color:#d6ded1;letter-spacing:.02em}
+.desk summary{cursor:pointer;font-weight:750;min-height:44px;padding:12px 0;text-decoration:underline;text-underline-offset:5px}
+.desk output{font-weight:700;font-size:14px;color:#c8ff5c;display:block;max-width:62ch}
+@media(max-width:760px){.top,.bar{align-items:stretch;flex-direction:column;gap:12px}.grid,.duo{grid-template-columns:1fr;gap:12px;margin-block:16px}.pick,.photo{display:grid;grid-template-columns:36% 1fr;gap:12px;align-items:center}.pick svg,.photo img{height:94px;margin:0}.desk p{font-size:14px}.desk h3{font-size:23px}.duo fieldset{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.duo label{font-size:11px}.bar a,.bar button{width:100%}}

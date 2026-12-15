@@ -1,3 +1,6 @@
+import manifest from '../../content/club-kit-reference/assets.json'
+import {BasketballReference,SoccerReference} from './SpecReference'
+import {PackMatch} from './PackMatch'
 import {BuyerEvidence} from './BuyerEvidence'
 import type {V8MediaAsset} from '@/lib/v8/types'
 import type {Mode} from '@/lib/kit-planner'
@@ -69,6 +72,9 @@ export function OrderPlanning({mode, sampleDetails}: {mode: keyof typeof journey
           <a className={referenceStyle + ' justify-center text-center'} href={journey.reference}>{journey.referenceText}</a>
         </div>
       </div>
+      {mode === 'soccer' && <SoccerReference sources={manifest.assets.filter(a=>['02','03','05'].includes(a.id)&&a.kind==='original-reference')} />}
+      {mode === 'basketball' && <BasketballReference assets={sampleDetails || []} />}
+      {mode === 'label' && <PackMatch />}
       {(mode === 'soccer' || mode === 'basketball' || mode === 'label') && (
         <BuyerEvidence mode={mode} assets={sampleDetails} />
       )}

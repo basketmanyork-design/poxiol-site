@@ -1,0 +1,26 @@
+.tools{margin-top:18px;border-block:1px solid #ccd2c6;color:#191d16}
+.tools details{scroll-margin-top:106px}
+.tools details+details{border-top:1px solid #d7dbd2}
+.tools summary{display:flex;align-items:center;gap:10px;list-style:none;font-size:15px;line-height:1.35;min-height:52px;padding:12px 0;cursor:pointer;font-weight:800}
+.tools summary::-webkit-details-marker{display:none}
+.tools summary::before{content:'+';font-size:19px;color:#354c0d}
+.tools details[open]{padding-bottom:17px}
+.tools details[open] summary{padding-bottom:4px}
+.tools details[open] summary::before{content:'−'}
+.tools .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tools button{min-height:44px;font-size:14px;font-weight:750;border-radius:8px;padding:10px 14px;line-height:1.3;background:#191d16;color:white}
+.tools button:hover{background:#35492a}
+.tools button:disabled{background:#dce0d8;color:#596051}
+.tools .actions button:not(:last-of-type),.tools .remove{border:1px solid #a4ae9c;background:white;color:#191d16}
+.tools .remove{margin-top:10px}
+.tools .result,.tools p.warn{margin-top:14px;background:#e8f4d2;padding:14px;border-left:3px solid #61861e;font-size:14px;line-height:1.5}
+.tools .result p,.tools .result ul{font-size:14px}
+.tools p.warn,.tools .result ul{background:#fff3d4;color:#613e03;border-color:#ab7718}
+.tools .result ul{list-style:disc;padding:10px 12px 10px 28px;margin-top:10px}
+.tools .variant{min-width:0;background:#fff;border:1px solid #cbd1c6;border-radius:10px;padding:12px;margin-top:16px}
+.tools legend{background:#e0fab3;font-size:14px;padding:4px 9px;border-radius:4px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid label{font-size:14px;font-weight:700;min-width:0}
+.grid .wide{grid-column:1/-1}
+.grid :is(select,input){display:block;width:100%;margin-top:4px;border:1px solid #bfc4ba;border-radius:8px;min-height:46px;font-size:16px;font-weight:500;padding:6px;background:#fff;color:#171914}
+@media(max-width:420px){.tools .actions button{width:100%}.grid label{font-size:13px}.grid{gap:9px}.tools .variant{padding:9px}}

@@ -218,6 +218,7 @@ export function sampleRequest(p:Plan,selection:string){
   const b=buildBrief(p)
   if(!b||!sampleOptions(p).includes(selection))return null
   return {product:b.product,quantity:1,unit:'pieces' as const,...(b.buyerRole?{buyerRole:b.buyerRole}:{}),
+    bulk:{quantity:String(b.quantity),unit:b.unit},
     summary:['Sample requested: 1 piece · '+selection+'. Subject to review.',
       'Planned bulk order for context only (not the sample quantity):',
       b.summary.replace('Quote scope:','Estimated bulk:').replace('Quote these totals','Bulk totals')].join('\n')}

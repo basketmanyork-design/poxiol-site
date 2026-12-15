@@ -65,7 +65,7 @@ const seo037Targets = [
   {
     route: '/products/basketball-uniforms/',
     title: 'Custom Basketball Uniform Manufacturer | POXIOL',
-    description: 'Custom basketball uniforms for teamwear distributors, dealers, sportswear brands and custom resellers worldwide. Plan client orders, samples and reorders.',
+    description: 'Compare custom basketball uniforms for youth and adult teams. Inspect a finished jersey and shorts, check reversible options and plan a distributor order.',
     h1: 'Custom Basketball Uniform Manufacturer for Distributors and Brands',
     canonical: 'https://www.poxiol.com/products/basketball-uniforms/',
     // The published basketball FAQ now folds three personalization and two size questions

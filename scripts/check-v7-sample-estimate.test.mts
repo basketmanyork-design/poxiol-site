@@ -1,0 +1,92 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {buildBrief,initialPlan,sampleOptions,sampleRequest} from '../lib/kit-planner.ts'
+import {quoteBrief,planBrief,revisedSampleNotes,createProcurementFormData,validateProcurementFields,type ProcurementFields} from '../lib/procurement-inquiry.ts'
+import {errorsForProcurementStep,firstValidationSection} from '../lib/procurement-form-steps.ts'
+
+const empty={products:[{product:'',quantity:'',unit:'sets' as const}],additionalDetails:'Retain this note.'}
+const soccer={...initialPlan('soccer'),quantity:'22',keepers:'2',kit:'Home and away',fabric:'Mesh'}
+const sample=quoteBrief(sampleRequest(soccer,'Home shirt'))!
+const applied=planBrief(empty,sample,null)!
+const fields:ProcurementFields={
+  company:'Test club',fullName:'Test',buyerRole:'',email:'buyer@example.invalid',whatsapp:'',
+  deliveryState:'Test',deliveryCity:'Test',deliveryCountry:'US',deliveryPostalCode:'92000',postalNotApplicable:false,
+  requiredDeliveryDate:'2099-01-01',organizationType:'Club',organizationUrl:'https://club.example/',
+  internationalShippingConsent:true,businessUseConfirmation:true,products:applied.products,additionalDetails:applied.additionalDetails
+}
+const context={intent:'sample' as const,sourcePage:'/sample-order/',submissionKey:'local-test',formType:'Test'}
+
+test('every sample item in every buyer path keeps the planned unit and sample unit separate',()=>{
+  for(const mode of ['soccer','basketball','training','teamwear','label','reorder'] as const){
+    for(const quantity of ['1','500','1000000']){
+      const p={...initialPlan(mode),quantity,shorts:'No shorts',training:'Top only',kit:'Jersey only'}
+      for(const item of sampleOptions(p)){
+        const brief=quoteBrief(sampleRequest(p,item))!
+        assert.deepEqual(brief.bulk,{quantity,unit:buildBrief(p)!.unit})
+        assert.equal(brief.quantity,1)
+        assert.equal(brief.unit,'pieces')
+      }
+    }
+  }
+})
+
+test('private data includes separate one-piece sample and ordered set estimate, without changing products schema',()=>{
+  const form=createProcurementFormData(fields,context)
+  assert.deepEqual(JSON.parse(String(form.get('products'))),[{product:'Soccer Uniforms',quantity:1,unit:'pieces'}])
+  assert.deepEqual(['sample_quantity','sample_unit','estimated_bulk_product','estimated_bulk_quantity','estimated_bulk_unit'].map(k=>form.get(k)),
+    ['1','pieces','Soccer Uniforms','24','sets'])
+  const quote=createProcurementFormData(fields,{...context,intent:'quote'})
+  assert.equal([...quote.keys()].some(k=>k.includes('estimated_bulk')||k==='sample_quantity'),false)
+})
+
+test('an edited estimate replaces stale counts and keeps personal notes and sample choice',()=>{
+  const next=revisedSampleNotes(fields.additionalDetails+'\nKeep this too.',applied.applied,'bulk')
+  assert.match(next.notes,/Retain this note\.\n\nSample requested: 1 piece · Home shirt/)
+  assert.match(next.notes,/Mesh/)
+  assert.match(next.notes,/Keep this too\.$/)
+  assert.doesNotMatch(next.notes,/Estimated bulk|22 outfield|24 sets|46|Shorts:|Team 1:/)
+  const revised={...fields,additionalDetails:next.notes,products:[{...fields.products[0],bulk:{quantity:'250',unit:'pieces' as const}}]}
+  const form=createProcurementFormData(revised,context)
+  assert.equal(form.get('estimated_bulk_quantity'),'250')
+  assert.equal(form.get('estimated_bulk_unit'),'pieces')
+  assert.equal(form.get('sample_quantity'),'1')
+  for(const bulk of [undefined,{quantity:'',unit:'sets' as const}]){
+    const cleared=createProcurementFormData({...revised,products:[{...revised.products[0],bulk}]},context)
+    assert.equal([...cleared.keys()].some(k=>k.includes('estimated_bulk')),false)
+  }
+})
+
+test('buyer text and team-specific draft changes are respected',()=>{
+  const p={...soccer,groups:[{quantity:'10',keepers:'1',sizes:'Youth'}]}
+  const multi=planBrief(empty,quoteBrief(sampleRequest(p,'Away shirt'))!,null)!
+  const revised=revisedSampleNotes(multi.additionalDetails.replace('Mesh','Ask about mesh.'),multi.applied,'bulk')
+  assert.ok(revised.review)
+  assert.match(revised.notes,/Ask about mesh\./)
+  assert.doesNotMatch(revised.notes,/35 sets|Team [12]:|32 outfield/)
+  assert.equal(revisedSampleNotes(fields.additionalDetails,applied.applied,'product').notes,empty.additionalDetails)
+  assert.doesNotMatch(revisedSampleNotes(fields.additionalDetails,applied.applied,'sample').notes,/1 piece/)
+})
+
+test('manual estimates trigger conflict review and multiple lines stay associated with the correct product',()=>{
+  const original={...empty,products:[{...empty.products[0],bulk:{quantity:'9',unit:'sets' as const}}]}
+  assert.ok(planBrief(original,sample,null)?.confirm)
+  const lines=[{product:'Basketball Uniforms',quantity:'1',unit:'pieces' as const},...applied.products]
+  const form=createProcurementFormData({...fields,products:lines},context)
+  assert.deepEqual(JSON.parse(String(form.get('estimated_bulk_products'))),[{line:2,product:'Soccer Uniforms',quantity:24,unit:'sets'}])
+  assert.equal(form.has('estimated_bulk_quantity'),false)
+})
+
+test('reject malformed or inconsistent handoff values and validate estimates at the product step',()=>{
+  for(const quantity of ['0','-1','0.2','1e2','1000001','9x']){
+    const bulk={quantity,unit:'sets' as const}
+    assert.equal(quoteBrief({...sample,bulk}),null)
+    const bad={...fields,products:[{...fields.products[0],bulk}]}
+    const errors=validateProcurementFields(bad,'2026-12-15')
+    assert.equal(firstValidationSection(errors),'products')
+    assert.ok(errorsForProcurementStep(errors,'products')['bulk-0'])
+    assert.throws(()=>createProcurementFormData(bad,context))
+  }
+  assert.equal(quoteBrief({...sample,bulk:{quantity:'25',unit:'sets'}}),null)
+  assert.equal(quoteBrief({...sample,bulk:{quantity:'24',unit:'cartons'}}),null)
+  assert.deepEqual(quoteBrief({...sample,bulk:{...sample.bulk,extra:'drop'}})?.bulk,sample.bulk)
+})

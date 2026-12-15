@@ -15,7 +15,7 @@ const fixedKeys: Record<ProcurementFormStep, ReadonlySet<string>> = {
 }
 
 function stepForError(key: string): ProcurementFormStep | undefined {
-  if (/^(?:product|quantity|unit)-\d+$/.test(key) || fixedKeys.products.has(key)) return 'products'
+  if (/^(?:product|quantity|unit|bulk)-\d+$/.test(key) || fixedKeys.products.has(key)) return 'products'
   if (fixedKeys.delivery.has(key)) return 'delivery'
   if (fixedKeys.contact.has(key)) return 'contact'
   return undefined

@@ -13,6 +13,7 @@ import {requireContactFormEndpoint,type V8ConversionIntent} from '@/lib/v8/leads
 import {SAMPLE_ORGANIZATION_TYPES,validateSampleQualification} from '@/lib/v8/sample-qualification'
 import {PrivacyStatusLink} from '../legal/PrivacyStatusLink'
 import {listenForSampleReview} from '@/lib/sample-handoff'
+import {revisedSampleNotes,type BulkEstimate} from '@/lib/procurement-inquiry'
 
 const blank: ProcurementFields = {fullName:'',buyerRole:'',company:'',email:'',whatsapp:'',products:[{product:'',quantity:'',unit:'sets'}],requiredDeliveryDate:'',deliveryCountry:'',deliveryPostalCode:'',postalNotApplicable:false,additionalDetails:'',organizationType:'',organizationUrl:'',deliveryState:'',deliveryCity:'',internationalShippingConsent:false,businessUseConfirmation:false}
 const input = 'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-500'
@@ -119,6 +120,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   const briefRef = useRef<HTMLDivElement>(null)
   const onBrief = useRef<(brief:QuoteBrief,confirm?:boolean)=>void>(()=>{})
   const [sampleDraft,setSampleDraft]=useState<QuoteBrief|null>(null)
+  const [sampleNoteHint,setSampleNoteHint]=useState('')
   const draftPanel=useRef<HTMLDivElement>(null)
   useEffect(()=>{
     if(intent!=='sample'||!context.queryReady)return
@@ -153,12 +155,12 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         return
       }
       plannerRow.current = plan.applied
-      if(intent==='sample')setSampleDraft(null)
+      if(intent==='sample'){setSampleDraft(null);setSampleNoteHint('')}
       appliedToken.current = intent==='quote'?{}:null
       setFields(current=>({...current,buyerRole:brief.buyerRole ?? current.buyerRole,products:plan.products,additionalDetails:plan.additionalDetails}))
       setMessage('')
       setErrors({})
-      setBriefNotice({text:intent==='sample'?'One sample added. Estimated bulk quantities are in Additional Details. Review the piece, quantities and qualification fields before submitting.':'Plan added to product '+(plan.applied.index+1)+' and Additional Details. Review the quantities and notes before continuing.'})
+      setBriefNotice({text:intent==='sample'?'One sample added. Review the sample and edit or clear the optional bulk estimate below.':'Plan added to product '+(plan.applied.index+1)+' and Additional Details. Review the quantities and notes before continuing.'})
       try {
         if(intent==='sample'){
           trackFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current})
@@ -218,12 +220,30 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     }
     edit('products',fields.products.filter((_,i)=>i!==index))
   }
-  function editLine(index:number,key:keyof ProductLine,value:string) {
+  function reviseSample(index:number,change:'bulk'|'sample'|'product'){
+    const applied=plannerRow.current
+    if(intent!=='sample'||!applied||applied.index!==index)return
+    const next=revisedSampleNotes(fields.additionalDetails,applied,change)
+    if(next.notes!==fields.additionalDetails)edit('additionalDetails',next.notes)
+    plannerRow.current=next.summary?{...applied,summary:next.summary}:null
+    setBriefNotice(null)
+    setSampleNoteHint(next.review?'Check your edited notes for earlier quantities before sending.':
+      change==='product'?'Product changed. Review the estimate and add any new sample specifications.':
+      'The fields above replace the original counts. Review any changes to team splits or garment totals in your notes.')
+  }
+  function editEstimate(index:number,bulk?:BulkEstimate){
+    reviseSample(index,'bulk')
+    edit('products',fields.products.map((line,i)=>i===index?{...line,bulk}:line))
+    setErrors(current=>{const next={...current};delete next[`bulk-${index}`];return next})
+  }
+  function editLine(index:number,key:'product'|'quantity'|'unit',value:string) {
+    reviseSample(index,key==='product'?'product':'sample')
     edit('products',fields.products.map((line,i) => i===index ? {...line,[key]:value} as ProductLine : line))
     setErrors(current => {const next={...current};delete next[`${key}-${index}`];return next})
   }
   function startAnother() {
     setSampleDraft(null)
+    setSampleNoteHint('')
     plannerRow.current=null;appliedToken.current=null;setBriefNotice(null)
     setFields(blank);setContactMode('');setAddOtherContact(false);setFile(null);setErrors({});setMessage('');setReference('');setState('idle');setStep('products');setStage(1);submissionKey.current='';entryProduct.current='';submitLock.current=false
   }
@@ -361,13 +381,36 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     <fieldset disabled={state==='sending'||state==='accepted'} className="mt-7 min-w-0 space-y-9">
       {(!progressive||step==='products')?<section aria-labelledby="products-group"><h3 id="products-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black">Your Products</h3>
         <label className={label} htmlFor="buyer-role">Buyer Type (Optional)</label><select id="buyer-role" name="buyerRole" value={fields.buyerRole} onChange={event=>edit('buyerRole',event.target.value)} className={input}><option value="">Select if helpful</option>{['Team / School / Club','Brand / Reseller','Other Business Buyer'].map(value=><option key={value}>{value}</option>)}</select>
-        {fields.products.map((line,index)=><div key={index} className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4"><div className="grid gap-4 sm:grid-cols-[1.4fr_.6fr_.6fr]">
+        {fields.products.map((line,index)=><div key={index} className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+          {intent==='sample'&&<h4 className="mb-3 font-black">Sample request {fields.products.length>1?index+1:''}</h4>}
+          <div className="grid gap-4 sm:grid-cols-[1.4fr_.6fr_.6fr]">
           <div><label className={label} htmlFor={`product-${index}`}>Products Needed *</label><select id={`product-${index}`} name={`product-${index}`} value={PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?line.product:line.product?'custom':''} onChange={event=>editLine(index,'product',event.target.value==='custom'?line.product:event.target.value)} className={input}><option value="">Choose a product</option>{PRODUCT_OPTIONS.map(product=><option key={product}>{product}</option>)}{line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?<option value="custom">{line.product==='Baseball Softball Uniforms' ? 'Baseball & Softball Uniforms' : 'Product from the page'}</option>:null}</select>{line.product==='Other'||(line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number]))?<input aria-label="Current product name" value={line.product==='Other'?'':line.product} onChange={event=>editLine(index,'product',event.target.value)} className={`${input} mt-2`} maxLength={120} placeholder="Describe this product" />:null}{fieldError(`product-${index}`)}</div>
-          <div><label className={label} htmlFor={`quantity-${index}`}>Quantity *</label><input id={`quantity-${index}`} name={`quantity-${index}`} type="number" min="1" max="1000000" step="1" inputMode="numeric" value={line.quantity} onChange={event=>editLine(index,'quantity',event.target.value)} className={input} aria-describedby={`help-quantity-${index} error-quantity-${index}`} /><p id={`help-quantity-${index}`} className="mt-1 text-xs text-neutral-600">Enter the quantity you are considering.</p>{fieldError(`quantity-${index}`)}</div>
+          <div><label className={label} htmlFor={`quantity-${index}`}>Quantity *</label><input id={`quantity-${index}`} name={`quantity-${index}`} type="number" min="1" max="1000000" step="1" inputMode="numeric" value={line.quantity} onChange={event=>editLine(index,'quantity',event.target.value)} className={input} aria-describedby={`help-quantity-${index} error-quantity-${index}`} /><p id={`help-quantity-${index}`} className="mt-1 text-xs text-neutral-600">{intent==='sample'?'Samples only.':'Enter the quantity you are considering.'}</p>{fieldError(`quantity-${index}`)}</div>
           <div><label className={label} htmlFor={`unit-${index}`}>Unit *</label><select id={`unit-${index}`} name={`unit-${index}`} value={line.unit} onChange={event=>editLine(index,'unit',event.target.value)} className={input}><option value="sets">Sets</option><option value="pieces">Pieces</option></select>{fieldError(`unit-${index}`)}</div>
-        </div>{fields.products.length>1?<button type="button" onClick={()=>removeProduct(index)} className="mt-3 min-h-11 font-bold underline">Remove this product</button>:null}</div>)}
+        </div>
+        {intent==='sample'&&<fieldset className="mt-5 min-w-0 border-t border-neutral-300">
+          <legend className="pr-3 text-sm font-black">Estimated bulk order (optional)</legend>
+          <p id={`help-bulk-${index}`} className="mt-1 text-sm leading-5 text-neutral-700">How many might you order after approving this sample? This estimate is for planning only. Leave it blank if undecided.</p>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div><label className={label} htmlFor={`bulk-quantity-${index}`}>Bulk quantity</label>
+              <input id={`bulk-quantity-${index}`} type="text" inputMode="numeric" autoComplete="off"
+                value={line.bulk?.quantity??''} placeholder="Undecided" className={input}
+                aria-invalid={Boolean(errors[`bulk-${index}`])} aria-describedby={`help-bulk-${index} error-bulk-${index}`}
+                onChange={event=>editEstimate(index,{quantity:event.target.value,unit:line.bulk?.unit??'sets'})}/></div>
+            <div><label className={label} htmlFor={`bulk-unit-${index}`}>Bulk unit</label>
+              <select id={`bulk-unit-${index}`} className={input} value={line.bulk?.unit??'sets'}
+                onChange={event=>editEstimate(index,{quantity:line.bulk?.quantity??'',unit:event.target.value as BulkEstimate['unit']})}>
+                <option value="sets">Sets</option><option value="pieces">Pieces</option>
+              </select></div>
+            <button type="button" className="col-span-2 min-h-11 text-sm font-semibold underline underline-offset-4 disabled:text-neutral-500 sm:col-span-1 sm:px-2"
+              id={`clear-bulk-${index}`} disabled={!line.bulk} onClick={()=>editEstimate(index)}>Clear estimate</button>
+          </div>
+          {fieldError(`bulk-${index}`)}
+        </fieldset>}
+        {fields.products.length>1?<button type="button" onClick={()=>removeProduct(index)} className="mt-3 min-h-11 font-bold underline">Remove this product</button>:null}</div>)}
         <button type="button" disabled={fields.products.length>=6} onClick={()=>edit('products',[...fields.products,{product:'',quantity:'',unit:'sets'}])} className="mt-3 min-h-11 rounded-full border border-neutral-950 px-4 font-bold">Add another product</button>{fieldError('products')}
         {intent==='sample'?<div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4"><label className="flex min-h-11 items-start gap-3 text-sm font-semibold"><input name="business_use_confirmation" type="checkbox" checked={fields.businessUseConfirmation} onChange={event=>edit('businessUseConfirmation',event.target.checked)} className="mt-1" /> <span>I confirm this sample is for a team, school, club, league, sports brand, distributor, reseller or other business use—not a personal single-piece retail order.</span></label>{fieldError('businessUseConfirmation')}</div>:null}
+        {intent==='sample'&&sampleNoteHint&&<p role="status" className="mt-4 text-sm font-semibold text-green-800">{sampleNoteHint}</p>}
         <div className="mt-5"><label className={label} htmlFor="additional-details">Additional Details (Optional)</label><textarea id="additional-details" name="additional_details" rows={4} maxLength={4000} value={fields.additionalDetails} onChange={event=>edit('additionalDetails',event.target.value)} className={input} placeholder="Add colors, design ideas or questions you would like us to review." />{fieldError('additionalDetails')}</div>
         <div className="mt-5"><label className={label} htmlFor="project-file">Upload Your Logo / References (Optional)</label><input id="project-file" name="project_file" type="file" accept=".pdf,.ai,.eps,.png,.jpg,.jpeg,.webp" onChange={event=>selectFile(event.target.files?.[0]||null)} className="block min-h-11 w-full text-sm" /><p className="text-xs text-neutral-600">No design file yet? You can still send your request. Maximum 10 MB.</p>{file?<><p role="status" aria-live="polite" className="mt-2 break-all text-sm font-semibold text-neutral-800">Selected file: {file.name}</p><button type="button" onClick={()=>{selectFile(null);const control=document.getElementById('project-file') as HTMLInputElement|null;if(control)control.value=''}} className="min-h-11 text-sm font-bold underline">Remove file</button></>:null}{fieldError('file')}</div>
       </section>:null}

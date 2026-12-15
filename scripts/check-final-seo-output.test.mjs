@@ -69,8 +69,8 @@ test('soccer product pillar aligns global supplier intent and exposes six bounde
     text: body.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(),
   }))
 
-  assert.match(html, /<title>Custom Soccer Jerseys &amp; Wholesale Soccer Kits \| POXIOL<\/title>/)
-  assert.match(html, /<meta[^>]+name="description"[^>]+content="POXIOL supplies custom soccer kits for distributors, brands and custom resellers\. Request prices for shirts, full sets, goalkeeper kits and printing\."/)
+  assert.match(html, /<title>Soccer Jersey Supplier &amp; Wholesale Soccer Kits \| POXIOL<\/title>/)
+  assert.match(html, /<meta[^>]+name="description"[^>]+content="Source custom soccer jerseys and wholesale soccer uniforms by squad\. Compare home and away kit costs, choose collar and fabric references, and request a sample\."/)
   assert.equal((visibleHtml.match(/<h1\b/gi) || []).length, 1)
   assert.match(visibleHtml, /<h1[^>]*>Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs<\/h1>/)
   assert.equal(visibleText.includes('Soccer Sourcing Paths'), true)

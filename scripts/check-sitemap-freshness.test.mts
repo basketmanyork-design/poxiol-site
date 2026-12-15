@@ -10,7 +10,7 @@ test('sitemap freshness advances only routes whose public content changed', () =
   assert.equal(getRouteLastModified('/solutions/').toISOString(), '2026-12-15T00:00:00.000Z')
   assert.equal(getRouteLastModified('/shipping-after-sales/').toISOString(), '2026-11-15T00:00:00.000Z')
   assert.equal(getRouteLastModified('/certificates-testing/').toISOString(), '2026-11-15T00:00:00.000Z')
-  assert.equal(getRouteLastModified('/oem-odm/').toISOString(), '2026-12-13T00:00:00.000Z')
+  assert.equal(getRouteLastModified('/oem-odm/').toISOString(), '2026-12-15T00:00:00.000Z')
   assert.equal(getRouteLastModified('/blog/').toISOString(), '2026-11-15T00:00:00.000Z')
   assert.equal(getRouteLastModified('/products/rugby-uniforms/').toISOString(), '2026-11-16T00:00:00.000Z')
   assert.equal(getRouteLastModified('/basketball-positions-explained/').toISOString(), '2026-12-15T00:00:00.000Z')

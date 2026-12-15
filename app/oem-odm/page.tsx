@@ -162,6 +162,13 @@ export default async function OEMPage() {
           <p className="mt-5 text-lg leading-8 text-neutral-700">
             Compare <Link className="font-bold underline decoration-lime-600 underline-offset-4" href="/products/basketball-uniforms/">basketball uniform options</Link> and <Link className="font-bold underline decoration-lime-600 underline-offset-4" href="/products/soccer-jerseys/">soccer kit configurations</Link> before listing the items in each set.
           </p>
+          <h3 id="supplier-review" className="scroll-mt-32 mt-8 text-2xl font-black">What needs a new sample on a repeat order?</h3>
+          <p className="mt-3 text-base leading-7 text-neutral-700">
+            Send the approved style revision and a list of changes. For a sponsor update, ask for a placement proof on the smallest size. For a new fabric or pattern, request a fit review and confirm whether a replacement sample is needed. Ask the factory to separate one-time development fees from repeat unit costs.
+          </p>
+          <p className="mt-4 font-bold underline underline-offset-4">
+            <Link href="/private-label-teamwear/#pack-check">Check a packed sample</Link> · <Link href="/get-quote/?planner=reorder#kit-planner">Compare a repeat order</Link>
+          </p>
         </div>
       </section>
 
