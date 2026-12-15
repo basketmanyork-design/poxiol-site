@@ -267,7 +267,7 @@ export default function KitPlanner(){
             <div className={css.handoff}>
               <button type="button" aria-expanded={sampling} aria-controls="sample-handoff" onClick={()=>setSampling(!sampling)}>Plan a sample from this brief <span aria-hidden="true">{sampling?'−':'+'}</span></button>
               <div hidden={!sampling} id="sample-handoff">
-                <p>Choose one piece to request for review. Your planned bulk quantity stays in the notes. Applications require approval.</p>
+                <p>Choose one piece to request for review. Review the estimated bulk quantity separately on the sample form. Applications require approval.</p>
                 <Select title="Sample piece" value={selected} items={choices} change={setItem}/>
                 <button type="button" disabled={!brief} onClick={()=>{
                   stopHandoff.current?.()
@@ -276,7 +276,7 @@ export default function KitPlanner(){
                 <p>Check before adding it to the form. Nothing is submitted automatically.</p>
                 {brief&&<details>
                   <summary>Copy sample notes manually</summary>
-                  <p>Select {brief.product} and enter 1 piece in the blank form. Copy these notes into Additional Details.</p>
+                  <p>Select {brief.product} and enter 1 piece in the blank form. Enter the estimated bulk quantity and unit separately if known. Copy these notes into Additional Details.</p>
                   <textarea id="manual-sample" aria-label="Sample notes to copy" readOnly rows={6} value={sampleRequest(p,selected)?.summary??''} onFocus={e=>e.currentTarget.select()}/>
                 </details>}
                 <a href="/sample-order/#sample-request-form" target="_blank" rel="noopener">Open blank sample form ↗</a>
