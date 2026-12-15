@@ -6,6 +6,9 @@ import test from "node:test";
 import { pseoPages } from "../lib/pseo.ts";
 
 const SITE_ORIGIN = "https://www.poxiol.com";
+// V6: only the root uses the canonical buyer-facing title for sharing.
+const ROOT_TITLE = "Custom Teamwear Manufacturer for Teams & Brands | POXIOL";
+const ROOT_DESCRIPTION = "Custom teamwear for teams, schools, clubs, brands and resellers. Explore uniforms, request a free mockup and discuss your next teamwear project with POXIOL.";
 const HOME_TITLE = "Custom Teamwear & Sports Uniforms Manufacturer | POXIOL";
 const HOME_DESCRIPTION =
   "Custom basketball, soccer and baseball uniforms for clubs, schools, youth programs, sports brands and distributors.";
@@ -153,12 +156,14 @@ test("all 26 pSEO outputs mirror their existing page metadata into Open Graph", 
   }
 });
 
-test("homepage stays unchanged while the completed Stage 2 product hub emits page-specific Open Graph", async () => {
+test("homepage matches its SEO title while the completed Stage 2 product hub emits page-specific Open Graph", async () => {
   const homepage = await readOutput("/");
-  assert.equal(one(metaValues(homepage, "property", "og:title"), "home og:title"), HOME_TITLE);
-  assert.equal(one(metaValues(homepage, "property", "og:description"), "home og:description"), HOME_DESCRIPTION);
-  assert.deepEqual(metaValues(homepage, "property", "og:url"), [], "home must not gain og:url");
-  assert.equal(one(metaValues(homepage, "name", "twitter:title"), "home twitter:title"), HOME_TITLE);
+  assert.equal(one(metaValues(homepage, "property", "og:title"), "home og:title"), ROOT_TITLE);
+  assert.equal(one(metaValues(homepage, "property", "og:description"), "home og:description"), ROOT_DESCRIPTION);
+  assert.deepEqual(metaValues(homepage, "property", "og:url"), [SITE_ORIGIN + "/"]);
+  assert.equal(elementText(homepage, "title"), ROOT_TITLE);
+  assert.deepEqual(metaValues(homepage, "name", "description"), [ROOT_DESCRIPTION]);
+  assert.equal(one(metaValues(homepage, "name", "twitter:title"), "home twitter:title"), ROOT_TITLE);
 
   const products = await readOutput("/products/");
   const productsTitle = "Custom Teamwear by Sport & Wearing Scenario | POXIOL";
@@ -175,7 +180,7 @@ test("homepage stays unchanged while the completed Stage 2 product hub emits pag
   assert.equal(one(metaValues(products, "name", "twitter:description"), "products twitter:description"), HOME_DESCRIPTION);
 });
 
-test("the Sitemap includes every released explainer exactly once and only the homepage keeps generic Open Graph", async () => {
+test("the Sitemap includes every released explainer exactly once and no indexed page uses generic Open Graph", async () => {
   const sitemap = await readFile(path.join(OUTPUT_DIRECTORY, "sitemap.xml"), "utf8");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => decodeHtml(url));
 
@@ -192,5 +197,5 @@ test("the Sitemap includes every released explainer exactly once and only the ho
       genericCount += 1;
     }
   }
-  assert.equal(genericCount, 1);
+  assert.equal(genericCount, 0);
 });

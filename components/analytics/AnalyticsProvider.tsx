@@ -79,12 +79,14 @@ export function AnalyticsProvider({
   const [trafficType, setTrafficType] = useState<'internal' | undefined>(undefined)
   const [runtimeReady, setRuntimeReady] = useState(false)
   const [inlineChoices, setInlineChoices] = useState<HTMLElement | null>(null)
+  const [homeChoices, setHomeChoices] = useState<HTMLElement | null>(null)
   const pathname = usePathname()
 
   // Leave both choices available without covering required controls or the
   // virtual keyboard. The single live form on each conversion page owns a slot.
   useEffect(() => {
     setInlineChoices(null)
+    setHomeChoices(document.querySelector<HTMLElement>('[data-home-privacy]'))
     const slot = document.querySelector<HTMLElement>('[data-inquiry-preferences]')
     const form = slot?.closest('[data-inquiry-form]')
     if (!slot || !form || typeof IntersectionObserver === 'undefined') return
@@ -130,13 +132,15 @@ export function AnalyticsProvider({
     try {
       clearAnalyticsPermission(permissionStorage)
       setPermission('unknown')
+      // The first-visit banner lives above the header. Keep form edits in place.
+      if (homeChoices && !inlineChoices) window.scrollTo({top: 0, behavior: 'instant'})
     } catch {
       setPermission('rejected')
     }
     clearAttributionStorage()
     // A loaded recorder keeps running after React removes its script tag.
     if (config.clarityProjectId) window.location.reload()
-  }, [config.clarityProjectId])
+  }, [config.clarityProjectId, homeChoices, inlineChoices])
 
   const enabled = runtimeReady && permission === 'accepted' && config.enabled && Boolean(config.measurementId)
   const clarityEnabled = runtimeReady && permission === 'accepted' && Boolean(config.clarityProjectId)
@@ -145,7 +149,9 @@ export function AnalyticsProvider({
 
   return (
     <>
-      {inlineChoices ? createPortal(choices, inlineChoices) : choices}
+      {inlineChoices ? createPortal(choices, inlineChoices)
+        : permission !== 'unknown' && homeChoices ? createPortal(choices, homeChoices)
+        : choices}
       {enabled ? (
         <>
           <Script

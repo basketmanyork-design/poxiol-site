@@ -11,6 +11,8 @@ export function generateMetadata(): Metadata {
   return {
     title: hybridHome.seo.title,
     description: hybridHome.seo.description,
+    openGraph: { ...hybridHome.seo, url: 'https://www.poxiol.com/', type: 'website', siteName: 'POXIOL Teamwear' },
+    twitter: { ...hybridHome.seo, card: 'summary' },
     alternates: {canonical: 'https://www.poxiol.com/'},
   }
 }

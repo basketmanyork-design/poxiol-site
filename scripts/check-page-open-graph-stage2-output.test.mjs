@@ -5,6 +5,9 @@ import path from "node:path";
 import test from "node:test";
 
 const SITE_ORIGIN = "https://www.poxiol.com";
+// V6: only the root uses the canonical buyer-facing title for sharing.
+const ROOT_TITLE = "Custom Teamwear Manufacturer for Teams & Brands | POXIOL";
+const ROOT_DESCRIPTION = "Custom teamwear for teams, schools, clubs, brands and resellers. Explore uniforms, request a free mockup and discuss your next teamwear project with POXIOL.";
 const HOME_TITLE = "Custom Teamwear & Sports Uniforms Manufacturer | POXIOL";
 const HOME_DESCRIPTION =
   "Custom basketball, soccer and baseball uniforms for clubs, schools, youth programs, sports brands and distributors.";
@@ -124,14 +127,25 @@ test("all 19 Stage 2 outputs mirror exact existing metadata into Open Graph", as
     assert.equal(one(metaValues(html, "name", "twitter:description"), `${route} twitter:description`), HOME_DESCRIPTION);
     const original = { robots: [], schemaHash, schemaCount, inquiryHash, formCount: 0, visibleTextHash }
     if (route === '/products/training-wear/') {
-      // V3 adds exactly one planning section. Protect both the V2 page without it
-      // and the complete new copy and link list, including the kit planner.
-      const withoutPlanner = html.replace(/<section id="order-planning"[\s\S]*?<\/section>/, '')
-      assert.notEqual(withoutPlanner,html)
-      assert.deepEqual(paritySnapshot(withoutPlanner), original, 'V2 training content must stay intact')
+      const v5 = html.replace(/<div class="mt-4 flex flex-wrap items-center gap-x-4 text-sm"><strong[^>]*>Selected:[\s\S]*?<\/div>/, '')
+      assert.notEqual(v5,html,'The training choice must be visible')
       assert.deepEqual(paritySnapshot(html), {...original,
         inquiryHash:'06012b6e9f57dedb6525f94652a73bca2484568b81b68264120f09d4659c47f4',
+        visibleTextHash:'e0051da542ed279e960999d4f27860c2cc9dc343bb0672a69add03104fd1c895',
+      })
+      // V3 adds exactly one planning section. Protect both the V2 page without it
+      // and the complete new copy and link list, including the kit planner.
+      const withoutPlanner = v5.replace(/<section id="order-planning"[\s\S]*?<\/section>/, '')
+      assert.notEqual(withoutPlanner,v5)
+      assert.deepEqual(paritySnapshot(withoutPlanner), original, 'V2 training content must stay intact')
+      assert.deepEqual(paritySnapshot(v5), {...original,
+        inquiryHash:'06012b6e9f57dedb6525f94652a73bca2484568b81b68264120f09d4659c47f4',
         visibleTextHash:'1b40a42f4ff46451e3b07cbfe360f17fa5ac1b8a1840aa288f8f7dbcb8b19c2d',
+      })
+    } else if (route === '/products/running-track-uniforms/') {
+      // Canonical product spelling including "&" in the form and WhatsApp links.
+      assert.deepEqual(paritySnapshot(html), {...original,
+        inquiryHash:'e3d2e44719ae641fd48a1b5b286ecb1e6da7aea2249583ce828cb1e8a411e3f2',
       })
     } else {
       assert.deepEqual(paritySnapshot(html), original, route + ' non-OG parity')
@@ -139,17 +153,19 @@ test("all 19 Stage 2 outputs mirror exact existing metadata into Open Graph", as
   }
 });
 
-test("homepage root Open Graph and Twitter metadata remain unchanged", async () => {
+test("homepage Open Graph and Twitter mirror the canonical SEO copy", async () => {
   const html = await readOutput("/");
-  assert.equal(one(metaValues(html, "property", "og:title"), "home og:title"), HOME_TITLE);
-  assert.equal(one(metaValues(html, "property", "og:description"), "home og:description"), HOME_DESCRIPTION);
-  assert.deepEqual(metaValues(html, "property", "og:url"), []);
+  assert.equal(one(metaValues(html, "property", "og:title"), "home og:title"), ROOT_TITLE);
+  assert.equal(one(metaValues(html, "property", "og:description"), "home og:description"), ROOT_DESCRIPTION);
+  assert.deepEqual(metaValues(html, "property", "og:url"), [SITE_ORIGIN + "/"]);
+  assert.equal(elementText(html, "title"), ROOT_TITLE);
+  assert.deepEqual(metaValues(html, "name", "description"), [ROOT_DESCRIPTION]);
   assert.equal(one(metaValues(html, "name", "twitter:card"), "home twitter:card"), "summary");
-  assert.equal(one(metaValues(html, "name", "twitter:title"), "home twitter:title"), HOME_TITLE);
-  assert.equal(one(metaValues(html, "name", "twitter:description"), "home twitter:description"), HOME_DESCRIPTION);
+  assert.equal(one(metaValues(html, "name", "twitter:title"), "home twitter:title"), ROOT_TITLE);
+  assert.equal(one(metaValues(html, "name", "twitter:description"), "home twitter:description"), ROOT_DESCRIPTION);
 });
 
-test("Sitemap URLs stay unique and only the homepage keeps generic Open Graph", async () => {
+test("Sitemap URLs stay unique and no indexed page uses generic Open Graph", async () => {
   const sitemap = await readFile(path.join(OUTPUT_DIRECTORY, "sitemap.xml"), "utf8");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => decodeHtml(url));
   assert.ok(urls.includes(SITE_ORIGIN + "/"), "missing canonical home URL");
@@ -167,5 +183,5 @@ test("Sitemap URLs stay unique and only the homepage keeps generic Open Graph", 
     const html = await readOutput(route);
     if (one(metaValues(html, "property", "og:title"), `${route} og:title`) === HOME_TITLE) genericCount += 1;
   }
-  assert.equal(genericCount, 1);
+  assert.equal(genericCount, 0);
 });

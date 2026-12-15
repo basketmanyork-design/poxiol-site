@@ -47,7 +47,7 @@ test('mockup and sample guidance stay adjacent to the right stages, with a separ
   const {readFileSync} = await import('node:fs')
   const home = readFileSync('components/home-optimization/HomepageOptimization.tsx','utf8')
   const form = readFileSync('components/forms/ProcurementContactForm.tsx','utf8')
-  assert.match(home.split('id="product-discovery"')[0],/\/contact\/#contact-form[^>]*>Ask a Question/)
+  assert.match(home.split('id="product-discovery"')[0],/homeInquiry\('\/contact\/'\)[^>]*>Ask a Question/)
   assert.match(form,/\/contact\/#contact-form[^>]*target="_blank"[^>]*>Ask us a question first/)
   assert.match(form,/Keep this tab open to retain your entries\./)
   assert.doesNotMatch(form,/\bYour draft\b/i)

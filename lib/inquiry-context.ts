@@ -28,6 +28,7 @@ function clean(context: Partial<InquiryContext>): InquiryContext {
   const product = reference(context.product)
   // Match old labels only on their own pages. Solution and style names stay intact.
   const dropdownProduct = source === '/products/training-wear/' && product === 'Training Wear' ? 'Training Sets'
+    : source === '/products/running-track-uniforms/' && product === 'Running Track Uniforms' ? 'Running & Track Uniforms'
     : source === '/products/soccer-jerseys/' && product === 'Soccer Jerseys' ? 'Soccer Uniforms'
     : source === '/custom-soccer-uniforms-for-academies/' && product === 'Soccer Uniforms For Academies' ? 'Soccer Uniforms'
     : product
@@ -60,7 +61,7 @@ const referenceProducts = new Set([
   'Teamwear Package Solution', 'Private Label Teamwear Solution', 'Teamwear Solutions', 'Private Label Teamwear',
   'OEM / ODM Teamwear', 'Soccer Jerseys', 'Soccer Uniforms', 'Running & Track Uniforms', 'Hoodies & Jackets',
   'Warm-Up Wear', 'Training Sets', 'Teamwear Reorder', 'Full Teamwear', 'Teamwear Program',
-  'Training Wear', 'Soccer Uniforms For Academies',
+  'Training Wear', 'Running Track Uniforms', 'Soccer Uniforms For Academies',
   ...PROJECT_SPORT_OPTIONS.flatMap(sport => [' Teamwear Program',' - Match Day',' - Warm-Up & Training',' - Off-Field & Travel'].map(suffix => sport + suffix)),
   ...Array.from(referencePages).filter(path => path.startsWith('/products/') || path.startsWith('/custom-'))
     .map(path => contextFromPage(path).product),
@@ -88,6 +89,12 @@ export function contextFromPage(pathname: string, search = ''): InquiryContext {
   const path = publicSourcePath(pathname)
   if (V8_CONVERSION_ENTRIES.some(entry => entry.path === path)) return fromQuery(search)
   if (path === '/') return fromQuery(search)
+  // Two catalogue cards share a canonical page. Only an exact, single garment
+  // choice can change its default. Ignore any other details supplied in the URL.
+  if (path === '/products/training-wear/') {
+    const products = new URLSearchParams(search).getAll('product')
+    return {...empty, source:path, product:products.length === 1 && products[0] === 'Warm-Up Wear' ? 'Warm-Up Wear' : 'Training Sets'}
+  }
   if (path === '/solutions/') return {...empty, product:'Teamwear Solutions',source:path}
   if (path === '/oem-odm/') return {...empty, product:'OEM / ODM Teamwear',source:path}
   if (path === '/oem-soccer-apparel-manufacturer/') return {...empty, product:'Soccer Uniforms',sport:'Soccer',source:path}

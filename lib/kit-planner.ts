@@ -15,11 +15,16 @@ export const fabricNotes = {
   Interlock: 'Compare the smooth face, stretch recovery and print edges with your reference swatch.',
   'Stretch knit': 'Review movement and recovery in the intended fit. Check the artwork at full stretch.'
 }
-export function initialPlan(mode:Mode){
+// Training mode always generates a training-set brief. Warm-up jackets and
+// trousers need the editable product and units offered by the teamwear mode.
+export function entryMode(mode: Mode, product: string): Mode {
+  return mode === 'training' && product === 'Warm-Up Wear' ? 'teamwear' : mode
+}
+export function initialPlan(mode:Mode,product = ''){
   return {mode,groups:[] as Squad[],reference:'To be located',review:'Confirm changes first',quantity:'',keepers:'0',kit:'Shirt, shorts and socks',socks:'Club colours',jersey:'Single layer',
     shortStyle:'Shared',sockPairs:'2',keeperKit:'One full kit',
     shorts:'Single layer',mark:'One side',sizes:'Confirm later',printing:'Names and numbers',fabric:'Compare samples',
-    product:mode==='reorder'?'Soccer Uniforms':'Other',unit:'sets' as 'sets'|'pieces',labels:[] as string[],
+    product:mode==='teamwear' && garments.includes(product) ? product : mode==='reorder'?'Soccer Uniforms':'Other',unit:'sets' as 'sets'|'pieces',labels:[] as string[],
     checks:[] as string[],training:'Top and pants',repeat:'Sizes and quantities only', buyer:'Team or club'}
 }
 export type Plan = ReturnType<typeof initialPlan>

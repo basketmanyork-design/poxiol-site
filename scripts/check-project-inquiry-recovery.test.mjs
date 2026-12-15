@@ -12,8 +12,16 @@ const require = createRequire(import.meta.url)
 function harness({request = async()=>new Response('{"ok":true}'), tracking = {}, navigate, endpoint = 'https://example.invalid/qa', uuid = ()=>'qa-only', component = 'ContactForm.tsx', componentProps, reconcileDom = false, gotcha = '', search = ''} = {}) {
   const slots=[], effects=[], requests=[], navigations=[], analytics=[], timers=new Map(), cache=new Map(), dom=new Map(), focus=[], scroll=[]
   let cursor=0, nextTimer=1
+  // Effects consuming the home page's search params rely on stable React setters.
+  const setters=[]
   const hooks={
-    useState(initial){const i=cursor++;if(!(i in slots))slots[i]=initial;return[slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v}]},
+    Suspense: require('react').Suspense,
+    useState(initial){
+      const i=cursor++
+      if(!(i in slots))slots[i]=initial
+      setters[i]??=v=>{slots[i]=typeof v==='function'?v(slots[i]):v}
+      return [slots[i],setters[i]]
+    },
     useRef(initial){const i=cursor++;return slots[i]??={current:initial}},
     useEffect(fn,deps){const i=cursor++;if(!slots[i]||deps.some((v,j)=>v!==slots[i][j])){slots[i]=deps;effects.push(fn)}},
   }
@@ -31,7 +39,7 @@ function harness({request = async()=>new Response('{"ok":true}'), tracking = {},
       fetch:async(url,options)=>{assert.equal(url,'https://example.invalid/qa');requests.push({url,...options});return request(url,options)},
       require(name){
         if(name==='react')return hooks
-        if(name==='next/navigation')return{usePathname:()=>'/get-quote/',useRouter:()=>({push(url){navigations.push(url);navigate?.(url)}})}
+        if(name==='next/navigation')return{useSearchParams:()=>new URLSearchParams(search),usePathname:()=>'/get-quote/',useRouter:()=>({push(url){navigations.push(url);navigate?.(url)}})}
         if(name==='next/link')return{default:props=>require('react').createElement('a',props)}
         if(name==='@/lib/analytics/client')return{
           trackFormStart(...args){analytics.push({name:'form_start',args})},

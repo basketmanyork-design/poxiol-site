@@ -31,8 +31,9 @@ test('homepage uses the approved hierarchy for product, mockup, and sample actio
   const homepage = await readFile('components/home-optimization/HomepageOptimization.tsx', 'utf8')
   assert.match(homepage, /Explore by Sport &amp; Teamwear Type/)
   assert.match(homepage, /action: 'View Options'/)
-  assert.match(homepage, /className=\{styles\.secondary\} href="\/free-mockup\//)
-  assert.match(homepage, /className=\{styles\.secondary\} href="\/sample-order\//)
+  assert.match(homepage, /className=\{styles\.secondary\} href=\{homeInquiry\('\/free-mockup\/'\)\}/)
+  assert.match(homepage, /className=\{styles\.secondary\} href=\{homeInquiry\('\/sample-order\/'\)\}/)
+  assert.match(homepage, /contextualInquiryHref\(path, \{source: '\/'\}\)/)
 })
 
 test('delivery-country labels are static so server and browser render identical option text', async () => {

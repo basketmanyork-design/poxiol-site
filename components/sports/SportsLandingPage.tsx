@@ -10,6 +10,7 @@ import {publicSectionDecision} from '@/lib/release/publication-policy';
 import {sportsPageSectionCopy} from '@/lib/sports-page-copy';
 import {contextualInquiryHref} from '@/lib/inquiry-context';
 import {OrderPlanning} from '@/components/v8/OrderPlanning';
+import {TrainingChoice} from './TrainingChoice';
 
 function titleCaseKeyword(keyword: string) {
   return keyword.replace(/^custom\s+/i, "").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -21,7 +22,9 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
   const baseUrl = "https://www.poxiol.com";
   const fullUrl = `${baseUrl}/${data.slug}/`;
   const compactHero = data.slug === 'products/training-wear';
-  const inquiry = {product: compactHero ? 'Training Sets' : productLabel, source: `/${data.slug}/`};
+  // Leave the shared training category to InquiryLink. It supplies the SSR
+  // default and preserves the selected warm-up range after hydration.
+  const inquiry = {product: compactHero ? undefined : productLabel, source: `/${data.slug}/`};
   const productInquiryHref = contextualInquiryHref('/get-quote/', inquiry);
   const mockup = compactHero ? contextualInquiryHref('/free-mockup/', inquiry) : freeMockupHref;
   const sample = contextualInquiryHref('/sample-order/', inquiry);
@@ -62,6 +65,7 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
                 <span key={item} className="rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold text-white">{item}</span>
               ))}
             </div>
+            {compactHero && <TrainingChoice />}
             <div data-mobile-inquiry-hero={compactHero || undefined} className={`flex flex-col gap-3 sm:flex-row ${compactHero ? 'mt-4 sm:mt-9' : 'mt-9'}`}>
               <PrimaryButton href={compactHero ? productInquiryHref : data.primaryCta?.href || freeMockupHref}>{compactHero ? 'Get a Team Quote' : data.primaryCta?.label || "Get Free Mockup"}</PrimaryButton>
               <SecondaryButton href={data.secondaryCta?.href || "#procurement-specs"}>{data.secondaryCta?.label || "View Specifications"}</SecondaryButton>

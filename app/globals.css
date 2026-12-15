@@ -26,11 +26,7 @@ body:has([data-inquiry-preferences] > *) a.fixed[aria-label="Chat with our team 
 }
 
 @media (max-width: 767px) {
-  body:has(.poxiol-mobile-menu-open) .poxiol-mobile-cta,
-  body:has(.poxiol-mobile-menu-open) .poxiol-analytics-preferences { display: none; }
-
-  /* The home Hero suppresses the bottom inquiry bar, so keep privacy choices
-     at the safe-area edge instead of reserving an absent bar's height. */
+  /* On pages with a floating banner, avoid reserving an absent bar's height. */
   body:not(:has(.poxiol-mobile-cta)) .poxiol-analytics-preferences {
     bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
@@ -41,6 +37,72 @@ body:has([data-inquiry-preferences] > *) a.fixed[aria-label="Chat with our team 
   .poxiol-analytics-preferences > p { display: none; }
   .poxiol-analytics-preferences { padding-block: 0.5rem; }
   .poxiol-analytics-preferences button { min-height: 2.5rem; }
+}
+
+/* The homepage has a dedicated place to manage privacy beside the project
+   links. Keep both choices in normal flow even before the first hydration. */
+body:has([data-home-privacy]) > aside.poxiol-analytics-preferences {
+  position: static;
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: .5rem .75rem;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+body:has([data-home-privacy]) > aside.poxiol-analytics-preferences > p {
+  display: block;
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+body:has([data-home-privacy]) > aside.poxiol-analytics-preferences > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+body:has([data-home-privacy]) > aside.poxiol-analytics-preferences button {
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+[data-home-privacy] > button.poxiol-analytics-preferences {
+  position: static;
+  margin-inline-start: .5rem;
+  padding: .25rem;
+  box-shadow: none;
+  border: 0;
+  border-radius: .25rem;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+@media (max-width: 639px) {
+  body:has([data-home-privacy]) > aside.poxiol-analytics-preferences > div {
+    width: min(100%, 22rem);
+  }
+  body:has([data-home-privacy]) > aside.poxiol-analytics-preferences button {
+    padding-inline: .375rem;
+    letter-spacing: 0;
+  }
+}
+
+/* The home hero has its own WhatsApp link. The existing intersection observer
+   releases both fixed actions after the buyer links leave the viewport. */
+body:has([data-home-privacy]):not(:has(.poxiol-mobile-cta[data-inquiry-ready])) a.fixed[aria-label="Chat with our team on WhatsApp"],
+body:has([data-home-privacy]) .poxiol-mobile-cta:not([data-inquiry-ready]) {
+  display: none;
+}
+
+/* Mobile navigation is used until the lg breakpoint, including tablet widths. */
+@media (max-width: 1023px) {
+  body:has(.poxiol-mobile-menu-open) a.fixed[aria-label="Chat with our team on WhatsApp"],
+  body:has(.poxiol-mobile-menu-open) > aside.poxiol-analytics-preferences,
+  body:has(.poxiol-mobile-menu-open) .poxiol-mobile-cta,
+  body:has(.poxiol-mobile-menu-open) .poxiol-analytics-preferences { display: none; }
 }
 
 @media (max-width: 767px) {

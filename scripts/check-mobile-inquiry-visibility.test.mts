@@ -87,6 +87,42 @@ test('analytics preference panel yields the hero CTA space when no mobile inquir
   assert.match(globals, /@media \(max-width:380px\)/)
 })
 
+test('home choices occupy document flow from first paint and return inline after a decision', async () => {
+  const [css, provider, homepage] = await Promise.all([
+    readFile('app/globals.css', 'utf8'),
+    readFile('components/analytics/AnalyticsProvider.tsx', 'utf8'),
+    readFile('components/home-optimization/HomepageOptimization.tsx', 'utf8'),
+  ])
+  assert.match(css, /body:has\(\[data-home-privacy\]\) > aside\.poxiol-analytics-preferences \{\s*position: static;/)
+  assert.match(css, /body:has\(\[data-home-privacy\]\) > aside\.poxiol-analytics-preferences > p \{\s*display: block;/)
+  assert.match(css, /\[data-home-privacy\] > button\.poxiol-analytics-preferences \{\s*position: static;/)
+  assert.match(homepage, /<span data-home-privacy\s*\/>/)
+  assert.match(provider, /querySelector<HTMLElement>\('\[data-home-privacy\]'\)/)
+  assert.match(provider, /permission !== 'unknown' && homeChoices/)
+  assert.match(provider, /createPortal\(choices, homeChoices\)/)
+  assert.match(provider, /if \(homeChoices && !inlineChoices\) window\.scrollTo\(\{top: 0, behavior: 'instant'\}\)/)
+})
+
+test('the tablet menu also takes precedence over the fixed WhatsApp link', async () => {
+  const css = await readFile('app/globals.css', 'utf8')
+  assert.match(css, /@media \(max-width: 1023px\)[\s\S]*?body:has\(\.poxiol-mobile-menu-open\) a\.fixed\[aria-label="Chat with our team on WhatsApp"\][\s\S]*?display: none;/)
+})
+
+test('both home quick actions wait for the hero and the buyer links to clear the viewport', async () => {
+  const [bar, home, css] = await Promise.all([
+    readFile('components/MobileInquiryBar.tsx', 'utf8'),
+    readFile('components/home-optimization/HomepageOptimization.tsx', 'utf8'),
+    readFile('app/globals.css', 'utf8'),
+  ])
+  assert.match(home, /id="who-we-help"/)
+  assert.match(home, /<InquiryLink[^>]*href=\{whatsappHref\}[^>]*>\s*WhatsApp/)
+  assert.match(bar, /document.getElementById\('who-we-help'\)/)
+  assert.match(bar, /targets\.push\(buyers\)/)
+  assert.match(bar, /data-inquiry-ready=\{formInView === false/)
+  assert.match(css, /body:has\(\[data-home-privacy\]\):not\(:has\(\.poxiol-mobile-cta\[data-inquiry-ready\]\)\) a\.fixed/)
+  assert.match(css, /body:has\(\[data-home-privacy\]\) \.poxiol-mobile-cta:not\(\[data-inquiry-ready\]\)\s*\{\s*display: none;/)
+})
+
 test('the mobile inquiry bar also stays out of the Hero viewport', async () => {
   const [bar, homepage] = await Promise.all([
     readFile('components/MobileInquiryBar.tsx', 'utf8'),

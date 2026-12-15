@@ -5,6 +5,7 @@ import test from 'node:test'
 
 const RETIRED_ROUTE = '/products/warm-up-wear/'
 const SURVIVOR_ROUTE = '/products/training-wear/'
+const WARM_UP_CHOICE = SURVIVOR_ROUTE + '?product=Warm-Up+Wear'
 
 function redirectsFrom(text: string) {
   return text.split(/\r?\n/)
@@ -34,10 +35,10 @@ test('source consolidates Warm-Up Wear into the Training Wear survivor', () => {
 
   const sitemapSource = readFileSync('app/sitemap.ts', 'utf8')
   assert.ok(!quotedValues(sitemapSource).includes(RETIRED_ROUTE), 'retired route must not be emitted by the sitemap')
-  assert.equal(warmUpCardHref(readFileSync('components/home-optimization/HomepageOptimization.tsx', 'utf8')), SURVIVOR_ROUTE)
+  assert.equal(warmUpCardHref(readFileSync('components/home-optimization/HomepageOptimization.tsx', 'utf8')), WARM_UP_CHOICE)
 
   const homepageOutputGate = readFileSync('scripts/check-v8-homepage-output.mjs', 'utf8')
-  assert.match(homepageOutputGate, /\['warm-up','\/products\/training-wear\/'\]/)
+  assert.ok(homepageOutputGate.includes(`['warm-up','${WARM_UP_CHOICE}']`))
   assert.doesNotMatch(homepageOutputGate, /\['warm-up','\/products\/warm-up-wear\/'\]/)
 })
 
@@ -54,7 +55,9 @@ if (process.argv.includes('--output')) {
 
     const homepage = readFileSync(path.join(outputRoot, 'index.html'), 'utf8')
     assert.ok(!homepage.includes(`href="${RETIRED_ROUTE}"`))
-    assert.ok((homepage.match(new RegExp(`href="${SURVIVOR_ROUTE}"`, 'g')) || []).length >= 2)
+    assert.ok(homepage.includes(`href="${SURVIVOR_ROUTE}"`))
+    assert.ok(homepage.includes(`href="${WARM_UP_CHOICE}"`))
+    assert.ok(!sitemap.includes(WARM_UP_CHOICE))
 
     const survivor = readFileSync(path.join(outputRoot, 'products', 'training-wear', 'index.html'), 'utf8')
     assert.equal((survivor.match(/<h1\b/gi) || []).length, 1)

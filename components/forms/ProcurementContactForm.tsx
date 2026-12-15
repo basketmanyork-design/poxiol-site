@@ -1,7 +1,8 @@
 'use client'
 
-import {useEffect,useRef,useState} from 'react'
-import {contextualInquiryHref,type InquiryContext} from '@/lib/inquiry-context'
+import {Suspense,useEffect,useRef,useState} from 'react'
+import {useSearchParams} from 'next/navigation'
+import {contextFromPage,contextualInquiryHref,type InquiryContext} from '@/lib/inquiry-context'
 import {useInquiryContext} from '@/components/useInquiryContext'
 import {createLeadEventContext,type FormEventDetails,type LeadFormId} from '@/lib/analytics/core'
 import {recordAppliedPlan,transferPlannerTag,trackFileSelect,trackFileUpload,trackFormStart,trackFormStepComplete,trackFormStepView,trackFormSubmit,trackFormValidationError,trackLead,trackSampleApplicationSubmitted,trackSampleFormStart} from '@/lib/analytics/client'
@@ -17,6 +18,15 @@ const blank: ProcurementFields = {fullName:'',buyerRole:'',company:'',email:'',w
 const input = 'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-500'
 const label = 'mb-1 block text-sm font-bold text-neutral-950'
 const errorStyle = 'mt-1 text-sm font-semibold text-red-700'
+
+// Same-page navigation only changes the query. Keep the static form mounted
+// (and any work in progress intact) while Next updates the buyer hint.
+function HomeBuyerHint({onChange}:{onChange:(role:string)=>void}) {
+  const search = useSearchParams()
+  const role = contextFromPage('/', search?.toString() || '').buyerRole || ''
+  useEffect(() => { onChange(role) }, [role,onChange])
+  return null
+}
 
 function DeliveryQuestion({context}:{context:InquiryContext}) {
   return <p className="mb-4 mt-3 text-sm leading-6 text-neutral-700">
@@ -43,6 +53,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   const submissionKey = useRef('')
   const entryProduct = useRef('')
   const lastSuggestedBuyerRole = useRef('')
+  const [homeBuyerRole,setHomeBuyerRole] = useState<string|null>(null)
   const errorRef = useRef<HTMLDivElement>(null)
   const focusRecovery = useRef(false)
   useEffect(() => {
@@ -84,13 +95,13 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   },[context.product])
 
   useEffect(() => {
-    const suggestedBuyerRole = context.buyerRole || ''
+    const suggestedBuyerRole = homeBuyerRole ?? context.buyerRole ?? ''
     setFields(current => {
       if (current.buyerRole && current.buyerRole !== lastSuggestedBuyerRole.current) return current
       lastSuggestedBuyerRole.current = suggestedBuyerRole
       return current.buyerRole === suggestedBuyerRole ? current : {...current,buyerRole:suggestedBuyerRole}
     })
-  },[context.buyerRole])
+  },[context.buyerRole,homeBuyerRole])
 
   useEffect(() => {
     if (!progressive || !context.queryReady) return
@@ -301,7 +312,13 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
       <label htmlFor="procurement-website">Leave this field empty</label>
       <input id="procurement-website" type="text" name="_gotcha" tabIndex={-1} autoComplete="off" />
     </div>
-    <header><p className="text-xs font-black uppercase tracking-widest text-green-800">POXIOL Project Inquiry</p>{showTitle ? <h2 className="mt-2 text-3xl font-black">{title}</h2> : null}<p className="mt-3 leading-7 text-neutral-700">{subtitle}</p><p className="mt-3 text-sm text-neutral-600">Additional details and artwork are optional. We review product and delivery feasibility after receiving your request.</p></header>
+    {formId === 'homepage_project_inquiry' && <Suspense fallback={null}><HomeBuyerHint onChange={setHomeBuyerRole} /></Suspense>}
+    <header>
+      {showTitle && <p className="text-xs font-black uppercase tracking-widest text-green-800">POXIOL Project Inquiry</p>}
+      {showTitle ? <h2 className="mt-2 text-3xl font-black">{title}</h2> : null}
+      <p className="mt-3 leading-7 text-neutral-700">{subtitle}</p>
+      <p className="mt-3 text-sm text-neutral-600">Additional details and artwork are optional. We review product and delivery feasibility after receiving your request.</p>
+    </header>
     {progressive?<div className="mt-6" aria-label="Quote request progress"><p className="text-sm font-bold text-neutral-700">Step {stepIndex + 1} of {PROCUREMENT_FORM_STEPS.length}</p><ol className="mt-3 grid grid-cols-3 gap-2">{PROCUREMENT_FORM_STEPS.map(item=><li key={item.id} aria-current={item.id===step?'step':undefined} className={`rounded-full px-3 py-2 text-center text-xs font-black ${item.id===step?'bg-neutral-950 text-white':'bg-neutral-100 text-neutral-600'}`}>{item.title}</li>)}</ol></div>:null}
       {intent==='sample'&&sampleDraft&&!briefNotice?.pending&&state==='idle'&&<div ref={draftPanel} id="sample-draft" tabIndex={-1} data-clarity-mask="true" className="mt-4 scroll-mt-28 rounded-2xl border border-neutral-300 bg-neutral-50 p-5 text-neutral-950">
         <h3 className="text-xl font-black">Review your sample request</h3>
@@ -339,7 +356,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
       {(!progressive||step==='products')?<section aria-labelledby="products-group"><h3 id="products-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black">Your Products</h3>
         <label className={label} htmlFor="buyer-role">Buyer Type (Optional)</label><select id="buyer-role" name="buyerRole" value={fields.buyerRole} onChange={event=>edit('buyerRole',event.target.value)} className={input}><option value="">Select if helpful</option>{['Team / School / Club','Brand / Reseller','Other Business Buyer'].map(value=><option key={value}>{value}</option>)}</select>
         {fields.products.map((line,index)=><div key={index} className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4"><div className="grid gap-4 sm:grid-cols-[1.4fr_.6fr_.6fr]">
-          <div><label className={label} htmlFor={`product-${index}`}>Products Needed *</label><select id={`product-${index}`} name={`product-${index}`} value={PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?line.product:line.product?'custom':''} onChange={event=>editLine(index,'product',event.target.value==='custom'?line.product:event.target.value)} className={input}><option value="">Choose a product</option>{PRODUCT_OPTIONS.map(product=><option key={product}>{product}</option>)}{line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?<option value="custom">Product from the page</option>:null}</select>{line.product==='Other'||(line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number]))?<input aria-label="Current product name" value={line.product==='Other'?'':line.product} onChange={event=>editLine(index,'product',event.target.value)} className={`${input} mt-2`} maxLength={120} placeholder="Describe this product" />:null}{fieldError(`product-${index}`)}</div>
+          <div><label className={label} htmlFor={`product-${index}`}>Products Needed *</label><select id={`product-${index}`} name={`product-${index}`} value={PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?line.product:line.product?'custom':''} onChange={event=>editLine(index,'product',event.target.value==='custom'?line.product:event.target.value)} className={input}><option value="">Choose a product</option>{PRODUCT_OPTIONS.map(product=><option key={product}>{product}</option>)}{line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?<option value="custom">{line.product==='Baseball Softball Uniforms' ? 'Baseball & Softball Uniforms' : 'Product from the page'}</option>:null}</select>{line.product==='Other'||(line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number]))?<input aria-label="Current product name" value={line.product==='Other'?'':line.product} onChange={event=>editLine(index,'product',event.target.value)} className={`${input} mt-2`} maxLength={120} placeholder="Describe this product" />:null}{fieldError(`product-${index}`)}</div>
           <div><label className={label} htmlFor={`quantity-${index}`}>Quantity *</label><input id={`quantity-${index}`} name={`quantity-${index}`} type="number" min="1" max="1000000" step="1" inputMode="numeric" value={line.quantity} onChange={event=>editLine(index,'quantity',event.target.value)} className={input} aria-describedby={`help-quantity-${index} error-quantity-${index}`} /><p id={`help-quantity-${index}`} className="mt-1 text-xs text-neutral-600">Enter the quantity you are considering.</p>{fieldError(`quantity-${index}`)}</div>
           <div><label className={label} htmlFor={`unit-${index}`}>Unit *</label><select id={`unit-${index}`} name={`unit-${index}`} value={line.unit} onChange={event=>editLine(index,'unit',event.target.value)} className={input}><option value="sets">Sets</option><option value="pieces">Pieces</option></select>{fieldError(`unit-${index}`)}</div>
         </div>{fields.products.length>1?<button type="button" onClick={()=>removeProduct(index)} className="mt-3 min-h-11 font-bold underline">Remove this product</button>:null}</div>)}

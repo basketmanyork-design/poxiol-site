@@ -4,7 +4,8 @@ import {useEffect, useRef, useState} from 'react'
 import {usePlannerMetrics} from '@/lib/analytics/planner'
 import {buildBrief, compareRows, sampleSheet, fabricNotes, garments, initialPlan, labels, modes, plannerMode, rosterCsv, sampleChecks, type Mode, type Plan} from '@/lib/kit-planner'
 import css from './KitPlanner.module.css'
-import {matchBreakdown,sampleOptions,sampleRequest,teamsFor} from '@/lib/kit-planner'
+import {entryMode,matchBreakdown,sampleOptions,sampleRequest,teamsFor} from '@/lib/kit-planner'
+import {contextFromPage} from '@/lib/inquiry-context'
 import {openSampleReview} from '@/lib/sample-handoff'
 
 function Select({title,value,items,change}:{title:string;value:string;items:string[];change:(v:string)=>void}){
@@ -71,16 +72,21 @@ export default function KitPlanner(){
   useEffect(()=>{
     const start=()=>{
       const url=new URL(window.location.href)
-      const mode=plannerMode(url.searchParams.get('planner'))
-      if(url.hash!=='#kit-planner' && (url.hash || !mode))return
+      const requested=plannerMode(url.searchParams.get('planner'))
+      const product=contextFromPage(url.pathname,url.search).product
+      const mode=requested ? entryMode(requested,product) : product==='Warm-Up Wear' ? 'teamwear' : null
+      // A direct warm-up quote can also open the collapsed planner later.
+      const openPlanner=url.hash==='#kit-planner' || (!url.hash && Boolean(requested))
+      if(!openPlanner && product!=='Warm-Up Wear')return
       // Back to the planner via a fragment must keep any unsaved edits in the active sport.
-      if(!routeLoaded.current&&mode)setPlan(old=>old.mode===mode?old:drafts.current[mode]??initialPlan(mode))
+      if(!routeLoaded.current&&mode)setPlan(old=>old.mode===mode?old:drafts.current[mode]??initialPlan(mode,product))
       if(!routeLoaded.current && mode==='soccer' && url.searchParams.get('example')==='two-kits'){
         // Prefill only an empty plan on first entry.
         setPlan(old=>old.quantity||old.groups.length?old:{...old,quantity:'12',kit:'Home and away'})
         setNotice('Example for 12 outfield players. Adjust these numbers for your team.')
       }
       routeLoaded.current=true
+      if(!openPlanner)return
       setOpen(true)
       if(url.hash==='#kit-planner')requestAnimationFrame(()=>root.current?.scrollIntoView({block:'start',behavior:'instant'}))
     }
