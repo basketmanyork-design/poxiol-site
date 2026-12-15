@@ -1,9 +1,9 @@
 "use client";
 
 import {useEffect, useRef, useState} from 'react'
-import {submitGeneralInquiry} from '@/lib/general-inquiry'
+import {submitGeneralInquiry, QUESTION_TOPICS} from '@/lib/general-inquiry'
 import {ProjectInquiryRequestError as InquiryRequestError} from '@/lib/project-inquiry-request'
-import {getV8ConversionEntry} from '@/lib/v8/leads'
+import {getV8ConversionEntry, PROJECT_QUANTITY_OPTIONS} from '@/lib/v8/leads'
 import {trackFormStart, trackFormSubmit, trackLead} from '@/lib/analytics/client'
 import {createLeadEventContext} from '@/lib/analytics/core'
 import {useInquiryContext} from '@/components/useInquiryContext'
@@ -17,8 +17,32 @@ const leadContext = createLeadEventContext('general_inquiry_form', formType)
 const entry = getV8ConversionEntry('contact')
 const inputClass = 'min-h-[50px] w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-base text-neutral-950 outline-none focus:border-lime-500 focus-visible:ring-2 focus-visible:ring-lime-400/40'
 
+function ProjectHints({topic, estimatedSets, onChoice}: {
+  topic:string; estimatedSets:string; onChoice:(key:'topic'|'estimatedSets',value:string)=>void
+}) {
+  const choice = (key:'topic'|'estimatedSets', value:string, label:string) => {
+    const selected = (key==='topic' ? topic : estimatedSets) === value
+    return <button type="button" key={value} aria-pressed={selected}
+      onClick={()=>onChoice(key,selected ? '' : value)}
+      className="min-h-11 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-800 hover:border-neutral-900 focus-visible:outline-offset-2 aria-pressed:border-neutral-950 aria-pressed:bg-neutral-950 aria-pressed:text-lime-300">{label}</button>
+  }
+  const quantity = PROJECT_QUANTITY_OPTIONS.find(item=>item.value===estimatedSets)
+  return <details className="rounded-2xl bg-neutral-50 px-4 py-1">
+    <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">Add project details (optional)
+      {(topic || quantity) && <span className="mt-1 block font-normal">{[topic,quantity?.label].filter(Boolean).join(' · ')}</span>}
+    </summary>
+    <p className="mb-3 text-sm text-neutral-600">Select a choice again to clear it. Estimates help us understand your plans.</p>
+    <fieldset><legend className="mb-2 text-sm font-bold">What are you planning?</legend>
+      <div className="flex flex-wrap gap-2">{QUESTION_TOPICS.map(value=>choice('topic',value,value))}</div>
+    </fieldset>
+    <fieldset className="mb-4 mt-4"><legend className="mb-2 text-sm font-bold">Estimated order size</legend>
+      <div className="flex flex-wrap gap-2">{PROJECT_QUANTITY_OPTIONS.map(item=>choice('estimatedSets',item.value,item.label))}</div>
+    </fieldset>
+  </details>
+}
+
 export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPolicyApproved}: {publicEmail: string; whatsappHref: string; privacyPolicyApproved: boolean}) {
-  const [fields, setFields] = useState({message: '', email: '', fullName: ''})
+  const [fields, setFields] = useState({message: '', email: '', fullName: '', topic:'', estimatedSets:''})
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
@@ -102,6 +126,7 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
           <label htmlFor="general-name" className="mb-2 block text-sm font-bold text-neutral-950">Your name (optional)</label>
           <input id="general-name" name="fullName" type="text" autoComplete="name" maxLength={100} value={fields.fullName} onChange={event => updateField('fullName', event.target.value)} className={inputClass} />
         </div>
+        <ProjectHints topic={fields.topic} estimatedSets={fields.estimatedSets} onChoice={updateField} />
       </fieldset>
 
       {error ? (

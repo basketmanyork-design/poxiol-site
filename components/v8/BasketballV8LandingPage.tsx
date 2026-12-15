@@ -24,6 +24,7 @@ import {SolutionCards} from './SolutionCards'
 import {V8Hero} from './V8Hero'
 import {getV8ProductionAssetsForSample} from '@/lib/real-production/registry.ts'
 import {RealProductGallery} from './RealProductGallery'
+import {OrderPlanning} from './OrderPlanning'
 import {MockupToFinished} from './MockupToFinished'
 import {SampleInspectionProof} from './SampleInspectionProof'
 import {QCProofGallery} from './QCProofGallery'
@@ -94,6 +95,12 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
         )}
       </V8Hero>
 
+      {planningDecision !== 'WITHHELD' && (
+        <OrderPlanning
+          mode="basketball"
+          sampleDetails={['number', 'waistband'].every(stage => realProofMedia.some(photo => photo.stage === stage))}
+        />
+      )}
       <BuyerDecisionPanel content={SEO033_BASKETBALL_CONTENT} />
 
       <ProductGeoSections details={geoDetails} orderGuide />

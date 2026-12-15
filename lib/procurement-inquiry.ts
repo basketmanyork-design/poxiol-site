@@ -5,6 +5,39 @@ import {sampleQualificationOutcome, validateSampleQualification, type SampleQual
 
 export const PRODUCT_OPTIONS = ['Soccer Uniforms','Basketball Uniforms','Baseball Uniforms','Training Sets','Running & Track Uniforms','Warm-Up Wear','Other'] as const
 export type ProductLine = {product: string; quantity: string; unit: 'pieces' | 'sets'}
+export type QuoteBrief = {product:typeof PRODUCT_OPTIONS[number]; quantity:number; unit:ProductLine['unit']; summary:string}
+export type AppliedBrief = {line:ProductLine; index:number; summary:string}
+
+// The planner and the form share a document, never a URL or persistent storage.
+export function quoteBrief(value:unknown):QuoteBrief|null {
+  if (!value || typeof value !== 'object') return null
+  const {product,quantity,unit,summary} = value as Partial<QuoteBrief>
+  if (!product || !PRODUCT_OPTIONS.includes(product) ||
+      typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000000 ||
+      (unit !== 'pieces' && unit !== 'sets') ||
+      typeof summary !== 'string' || !summary.trim() || summary.length > 4000) return null
+  return {product,quantity,unit,summary:summary.trim()}
+}
+
+// Only replace an untouched planner row. Existing notes always stay editable.
+// A manually revised row or summary needs explicit permission to ADD a row.
+export function planBrief(fields:Pick<ProcurementFields,'products'|'additionalDetails'>, brief:QuoteBrief, previous:AppliedBrief|null, prefill='') {
+  const products = [...fields.products]
+  const line:ProductLine = {product:brief.product, quantity:String(brief.quantity), unit:brief.unit}
+  const current = products[previous?.index ?? 0]
+  const untouched = previous
+    ? current?.product === previous.line.product && current.quantity === previous.line.quantity &&
+      current.unit === previous.line.unit && fields.additionalDetails.endsWith(previous.summary)
+    : current && !current.quantity && current.unit === 'sets' && (!current.product || current.product === prefill)
+  const index = untouched ? previous?.index ?? 0 : products.length
+  const notes = untouched && previous ? fields.additionalDetails.slice(0,-previous.summary.length) : fields.additionalDetails
+  const summary = (notes ? '\n\n' : '') + brief.summary
+  const additionalDetails = notes + summary
+  if (index >= 6 || additionalDetails.length > 4000) return null
+  products[index] = line
+  return {products,additionalDetails,confirm:!untouched,applied:{line,index,summary}}
+}
+
 export type ProcurementFields = {
   fullName: string; buyerRole: string; company: string; email: string; whatsapp: string;
   products: ProductLine[]; requiredDeliveryDate: string; deliveryCountry: string;

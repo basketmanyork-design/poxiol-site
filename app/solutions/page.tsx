@@ -5,6 +5,7 @@ import {QualifiedExplanationNotice} from '@/components/evidence/QualifiedExplana
 import {contextualInquiryHref} from '@/lib/inquiry-context';
 import {publicSectionDecision} from '@/lib/release/publication-policy';
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
+import {OrderPlanning} from "@/components/v8/OrderPlanning";
 
 const solutionSeo = {
   title: "B2B Custom Teamwear Solutions | POXIOL",
@@ -120,6 +121,7 @@ export default function SolutionsPage() {
             </div>
           ) : null}
 
+          {planningDecision !== 'WITHHELD' && <div className="mt-10"><OrderPlanning mode="teamwear" /></div>}
           {planningDecision !== 'WITHHELD' ? <div className="mt-20 space-y-8 text-left">
             {solutions.map((sol) => (
               <article key={sol.title} className="grid gap-8 border-t border-white/10 py-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">

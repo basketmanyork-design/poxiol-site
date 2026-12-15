@@ -11,8 +11,17 @@ for (const [route,sport] of [['products/basketball-uniforms','Basketball'],['pro
       assert.equal(a.url.searchParams.get('sport'),sport,a.text)
       assert.equal(a.url.searchParams.get('source'),`/${route}/`,a.text)
       const targets = {'/free-mockup/':'#free-mockup-form','/get-quote/':'#quote-form','/sample-order/':'#sample-request-form','/contact/':'#contact-form'}
-      assert.equal(a.url.hash,targets[a.url.pathname],a.text)
+      // The kit planner shares the route with the form and has its own entry point.
+      const mode = a.url.searchParams.get('planner')
+      if (mode !== null) {
+        assert.equal(a.url.pathname,'/get-quote/',a.text)
+        assert.ok((sport==='Soccer' ? ['soccer','reorder'] : sport==='Basketball' ? ['basketball'] : []).includes(mode),a.text)
+        assert.equal(a.url.hash,'#kit-planner',a.text)
+      } else {
+        assert.equal(a.url.hash,targets[a.url.pathname],a.text)
+      }
     }
+    assert.ok(all.some(a=>a.url.pathname==='/get-quote/' && a.url.hash==='#quote-form' && !a.url.searchParams.has('planner')))
   })
 }
 test('solution-specific buttons retain their distinct program and sport', () => {

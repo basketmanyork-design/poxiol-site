@@ -1,3 +1,4 @@
+import KitPlanner from '@/components/KitPlanner'
 import type {Metadata} from 'next'
 import {CmsPageTemplate, metadataFromCmsPage} from '@/components/cms/PageTemplate'
 import {getSiteChrome, getSitePage} from '@/lib/sanity/content'
@@ -25,6 +26,8 @@ export default async function Page() {
         page={pageWithFaqs}
         conversionIntent="quote"
         afterHeroSlot={
+          <>
+          <KitPlanner />
           <section id={getV8ConversionEntry('quote').formAnchorId} tabIndex={-1} className="scroll-mt-24 bg-neutral-900 px-5 py-16 md:px-10 md:py-24 xl:px-20">
             <div className="mx-auto max-w-3xl">
               <div className="mb-8 rounded-3xl border border-white/10 bg-white/[0.04] p-6 text-white sm:p-8">
@@ -39,6 +42,7 @@ export default async function Page() {
               <ProjectQualificationForm intent="quote" formId="factory_quote_form" formType="Get Quote Conversion" publicEmail={chrome.publicEmail} whatsappHref={chrome.whatsappHref} privacyPolicyApproved={legalPolicyApproved()} />
             </div>
           </section>
+          </>
         }
         beforeFooterSlot={<ConversionEntryGuide currentIntent="quote" />}
       />

@@ -1,6 +1,7 @@
 'use client'
 
 import {useCallback, useEffect, useState} from 'react'
+import {updateVisibleInquiryForms} from '@/lib/mobile-inquiry-visibility'
 import {createPortal} from 'react-dom'
 import Script from 'next/script'
 import {usePathname} from 'next/navigation'
@@ -87,10 +88,16 @@ export function AnalyticsProvider({
     const slot = document.querySelector<HTMLElement>('[data-inquiry-preferences]')
     const form = slot?.closest('[data-inquiry-form]')
     if (!slot || !form || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(([entry]) => {
-      setInlineChoices(entry.isIntersecting ? slot : null)
+    // The expanded planning area shares the quote form's existing inline privacy
+    // control. Keep it accessible without floating it over the kit or downloads.
+    const planner = document.getElementById('kit-planner-body')
+    let visible = new Set<Element>()
+    const observer = new IntersectionObserver(entries => {
+      visible = updateVisibleInquiryForms(visible, entries)
+      setInlineChoices(visible.size ? slot : null)
     })
     observer.observe(form)
+    if (planner) observer.observe(planner)
     return () => observer.disconnect()
   }, [pathname])
 

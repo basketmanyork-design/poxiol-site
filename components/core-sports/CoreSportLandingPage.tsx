@@ -27,6 +27,7 @@ import {SolutionCards} from '@/components/v8/SolutionCards'
 import {V8Hero} from '@/components/v8/V8Hero'
 import {publicSectionDecision} from '@/lib/release/publication-policy'
 import {SoccerClubKitReferences} from './SoccerClubKitReferences'
+import {OrderPlanning} from '@/components/v8/OrderPlanning'
 
 export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, 'basketball'>}) {
   const sport = getCoreSport(sportId)
@@ -82,6 +83,7 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
         )}
       </V8Hero>
 
+      {sportId === 'soccer' && planningDecision !== 'WITHHELD' && <OrderPlanning mode="soccer" />}
       {sportId === 'soccer' && productOptions}
       <ProductGeoSections details={sport.geoDetails} orderGuide={sportId === 'soccer'} />
 

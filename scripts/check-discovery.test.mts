@@ -27,7 +27,8 @@ test('buyer copy dates advance selectively and never supersede later CMS revisio
   for (const route of ['/','/products/basketball-uniforms/','/products/soccer-jerseys/', '/sample-order/',
     '/guides/custom-basketball-uniform-cost-factors/','/private-label-teamwear/','/oem-odm/','/free-mockup/',
     '/resources/','/projects/','/projects/school-athletics-multi-sport-program/','/faq/','/resources/custom-teamwear-moq-production-time/']) {
-    assert.equal(getRouteLastModified(route).toISOString().slice(0,10),'2026-12-13',route)
+    const planner = ['/products/basketball-uniforms/','/products/soccer-jerseys/','/private-label-teamwear/','/free-mockup/'].includes(route)
+    assert.equal(getRouteLastModified(route).toISOString().slice(0,10),planner ? '2026-12-15' : '2026-12-13',route)
     const later = new Date('2027-01-01')
     assert.deepEqual(getRouteLastModified(route,later),later)
   }

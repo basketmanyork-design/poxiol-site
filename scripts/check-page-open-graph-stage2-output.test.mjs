@@ -122,7 +122,20 @@ test("all 19 Stage 2 outputs mirror exact existing metadata into Open Graph", as
     assert.equal(one(metaValues(html, "name", "twitter:card"), `${route} twitter:card`), "summary");
     assert.equal(one(metaValues(html, "name", "twitter:title"), `${route} twitter:title`), HOME_TITLE);
     assert.equal(one(metaValues(html, "name", "twitter:description"), `${route} twitter:description`), HOME_DESCRIPTION);
-    assert.deepEqual(paritySnapshot(html), { robots: [], schemaHash, schemaCount, inquiryHash, formCount: 0, visibleTextHash }, `${route} non-OG parity`);
+    const original = { robots: [], schemaHash, schemaCount, inquiryHash, formCount: 0, visibleTextHash }
+    if (route === '/products/training-wear/') {
+      // V3 adds exactly one planning section. Protect both the V2 page without it
+      // and the complete new copy and link list, including the kit planner.
+      const withoutPlanner = html.replace(/<section id="order-planning"[\s\S]*?<\/section>/, '')
+      assert.notEqual(withoutPlanner,html)
+      assert.deepEqual(paritySnapshot(withoutPlanner), original, 'V2 training content must stay intact')
+      assert.deepEqual(paritySnapshot(html), {...original,
+        inquiryHash:'06012b6e9f57dedb6525f94652a73bca2484568b81b68264120f09d4659c47f4',
+        visibleTextHash:'1b40a42f4ff46451e3b07cbfe360f17fa5ac1b8a1840aa288f8f7dbcb8b19c2d',
+      })
+    } else {
+      assert.deepEqual(paritySnapshot(html), original, route + ' non-OG parity')
+    }
   }
 });
 

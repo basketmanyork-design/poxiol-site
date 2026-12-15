@@ -20,6 +20,7 @@ import {getV8ProductionAssetsForPage} from '@/lib/real-production/registry.ts'
 import {publicSectionDecision} from '@/lib/release/publication-policy'
 import {ManufacturingProof} from './ManufacturingProof'
 import {QCProofGallery} from './QCProofGallery'
+import {SampleReview} from './SampleReview'
 import {RealProductGallery} from './RealProductGallery'
 
 type AuthorityPageId = Extract<V8PageId, 'factory' | 'manufacturing' | 'quality-control'>
@@ -56,6 +57,8 @@ export function V8AuthorityPage({pageId, page}: {pageId: AuthorityPageId; page: 
           ) : null}
         </div>
       </section>
+
+      {pageId === 'quality-control' && planningDecision !== 'WITHHELD' ? <SampleReview /> : null}
 
       {content.capabilityCards.length ? (
         <SolutionCards

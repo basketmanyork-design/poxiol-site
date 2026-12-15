@@ -9,6 +9,7 @@ import { buildSportsProductGeoDetails, resolveSportsFaqs } from "@/lib/geo-v1";
 import {publicSectionDecision} from '@/lib/release/publication-policy';
 import {sportsPageSectionCopy} from '@/lib/sports-page-copy';
 import {contextualInquiryHref} from '@/lib/inquiry-context';
+import {OrderPlanning} from '@/components/v8/OrderPlanning';
 
 function titleCaseKeyword(keyword: string) {
   return keyword.replace(/^custom\s+/i, "").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -92,6 +93,7 @@ export default function SportsLandingPage({ data }: { data: SportsPageData }) {
         </div>
       </section>
 
+      {compactHero && planningDecision !== 'WITHHELD' && <OrderPlanning mode="training" />}
       {/* 1. Product Procurement Specifications - Data Conclusion Section */}
       <section id="procurement-specs" className={`bg-white px-5 py-20 md:px-10 md:py-32 xl:px-20 text-neutral-950 border-b border-neutral-100${compactHero ? ' scroll-mt-24' : ''}`}>
         <div className="mx-auto max-w-7xl">

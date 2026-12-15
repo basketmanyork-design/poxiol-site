@@ -1,7 +1,12 @@
 import {appendInquiryContext, type InquiryContext} from './inquiry-context.ts'
 import {sendProjectInquiry} from './project-inquiry-request.ts'
+import {PROJECT_QUANTITY_OPTIONS} from './v8/leads.ts'
+
+export const QUESTION_TOPICS = ['Team order','Distribution & resale','Private label','Repeat orders','Long-term supply'] as const
 
 export type GeneralInquiryFields = {
+  topic?: string
+  estimatedSets?: string
   message: string
   email: string
   fullName: string
@@ -28,6 +33,8 @@ export async function submitGeneralInquiry(
     message, email, fullName, _gotcha: '', intent: 'contact', formType: 'Contact Page CMS',
     inquiryType: 'general-question', sourcePage: context.sourcePage,
   })) body.append(name, value)
+  if (fields.topic && QUESTION_TOPICS.some(topic=>topic===fields.topic)) body.set('project_topic',fields.topic)
+  if (fields.estimatedSets && PROJECT_QUANTITY_OPTIONS.some(item=>item.value===fields.estimatedSets)) body.set('estimated_sets',fields.estimatedSets)
   if (context.inquiryContext) appendInquiryContext(body,context.inquiryContext)
 
   // No project priority is inferred from a question without production details.

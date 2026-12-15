@@ -1,10 +1,11 @@
 'use client'
 
 import {useEffect,useRef,useState} from 'react'
+import {contextualInquiryHref,type InquiryContext} from '@/lib/inquiry-context'
 import {useInquiryContext} from '@/components/useInquiryContext'
 import {createLeadEventContext,type FormEventDetails,type LeadFormId} from '@/lib/analytics/core'
 import {trackFileSelect,trackFileUpload,trackFormStart,trackFormStepComplete,trackFormStepView,trackFormSubmit,trackFormValidationError,trackLead,trackSampleApplicationSubmitted,trackSampleFormStart} from '@/lib/analytics/client'
-import {DELIVERY_COUNTRIES,PRODUCT_OPTIONS,createProcurementFormData,sampleQualificationFieldsFromProcurement,validateProcurementFields,type ProcurementFields,type ProductLine} from '@/lib/procurement-inquiry'
+import {DELIVERY_COUNTRIES,PRODUCT_OPTIONS,quoteBrief,planBrief,type AppliedBrief,type QuoteBrief,createProcurementFormData,sampleQualificationFieldsFromProcurement,validateProcurementFields,type ProcurementFields,type ProductLine} from '@/lib/procurement-inquiry'
 import {PROCUREMENT_FORM_STEPS,errorsForProcurementStep,firstValidationSection,type ProcurementFormStep} from '@/lib/procurement-form-steps'
 import {ProjectInquiryRequestError,sendProjectInquiry} from '@/lib/project-inquiry-request'
 import {requireContactFormEndpoint,type V8ConversionIntent} from '@/lib/v8/leads'
@@ -16,10 +17,10 @@ const input = 'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-
 const label = 'mb-1 block text-sm font-bold text-neutral-950'
 const errorStyle = 'mt-1 text-sm font-semibold text-red-700'
 
-function DeliveryQuestion() {
-  return <p className="mt-3 text-sm leading-6 text-neutral-700">
+function DeliveryQuestion({context}:{context:InquiryContext}) {
+  return <p className="mb-4 mt-3 text-sm leading-6 text-neutral-700">
     Still deciding on your delivery date?{' '}
-    <a href="/contact/#contact-form" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-bold text-green-800 underline underline-offset-4">Ask us a question first</a>.
+    <a href={contextualInquiryHref('/contact/#contact-form',context)} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-bold text-green-800 underline underline-offset-4">Ask us a question first</a>.
     {' '}Opens in a new tab. Keep this tab open to retain your entries.
   </p>
 }
@@ -97,6 +98,59 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     return () => window.removeEventListener?.('poxiol:analytics-ready',view)
   },[progressive,step,formId,formType,context.queryReady,context.source])
 
+  const plannerRow = useRef<AppliedBrief|null>(null)
+  const [briefNotice,setBriefNotice] = useState<{text:string; pending?:QuoteBrief}|null>(null)
+  const briefRef = useRef<HTMLDivElement>(null)
+  const onBrief = useRef<(brief:QuoteBrief,confirm?:boolean)=>void>(()=>{})
+
+  useEffect(() => {
+    onBrief.current = (brief,confirm=false) => {
+      if (state !== 'idle' || submitLock.current) {
+        setBriefNotice({text:'This request is locked. Check its status before starting another request.'})
+        return
+      }
+      setStep('products')
+      const plan = planBrief(fields,brief,plannerRow.current,entryProduct.current)
+      if (!plan) {
+        setBriefNotice({text:'Your entries are unchanged. Make room for the plan by checking the six-product limit and the 4,000-character details limit, then try again.'})
+        return
+      }
+      if (plan.confirm && !confirm) {
+        setBriefNotice({pending:brief,text:'Your current entries are unchanged. Add this plan as a separate product and keep your existing notes?'})
+        return
+      }
+      plannerRow.current = plan.applied
+      setFields(current=>({...current,products:plan.products,additionalDetails:plan.additionalDetails}))
+      setMessage('')
+      setErrors({})
+      setBriefNotice({text:'Plan added to product '+(plan.applied.index+1)+' and Additional Details. Review the quantities and notes before continuing.'})
+      try {
+        trackFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current})
+      } catch {}
+    }
+  },[fields,state,context.source,formId,formType])
+  useEffect(() => {
+    if (!progressive || !context.queryReady || !window.addEventListener) return
+    const receive = (event:Event) => {
+      const brief = quoteBrief((event as CustomEvent<unknown>).detail)
+      if (!brief) return
+      event.preventDefault()
+      onBrief.current(brief)
+    }
+    window.addEventListener('poxiol:brief',receive)
+    document.documentElement.dataset.briefReady = 'true'
+    window.dispatchEvent(new Event('poxiol:brief-ready'))
+    return () => {
+      window.removeEventListener('poxiol:brief',receive)
+      delete document.documentElement.dataset.briefReady
+    }
+  },[progressive,context.queryReady])
+  useEffect(() => {
+    if (!briefNotice) return
+    briefRef.current?.focus({preventScroll:true})
+    briefRef.current?.scrollIntoView({block:'start',behavior:'instant'})
+  },[briefNotice])
+
   function edit<K extends keyof ProcurementFields>(key: K, value: ProcurementFields[K]) {
     if (state === 'accepted' || state === 'sending') return
     setFields(current => ({...current,[key]:value}))
@@ -108,6 +162,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     setErrors(current => {const next={...current};delete next[`${key}-${index}`];return next})
   }
   function startAnother() {
+    plannerRow.current=null;setBriefNotice(null)
     setFields(blank);setContactMode('');setAddOtherContact(false);setFile(null);setErrors({});setMessage('');setReference('');setState('idle');setStep('products');setStage(1);submissionKey.current='';entryProduct.current='';submitLock.current=false
   }
   function validateAll() {
@@ -203,6 +258,16 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     </div>
     <header><p className="text-xs font-black uppercase tracking-widest text-green-800">POXIOL Project Inquiry</p>{showTitle ? <h2 className="mt-2 text-3xl font-black">{title}</h2> : null}<p className="mt-3 leading-7 text-neutral-700">{subtitle}</p><p className="mt-3 text-sm text-neutral-600">Additional details and artwork are optional. We review product and delivery feasibility after receiving your request.</p></header>
     {progressive?<div className="mt-6" aria-label="Quote request progress"><p className="text-sm font-bold text-neutral-700">Step {stepIndex + 1} of {PROCUREMENT_FORM_STEPS.length}</p><ol className="mt-3 grid grid-cols-3 gap-2">{PROCUREMENT_FORM_STEPS.map(item=><li key={item.id} aria-current={item.id===step?'step':undefined} className={`rounded-full px-3 py-2 text-center text-xs font-black ${item.id===step?'bg-neutral-950 text-white':'bg-neutral-100 text-neutral-600'}`}>{item.title}</li>)}</ol></div>:null}
+    {briefNotice && <div ref={briefRef} tabIndex={-1} className="mt-4 scroll-mt-28 rounded-2xl border border-lime-400 bg-lime-50 p-4 text-sm leading-6">
+      <p role="status" className="font-semibold">{briefNotice.text}</p>
+      {briefNotice.pending && <div className="mt-3 flex flex-wrap gap-2">
+        <p className="w-full">{briefNotice.pending.quantity} {briefNotice.pending.unit} · {briefNotice.pending.product}</p>
+        <button type="button" className="min-h-11 rounded-full bg-neutral-950 px-4 font-bold text-white" onClick={()=>{
+          if (briefNotice.pending) onBrief.current(briefNotice.pending,true)
+        }}>Add separately</button>
+        <button type="button" className="min-h-11 px-4 font-bold underline" onClick={()=>setBriefNotice(null)}>Keep current entries</button>
+      </div>}
+    </div>}
     {message ? <div ref={errorRef} role="alert" tabIndex={-1} className="scroll-mt-28 mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800 focus:outline-2 focus:outline-red-700">
       <strong>{state==='unconfirmed'?'Receipt has not been confirmed':'Review your request'}</strong>
       <p>{message}</p>
@@ -228,8 +293,8 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         <div className="mt-5"><label className={label} htmlFor="additional-details">Additional Details (Optional)</label><textarea id="additional-details" name="additional_details" rows={4} maxLength={4000} value={fields.additionalDetails} onChange={event=>edit('additionalDetails',event.target.value)} className={input} placeholder="Add colors, design ideas or questions you would like us to review." />{fieldError('additionalDetails')}</div>
         <div className="mt-5"><label className={label} htmlFor="project-file">Upload Your Logo / References (Optional)</label><input id="project-file" name="project_file" type="file" accept=".pdf,.ai,.eps,.png,.jpg,.jpeg,.webp" onChange={event=>selectFile(event.target.files?.[0]||null)} className="block min-h-11 w-full text-sm" /><p className="text-xs text-neutral-600">No design file yet? You can still send your request. Maximum 10 MB.</p>{file?<><p role="status" aria-live="polite" className="mt-2 break-all text-sm font-semibold text-neutral-800">Selected file: {file.name}</p><button type="button" onClick={()=>{selectFile(null);const control=document.getElementById('project-file') as HTMLInputElement|null;if(control)control.value=''}} className="min-h-11 text-sm font-bold underline">Remove file</button></>:null}{fieldError('file')}</div>
       </section>:null}
-      {staged&&stage===1?<div className="mt-7 rounded-2xl border border-neutral-300 bg-neutral-50 p-5"><p className="text-lg font-black text-neutral-950">Next: delivery and contact details</p><p className="mt-2 text-sm leading-6 text-neutral-700">The next two sections confirm when you need the order, where it ships and how we reply. Both are required before the request can be sent, so nothing you enter here is lost.</p>{intent==='mockup'?<DeliveryQuestion />:null}</div>:null}
-      {(!progressive||step==='delivery')?<section aria-labelledby="delivery-group" hidden={staged&&stage===1}><h3 id="delivery-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black focus:outline-none">Delivery Requirements</h3>{intent==='mockup'&&stage===2?<DeliveryQuestion />:null}<div className="grid gap-5 sm:grid-cols-2">
+      {staged&&stage===1?<div className="mt-7 rounded-2xl border border-neutral-300 bg-neutral-50 p-5"><p className="text-lg font-black text-neutral-950">Next: delivery and contact details</p><p className="mt-2 text-sm leading-6 text-neutral-700">The next two sections confirm when you need the order, where it ships and how we reply. Both are required before the request can be sent, so nothing you enter here is lost.</p>{intent==='mockup'?<DeliveryQuestion context={context} />:null}</div>:null}
+      {(!progressive||step==='delivery')?<section aria-labelledby="delivery-group" hidden={staged&&stage===1}><h3 id="delivery-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black focus:outline-none">Delivery Requirements</h3>{progressive || (intent==='mockup'&&stage===2)?<DeliveryQuestion context={context} />:null}<div className="grid gap-5 sm:grid-cols-2">
         <div><label className={label} htmlFor="delivery-date">Required Delivery Date *</label><input id="delivery-date" name="required_delivery_date" type="date" value={fields.requiredDeliveryDate} onChange={event=>edit('requiredDeliveryDate',event.target.value)} className={input} /><p className="mt-1 text-xs text-neutral-600">When do you need the order in hand? We’ll check production and shipping feasibility.</p>{fieldError('requiredDeliveryDate')}</div>
         <div><label className={label} htmlFor="delivery-country">Delivery Country / Region *</label><select id="delivery-country" name="delivery_country_code" value={fields.deliveryCountry} onChange={event=>edit('deliveryCountry',event.target.value)} className={input}><option value="">Choose a country or region</option>{DELIVERY_COUNTRIES.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select>{fieldError('deliveryCountry')}</div>
         {intent==='sample'?<><div><label className={label} htmlFor="delivery-state">Delivery State / Region *</label><input id="delivery-state" name="delivery_state" maxLength={120} autoComplete="address-level1" value={fields.deliveryState} onChange={event=>edit('deliveryState',event.target.value)} className={input} />{fieldError('deliveryState')}</div><div><label className={label} htmlFor="delivery-city">Delivery City *</label><input id="delivery-city" name="delivery_city" maxLength={120} autoComplete="address-level2" value={fields.deliveryCity} onChange={event=>edit('deliveryCity',event.target.value)} className={input} />{fieldError('deliveryCity')}</div></>:null}
