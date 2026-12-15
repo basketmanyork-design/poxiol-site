@@ -65,12 +65,12 @@ const seo037Targets = [
   {
     route: '/products/basketball-uniforms/',
     title: 'Custom Basketball Uniform Manufacturer | POXIOL',
-    description: 'Compare custom basketball uniforms for youth and adult teams. Inspect a finished jersey and shorts, check reversible options and plan a distributor order.',
+    description: 'Custom basketball uniforms for teamwear distributors, dealers, sportswear brands and custom resellers. Inspect a finished set and request a sample.',
     h1: 'Custom Basketball Uniform Manufacturer for Distributors and Brands',
     canonical: 'https://www.poxiol.com/products/basketball-uniforms/',
     // The published basketball FAQ now folds three personalization and two size questions
-    // into their Phase 4 answers. Keep the original breadcrumb and service hashes locked.
-    schemaHashes: ['b9997cce7f1376e62f1c069cd7a7779b239a1f9cf5c17f6346f724f101c66792', '3e0c55404f79a276bc006cd8dcee1f98940caf59302e6aff2f1862ae053f0f09', '20f925b98108b2a505520ff8b1e0f066ee566fb0017ffe2f067350bb68a8a9cb'],
+    // into their Phase 4 answers. V7 changes only the Service description to match the new metadata. Breadcrumb and FAQ hashes unchanged.
+    schemaHashes: ['b9997cce7f1376e62f1c069cd7a7779b239a1f9cf5c17f6346f724f101c66792', '9b663a3e443b561ad69c1ede1e79cb38c14dcaaef40fa3d50cd57bf4d5bfbeff', '20f925b98108b2a505520ff8b1e0f066ee566fb0017ffe2f067350bb68a8a9cb'],
     panelId: 'basketball-order-planning',
     copy: [
       'Basketball Order Planning',

@@ -70,7 +70,7 @@ test('soccer product pillar aligns global supplier intent and exposes six bounde
   }))
 
   assert.match(html, /<title>Soccer Jersey Supplier &amp; Wholesale Soccer Kits \| POXIOL<\/title>/)
-  assert.match(html, /<meta[^>]+name="description"[^>]+content="Source custom soccer jerseys and wholesale soccer uniforms by squad\. Compare home and away kit costs, choose collar and fabric references, and request a sample\."/)
+  assert.match(html, /<meta[^>]+name="description"[^>]+content="Custom soccer jerseys and wholesale soccer kits for distributors, brands and custom resellers\. Choose a collar, sleeve and fabric for your sample\."/)
   assert.equal((visibleHtml.match(/<h1\b/gi) || []).length, 1)
   assert.match(visibleHtml, /<h1[^>]*>Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs<\/h1>/)
   assert.equal(visibleText.includes('Soccer Sourcing Paths'), true)

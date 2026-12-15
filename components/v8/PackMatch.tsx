@@ -26,7 +26,7 @@ export function PackMatch(){
     link.download='poxiol-pack-review.txt';link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),1500)
   }
-  return <section className={styles.desk} aria-labelledby="pack-title" id="pack-check">
+  return <section className={styles.desk} aria-labelledby="pack-title" id="pack-check" data-clarity-mask="true">
     <div className={styles.top}><div><small>Private label · Pre-production</small><h3 id="pack-title">Do both sizes match the stock list?</h3></div>
     <p>Use two sizes of the same style and colour. Compare the sewn size with the hangtag, then the expected barcode with the bag. Keep leading zeros. Entries stay in this tab.</p></div>
     <details><summary>Check two packed samples</summary>
