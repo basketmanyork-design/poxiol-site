@@ -27,7 +27,7 @@ for(const [slug,product,term,related] of routes){
    assert.ok(page.buyerGuide.links.some(l=>l.href===related))
    assert.ok(page.metaDescription && page.metaDescription.length<=160)
    assert.doesNotMatch(JSON.stringify(page),/tiered pricing|for all OEM orders|pro-level standards|eco-friendly|accepted industry standard|all-inclusive|guaranteed delivery/i)
-   assert.equal(getRouteLastModified('/'+slug+'/').toISOString().slice(0,10),'2026-12-13')
+   assert.equal(getRouteLastModified('/'+slug+'/').toISOString().slice(0,10),slug === 'oem-soccer-apparel-manufacturer' ? '2026-12-15' : '2026-12-13')
  })
  if(process.argv.includes('--output'))test('Visible answers, navigation and order context: '+slug,()=>{
    const doc=parse(readFileSync(resolve(process.env.POXIOL_OUTPUT_DIR||'out',slug,'index.html'),'utf8'))

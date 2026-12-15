@@ -1,3 +1,4 @@
+import { BuyerEvidence } from "@/components/v8/BuyerEvidence";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header, Footer, SectionHeading, PrimaryButton } from "@/components/ui";
@@ -116,6 +117,7 @@ export default async function PSEOPage({ params }: Props) {
                   ))}
                 </div>
               </section>
+              {page.slug === "oem-soccer-apparel-manufacturer" && <BuyerEvidence mode="oem" />}
             </>
           ) : (
             <SectionHeading level="h1"

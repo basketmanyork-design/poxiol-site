@@ -1,7 +1,8 @@
 'use client'
 
 import {useEffect, useRef, useState} from 'react'
-import {buildBrief, fabricNotes, garments, initialPlan, labels, modes, plannerMode, rosterCsv, sampleChecks, type Mode, type Plan} from '@/lib/kit-planner'
+import {usePlannerMetrics} from '@/lib/analytics/planner'
+import {buildBrief, compareRows, sampleSheet, fabricNotes, garments, initialPlan, labels, modes, plannerMode, rosterCsv, sampleChecks, type Mode, type Plan} from '@/lib/kit-planner'
 import css from './KitPlanner.module.css'
 
 function Select({title,value,items,change}:{title:string;value:string;items:string[];change:(v:string)=>void}){
@@ -43,6 +44,10 @@ export default function KitPlanner(){
   const root=useRef<HTMLElement>(null)
   const number=useRef<HTMLInputElement>(null)
   const brief=buildBrief(p)
+  const metrics=usePlannerMetrics(open,p.mode,Boolean(brief))
+  const [snapshots,setSnapshots]=useState<Partial<Record<Mode,Plan>>>({})
+  const saved=snapshots[p.mode]
+  const changes=saved&&brief?compareRows(saved,p):[]
   const patch=(v:Partial<Plan>)=>{setPlan(old=>({...old,...v}));setNotice('')}
   const pick=(mode:Mode)=>{
     if(mode===p.mode)return
@@ -71,31 +76,33 @@ export default function KitPlanner(){
   },[])
   function useBrief(){
     if(!brief){setNotice('Check both quantities. Use whole numbers and enter at least one item.');number.current?.focus();return}
-    const unhandled=window.dispatchEvent(new CustomEvent('poxiol:brief',{detail:brief,cancelable:true}))
+    const unhandled=window.dispatchEvent(new CustomEvent('poxiol:brief',{detail:metrics.tag(brief),cancelable:true}))
     setNotice(unhandled?'Use the summary below to fill the form manually.':'Review your project in the form. Nothing has been sent.')
   }
-  function download(kind:'brief'|'roster'){
+  function download(kind:'brief'|'roster'|'sample'|'comparison'){
     if(!brief)return
-    const data=kind==='roster'?rosterCsv(p):brief.summary
+    const data=kind==='roster'?rosterCsv(p):kind==='sample'?sampleSheet(p):kind==='comparison'?
+      (saved&&changes.length?'OPTION A (pinned)\r\n'+buildBrief(saved)!.summary+'\r\n\r\nOPTION B (current)\r\n'+brief.summary:''):brief.summary
     if(!data)return
     const url=URL.createObjectURL(new Blob([data],{type:kind==='roster'?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}))
     const a=document.createElement('a')
     a.href=url
-    a.download=kind==='roster'?'poxiol-roster.csv':'poxiol-brief.txt'
+    a.download=kind==='roster'?'poxiol-roster.csv':'poxiol-'+kind+'.txt'
     a.click()
+    metrics.download(kind)
     window.setTimeout(()=>URL.revokeObjectURL(url),3000)
   }
   const inputCount=(value:string,title:string,key:'quantity'|'keepers')=>
     <label>{title}<input ref={key==='quantity'?number:undefined} value={value} inputMode="numeric" maxLength={7}
       placeholder={key==='quantity'?'Enter quantity':'0'} onChange={e=>patch({[key]:e.currentTarget.value})} /></label>
-  const dropdown=(title:string,key:'kit'|'socks'|'sizes'|'jersey'|'shorts'|'mark'|'printing'|'buyer'|'product'|'training'|'repeat',items:string[])=>
-    <Select title={title} items={items} value={p[key]} change={v=>patch({[key]:v})}/>
+  const dropdown=(title:string,key:'kit'|'socks'|'sizes'|'jersey'|'shorts'|'mark'|'printing'|'buyer'|'product'|'training'|'repeat'|'reference'|'review',items:string[])=>
+    <Select title={title} items={items} value={p[key]} change={v=>{patch({[key]:v});if(p.mode==='reorder'&&['repeat','reference','review'].includes(key))metrics.action('reorder')}}/>
   const soccer=p.mode==='soccer',basket=p.mode==='basketball'
   const multi=['teamwear','label','reorder'].includes(p.mode)
   return <section id="kit-planner" ref={root} aria-label="Teamwear kit planner" data-clarity-mask="true" className={css.planner}>
     <div className={css.shell}>
       <button className={css.open} type="button" aria-expanded={open} aria-controls="kit-planner-body" onClick={()=>setOpen(!open)}>
-        <span><b>Build a teamwear brief</b><small>Choose kit options, download a roster or fill your quote request.</small></span>
+        <span><b>Build a teamwear brief</b><small>Split teams, compare kit options and prepare one quote request.</small></span>
         <span>{open?'Close':'Open'} <i aria-hidden="true">{open?'−':'+'}</i></span>
       </button>
       <noscript>List your garments, quantities, sizes and print requirements in the quote form below.</noscript>
@@ -118,14 +125,40 @@ export default function KitPlanner(){
               {basket&&dropdown('Shorts','shorts',['Single layer','Reversible','No shorts'])}
               {p.mode==='training'&&dropdown('Training pieces','training',['Top and pants','Top and shorts','Top only'])}
               {p.mode==='reorder'&&dropdown('Changes','repeat',['Sizes and quantities only','New names or numbers','Artwork changes','Check a replacement fabric'])}
+              {p.mode==='reorder'&&dropdown('Available reference','reference',['To be located','Previous sample','Approved artwork','Order reference','Garment photos'])}
+              {p.mode==='reorder'&&dropdown('Review needed','review',['Confirm changes first','New print proof','Fabric comparison','Revised size check','Replacement sample'])}
               {dropdown('Personalisation','printing',['Names and numbers','Numbers only','No roster print'])}
               {basket&&p.jersey==='Reversible'&&p.printing!=='No roster print'&&dropdown('Jersey print','mark',['One side','Both sides'])}
               {dropdown('Size range','sizes',['Confirm later','Youth','Adult','Mixed youth and adult'])}
               {dropdown('Buying for','buyer',['Team or club','School or academy','Sports brand','Retailer or distributor'])}
             </div>
             {p.mode==='label'&&<Choices title="Itemise in the quote" items={labels} active={p.labels} change={v=>patch({labels:v})}/>}
+            <div className={css.teams} id="team-split">
+              <div className={css.bar}>
+                <div><strong>Team split</strong><span>{p.groups.length ? (1+p.groups.length)+' teams · Shared kit options' : 'One kit specification, separate team totals'}</span></div>
+                <button type="button" disabled={p.groups.length>=7} onClick={()=>{
+                  patch({groups:[...p.groups,{quantity:'',keepers:'0',sizes:p.sizes}]})
+                  metrics.action('teams')
+                  requestAnimationFrame(()=>document.getElementById('group-count-'+p.groups.length)?.focus())
+                }}>+ Add team</button>
+              </div>
+              {p.groups.length>0&&<p>Team 1 uses the counts and size range above. For different designs, add another product in the quote form.</p>}
+              {p.groups.map((g,i)=>{
+                const edit=(part:Partial<typeof g>)=>patch({groups:p.groups.map((t,j)=>j===i?{...t,...part}:t)})
+                const name='Team '+(i+2)
+                return <fieldset key={i} className={css.squad}>
+                  <legend>{name}</legend>
+                  <div className={css.fields}>
+                    <label>{soccer?'Outfield players':'Quantity'}<input id={'group-count-'+i} aria-label={name+(soccer?' outfield players':' quantity')} inputMode="numeric" maxLength={7} value={g.quantity} onChange={e=>edit({quantity:e.currentTarget.value})} /></label>
+                    {soccer&&<label>Goalkeepers<input aria-label={name+' goalkeepers'} inputMode="numeric" maxLength={7} value={g.keepers} onChange={e=>edit({keepers:e.currentTarget.value})} /></label>}
+                    <Select title={name+' sizes'} value={g.sizes} items={['Confirm later','Youth','Adult','Mixed youth and adult']} change={sizes=>edit({sizes})}/>
+                    <button type="button" className={css.remove} aria-label={'Remove '+name} onClick={()=>patch({groups:p.groups.filter((_,j)=>i!==j)})}>Remove team</button>
+                  </div>
+                </fieldset>
+              })}
+            </div>
             <div className={css.extra}>
-              <button type="button" className={css.toggle} aria-expanded={expanded} aria-controls="sample-planning" onClick={()=>setExpanded(!expanded)}>
+              <button type="button" className={css.toggle} aria-expanded={expanded} aria-controls="sample-planning" onClick={()=>{setExpanded(!expanded);if(!expanded)metrics.action('sample')}}>
                 <span aria-hidden="true">{expanded?'−':'+'}</span> Compare fabrics &amp; plan a sample
               </button>
               <div id="sample-planning" hidden={!expanded}>
@@ -133,8 +166,28 @@ export default function KitPlanner(){
                 {(Object.keys(fabricNotes) as (keyof typeof fabricNotes)[]).map(f=><button key={f} type="button" aria-pressed={p.fabric===f} onClick={()=>patch({fabric:f})}><strong>{f}</strong>{fabricNotes[f]}</button>)}
               </div>
               <Choices title="Sample approval checklist" items={sampleChecks} active={p.checks} change={v=>patch({checks:v})}/>
+              <p>Choose checks for a printable review sheet. Leave them all clear for the full list. Add a quantity first.</p>
+              <button type="button" className={css.sheet} disabled={!brief} onClick={()=>download('sample')}>Save sample checklist (.txt)</button>
               <a href="/fabric-guide/" target="_blank" rel="noopener">Read the fabric guide ↗</a>
               </div>
+            </div>
+            <div className={css.options} id="compare-kits">
+              <div className={css.bar}>
+                <strong>Compare two options</strong>
+                {!saved&&<button type="button" disabled={!brief} onClick={()=>{setSnapshots({...snapshots,[p.mode]:p});metrics.action('compare')}}>Pin option A</button>}
+                {saved&&<button type="button" onClick={()=>setSnapshots({...snapshots,[p.mode]:undefined})}>Clear A</button>}
+              </div>
+              <p>{!saved?'Set a quantity, pin this version, then edit the kit to see what changes.':!brief?'Finish the current quantities to compare.':changes.length?'Only the current option goes into your quote. Swap to use the other one.':'Option A is saved. Change a selection above to see the differences.'} <small>Saved on this page until you refresh or leave.</small></p>
+              {saved&&brief&&changes.length>0&&<>
+                <table className={css.diffs} aria-label="Differences between kit options">
+                  <thead><tr><th scope="col">Change</th><th scope="col">A · Pinned</th><th scope="col">B · Current</th></tr></thead>
+                  <tbody>{changes.map(([k,a,b])=><tr key={k}><th scope="row">{k}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+                </table>
+                <div className={css.compareButtons}>
+                <button type="button" onClick={()=>{setSnapshots({...snapshots,[p.mode]:p});setPlan(saved);setNotice('Options swapped. Review the current brief before applying it.')}}>Swap A and B</button>
+                <button type="button" onClick={()=>download('comparison')}>Save comparison (.txt)</button>
+                </div>
+              </>}
             </div>
           </div>
           <aside className={css.preview} aria-label="Your brief">
@@ -143,7 +196,7 @@ export default function KitPlanner(){
               <Jersey basket={basket}/>
             </div>
             <p className={css.brief}>{brief?.summary??'Enter a whole quantity to see your brief. Review each choice before adding it to your request.'}</p>
-            {!brief && p.quantity!==''&&<p role="alert" className={css.error}>Check {soccer?'both counts':'the quantity'}. Enter {soccer?'at least one outfield player and zero or more goalkeepers':'a positive whole number'}. Limit of 1,000,000 items per line.</p>}
+            {!brief && (p.quantity!==''||p.groups.length>0)&&<p role="alert" className={css.error}>Check {p.groups.length?'the counts for each team':soccer?'both counts':'the quantity'}. Enter {soccer?'at least one outfield player and zero or more goalkeepers':'a positive whole number'}. Limit of 1,000,000 items per line.</p>}
             <button type="button" className={css.apply} onClick={useBrief} disabled={!ready || !brief}>Use in quote form <span aria-hidden="true">↓</span></button>
             <p className={css.note}>Review before sending. Prices, quantities and timing are subject to project review.</p>
             <div className={css.downloads}>

@@ -20,6 +20,23 @@ export type AnalyticsEventName =
   | 'guide_view'
   | 'qualify_lead'
   | 'close_convert_lead'
+  | 'planner_open'
+  | 'planner_ready'
+  | 'planner_apply'
+  | 'planner_download'
+  | 'planner_action'
+
+// Public scenario identifiers only. Keep the allowlist independent of form inputs.
+const plannerModes = ['soccer','basketball','training','teamwear','label','reorder'] as const
+export type PlannerMode = typeof plannerModes[number]
+export function isPlannerMode(value: unknown): value is PlannerMode {
+  return plannerModes.some(mode => mode === value)
+}
+const plannerItems = ['brief','roster','sample','comparison','teams','compare','reorder'] as const
+export type PlannerItem = typeof plannerItems[number]
+export function isPlannerItem(value: unknown): value is PlannerItem {
+  return plannerItems.some(item => item === value)
+}
 
 export type AnalyticsEventParams = Record<string, string | number | boolean | undefined>
 
@@ -41,6 +58,8 @@ export type LeadEventContext = {
 export type FormStep = 'products' | 'delivery' | 'contact'
 export type ValidationSection = FormStep | 'file' | 'form'
 export type FormEventDetails = {
+  // An empty object used by identity, never a product, a file or a serializable identifier.
+  quote_plan?: object | null
   origin_page?: string
   entry_product?: string
   form_step?: FormStep
@@ -48,7 +67,7 @@ export type FormEventDetails = {
 }
 
 const formOriginPages = [
-  '/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
+  '/', '/solutions/', '/resources/custom-soccer-kits-wholesale-guide/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
   '/customization/private-label/', '/private-label-teamwear/', '/oem-odm/',
   '/guides/custom-basketball-uniform-cost-factors/',
   '/products/training-wear/', '/oem-soccer-apparel-manufacturer/',
@@ -56,7 +75,7 @@ const formOriginPages = [
   '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
   '/volleyball-positions-explained/', '/football-positions-explained/',
 ] as const
-const analyticsEntryProducts = ['Basketball Uniforms', 'Private Label Teamwear', 'Soccer Uniforms', 'OEM / ODM Teamwear', 'Training Sets'] as const
+const analyticsEntryProducts = ['Basketball Uniforms', 'Private Label Teamwear', 'Soccer Uniforms', 'OEM / ODM Teamwear', 'Training Sets', 'Teamwear Solutions'] as const
 
 export function normalizeFormOriginPage(value: string | undefined): string | undefined {
   return formOriginPages.find(origin => origin === value)
@@ -115,6 +134,9 @@ export function buildAttributionFromUrl(href: string): AnalyticsAttribution {
 }
 
 const allowedParameterNames = new Set([
+  'planner_mode',
+  'planner_item',
+  'quote_path',
   'page_path',
   'page_title',
   'content_type',
@@ -146,6 +168,9 @@ export function sanitizeEventParams(params: AnalyticsEventParams): AnalyticsEven
     Object.entries(params).filter(([name, value]) => {
       if (!allowedParameterNames.has(name) || value === undefined) return false
       if (typeof value === 'string' && forbiddenValuePattern.test(value)) return false
+      if (name === 'planner_mode') return isPlannerMode(value)
+      if (name === 'planner_item') return isPlannerItem(value)
+      if (name === 'quote_path') return value === 'direct' || value === 'planned' || value === 'unknown'
       if (name === 'origin_page') return typeof value === 'string' && Boolean(normalizeFormOriginPage(value))
       if (name === 'entry_product') return typeof value === 'string' && Boolean(normalizeAnalyticsEntryProduct(value))
       if (name === 'page_path' || name === 'landing_page') return typeof value === 'string' && /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/i.test(value)

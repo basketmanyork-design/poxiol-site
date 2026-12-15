@@ -18,11 +18,13 @@ function makeGuide({description, furtherReading, ...guide}: GuideContent): CmsAr
   return {
     ...guide,
     excerpt: description,
-    intro: description,
+    intro: guide.slug === 'custom-soccer-kits-wholesale-guide'
+      ? 'A procurement guide for clubs, schools, distributors and brands comparing custom soccer kit suppliers, samples, specifications and quality verification.'
+      : description,
     body: '',
     articleType: 'resource',
     author: 'POXIOL Editorial Team',
-    updatedAt: '2026-12-13T00:00:00.000Z',
+    updatedAt: guide.slug === 'custom-soccer-kits-wholesale-guide' ? '2026-12-15T00:00:00.000Z' : '2026-12-13T00:00:00.000Z',
     methodology: 'Claims are conditional and should be confirmed against the buyer specification, representative sample and written supplier record.',
     references: [],
     relatedCaseStudies: [],
@@ -112,7 +114,7 @@ export const week3Guides: CmsArticle[] = [
   makeGuide({
     slug: 'custom-soccer-kits-wholesale-guide',
     title: 'Custom Soccer Kits Wholesale Guide',
-    description: 'A procurement guide for clubs, schools, distributors and brands comparing custom soccer kit suppliers, samples, specifications and quality verification.',
+    description: 'Compare wholesale soccer kits per player. Use a worked example to count home and away shirts, shared shorts and sock pairs before requesting itemised quotes.',
     eyebrow: 'Club and academy purchasing',
     sections: [
       {
@@ -163,8 +165,8 @@ export const week3Guides: CmsArticle[] = [
       {question: 'How should a distributor handle an extra goalkeeper order?', answer: 'Use the original keeper design reference and specify the new size, number and required pieces. Check the current minimum, colour availability and delivery estimate before confirming the addition.'},
     ],
     relatedProducts: [
-      {label: 'Soccer Jerseys', href: '/products/soccer-jerseys/'},
       {label: 'Soccer Product Range', href: '/products/soccer-jerseys/'},
+      {label: 'Academy size runs', href: '/custom-soccer-uniforms-for-academies/'},
     ],
     relatedCategories: [{label: 'Factory and quality process', href: '/quality-control-process/'}],
     furtherReading: [

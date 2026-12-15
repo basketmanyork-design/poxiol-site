@@ -552,7 +552,7 @@ export const pseoPages: PSEOPage[] = [
     title: "OEM Soccer Jersey Manufacturer for Private Labels | POXIOL",
     h1: "OEM soccer jerseys for your brand",
     intro: "For a private label soccer jersey, start with one style, one size chart and an artwork file. Specify the neck label and packaging separately so you can compare quotes on the same basis.",
-    metaDescription: "Compare private label soccer jersey quotes by garment, neck label, packaging and sample. Prepare one specification for each style and size range.",
+    metaDescription: "Prepare a private label soccer jersey brief for your OEM manufacturer. Compare shirt, neck label and packaging costs, then document changes for reorders.",
     content: "Suppose your home and away shirts share a pattern but use different sponsor artwork. Give each version its own reference and quantity. Ask which costs apply to the style, to each design and to each finished piece.",
     buyerGuide: {
       product: "Soccer Uniforms",

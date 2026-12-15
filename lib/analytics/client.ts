@@ -1,7 +1,7 @@
 'use client'
 
-import type {AnalyticsAttribution, AnalyticsEventName, AnalyticsEventParams, CtaLocation, FormEventDetails, FormStep, LeadEventContext, ValidationSection} from './core'
-import {buildAttributionFromUrl, normalizeAnalyticsEntryProduct, normalizeFormOriginPage, sanitizeEventParams} from './core'
+import type {PlannerMode, PlannerItem, AnalyticsAttribution, AnalyticsEventName, AnalyticsEventParams, CtaLocation, FormEventDetails, FormStep, LeadEventContext, ValidationSection} from './core'
+import {isPlannerMode, isPlannerItem, buildAttributionFromUrl, normalizeAnalyticsEntryProduct, normalizeFormOriginPage, sanitizeEventParams} from './core'
 
 declare global {
   interface Window {
@@ -16,6 +16,57 @@ const sessionTouchKey = 'poxiol.analytics.session-touch'
 const startedForms = new Set<string>()
 const recordedSubmissions = new Set<string>()
 const viewedFormSteps = new Set<string>()
+
+// Ephemeral linkage across the same-tab handoff, including the explicit confirmation
+// prompt for edited entries. Weak keys hold no references to the buyer's brief.
+let plannerTags = new WeakMap<object, PlannerMode>()
+const plannerEvents = new Set<string>()
+function canMeasurePlanner() {
+  return typeof window !== 'undefined' && window.__poxiolAnalyticsEnabled === true &&
+    typeof window.gtag === 'function' && window.location.pathname === '/get-quote/'
+}
+
+export function tagPlannerBrief<T extends object>(value: T, mode: PlannerMode): T {
+  if (canMeasurePlanner() && isPlannerMode(mode)) plannerTags.set(value, mode)
+  return value
+}
+
+export function transferPlannerTag(input: unknown, validated: object) {
+  if (!canMeasurePlanner() || !input || typeof input !== 'object') return
+  const mode = plannerTags.get(input)
+  if (mode) plannerTags.set(validated, mode)
+}
+
+export function trackPlanner(
+  event: Extract<AnalyticsEventName, `planner_${string}`>, mode: PlannerMode, item?: PlannerItem,
+) {
+  if (!canMeasurePlanner() || !isPlannerMode(mode)) return
+  if (item !== undefined && !isPlannerItem(item)) return
+  const key = [event, mode, item].join(':')
+  if (plannerEvents.has(key)) return
+  try {
+    trackEvent(event, {page_path:'/get-quote/', planner_mode:mode, planner_item:item})
+    plannerEvents.add(key)
+  } catch {
+    // Optional analytics must not interrupt planning, downloads or a quote.
+  }
+}
+
+export function recordAppliedPlan(brief: object, token: object) {
+  if (!canMeasurePlanner()) return
+  const mode = plannerTags.get(brief)
+  if (!mode) return
+  plannerTags.set(token, mode)
+  trackPlanner('planner_apply', mode)
+}
+
+function quoteSource(token?: object | null): AnalyticsEventParams {
+  if (token === undefined || !canMeasurePlanner()) return {}
+  if (token === null) return {quote_path:'direct'}
+  // An already applied plan without a current-consent tag cannot be attributed.
+  const mode = plannerTags.get(token)
+  return mode ? {quote_path:'planned', planner_mode:mode} : {quote_path:'unknown'}
+}
 
 function safeStorage(storage: Storage | undefined, key: string): AnalyticsAttribution {
   if (!storage) return {}
@@ -75,6 +126,8 @@ export function captureAttribution() {
 export function clearAttributionStorage() {
   if (typeof window === 'undefined') return
   window.__poxiolAnalyticsEnabled = false
+  plannerTags = new WeakMap()
+  plannerEvents.clear()
   try {
     window.localStorage.removeItem(firstTouchKey)
   } catch {
@@ -99,6 +152,7 @@ export function trackPageView(pagePath: string, pageTitle: string) {
 function formParams(context: LeadEventContext, details: FormEventDetails = {}): AnalyticsEventParams {
   return {
     ...context,
+    ...(context.form_id === 'factory_quote_form' ? quoteSource(details.quote_plan) : {}),
     page_path: typeof window === 'undefined' ? '' : window.location.pathname,
     origin_page: normalizeFormOriginPage(details.origin_page),
     entry_product: normalizeAnalyticsEntryProduct(details.entry_product),

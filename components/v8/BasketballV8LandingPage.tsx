@@ -98,7 +98,7 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
       {planningDecision !== 'WITHHELD' && (
         <OrderPlanning
           mode="basketball"
-          sampleDetails={['number', 'waistband'].every(stage => realProofMedia.some(photo => photo.stage === stage))}
+          sampleDetails={realProofMedia}
         />
       )}
       <BuyerDecisionPanel content={SEO033_BASKETBALL_CONTENT} />

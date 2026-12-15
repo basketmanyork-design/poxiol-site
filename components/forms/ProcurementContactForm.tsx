@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react'
 import {contextualInquiryHref,type InquiryContext} from '@/lib/inquiry-context'
 import {useInquiryContext} from '@/components/useInquiryContext'
 import {createLeadEventContext,type FormEventDetails,type LeadFormId} from '@/lib/analytics/core'
-import {trackFileSelect,trackFileUpload,trackFormStart,trackFormStepComplete,trackFormStepView,trackFormSubmit,trackFormValidationError,trackLead,trackSampleApplicationSubmitted,trackSampleFormStart} from '@/lib/analytics/client'
+import {recordAppliedPlan,transferPlannerTag,trackFileSelect,trackFileUpload,trackFormStart,trackFormStepComplete,trackFormStepView,trackFormSubmit,trackFormValidationError,trackLead,trackSampleApplicationSubmitted,trackSampleFormStart} from '@/lib/analytics/client'
 import {DELIVERY_COUNTRIES,PRODUCT_OPTIONS,quoteBrief,planBrief,type AppliedBrief,type QuoteBrief,createProcurementFormData,sampleQualificationFieldsFromProcurement,validateProcurementFields,type ProcurementFields,type ProductLine} from '@/lib/procurement-inquiry'
 import {PROCUREMENT_FORM_STEPS,errorsForProcurementStep,firstValidationSection,type ProcurementFormStep} from '@/lib/procurement-form-steps'
 import {ProjectInquiryRequestError,sendProjectInquiry} from '@/lib/project-inquiry-request'
@@ -60,7 +60,11 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   // qualification set, and every one of them remains mandatory at submit time.
   const staged = intent === 'sample' || intent === 'mockup'
   const stepIndex = PROCUREMENT_FORM_STEPS.findIndex(item=>item.id===step)
-  const analyticsDetails = (): FormEventDetails => ({origin_page:context.source,entry_product:entryProduct.current})
+  const appliedToken = useRef<object|null>(null)
+  const analyticsDetails = (): FormEventDetails => ({
+    origin_page:context.source,entry_product:entryProduct.current,
+    ...(progressive ? {quote_plan:appliedToken.current} : {}),
+  })
   const previousStep = useRef({step,stage})
   useEffect(() => {
     const moved = previousStep.current.step !== step || previousStep.current.stage !== stage
@@ -90,7 +94,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   useEffect(() => {
     if (!progressive || !context.queryReady) return
     const view = () => {
-      try {trackFormStepView(createLeadEventContext(formId,formType),step,{origin_page:context.source,entry_product:entryProduct.current})} catch {}
+      try {trackFormStepView(createLeadEventContext(formId,formType),step,{origin_page:context.source,entry_product:entryProduct.current,...(appliedToken.current ? {quote_plan:appliedToken.current} : {})})} catch {}
     }
     view()
     // A visitor can opt in while already viewing the form. Never queue older steps.
@@ -120,21 +124,25 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         return
       }
       plannerRow.current = plan.applied
+      appliedToken.current = {}
       setFields(current=>({...current,products:plan.products,additionalDetails:plan.additionalDetails}))
       setMessage('')
       setErrors({})
       setBriefNotice({text:'Plan added to product '+(plan.applied.index+1)+' and Additional Details. Review the quantities and notes before continuing.'})
       try {
-        trackFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current})
+        recordAppliedPlan(brief,appliedToken.current)
+        trackFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current,quote_plan:appliedToken.current})
       } catch {}
     }
   },[fields,state,context.source,formId,formType])
   useEffect(() => {
     if (!progressive || !context.queryReady || !window.addEventListener) return
     const receive = (event:Event) => {
-      const brief = quoteBrief((event as CustomEvent<unknown>).detail)
+      const detail = (event as CustomEvent<unknown>).detail
+      const brief = quoteBrief(detail)
       if (!brief) return
       event.preventDefault()
+      try {transferPlannerTag(detail,brief)} catch {}
       onBrief.current(brief)
     }
     window.addEventListener('poxiol:brief',receive)
@@ -162,7 +170,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     setErrors(current => {const next={...current};delete next[`${key}-${index}`];return next})
   }
   function startAnother() {
-    plannerRow.current=null;setBriefNotice(null)
+    plannerRow.current=null;appliedToken.current=null;setBriefNotice(null)
     setFields(blank);setContactMode('');setAddOtherContact(false);setFile(null);setErrors({});setMessage('');setReference('');setState('idle');setStep('products');setStage(1);submissionKey.current='';entryProduct.current='';submitLock.current=false
   }
   function validateAll() {

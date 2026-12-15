@@ -1,3 +1,5 @@
+import {BuyerEvidence} from './BuyerEvidence'
+import type {V8MediaAsset} from '@/lib/v8/types'
 import type {Mode} from '@/lib/kit-planner'
 import {PlannerLink} from './PlannerLink'
 
@@ -46,7 +48,7 @@ const journeys = {
 
 const referenceStyle = 'inline-flex min-h-11 items-center text-sm font-bold text-neutral-950 underline decoration-neutral-400 underline-offset-4 hover:decoration-black'
 
-export function OrderPlanning({mode, sampleDetails}: {mode: keyof typeof journeys; sampleDetails?: boolean}) {
+export function OrderPlanning({mode, sampleDetails}: {mode: keyof typeof journeys; sampleDetails?: readonly V8MediaAsset[]}) {
   const journey = journeys[mode]
   return (
     <section id="order-planning" aria-labelledby="order-planning-title" className="scroll-mt-32 border-b border-neutral-200 bg-[#F4F6EF] px-5 py-8 text-left text-neutral-950 md:px-10 md:py-10 xl:px-20">
@@ -60,11 +62,6 @@ export function OrderPlanning({mode, sampleDetails}: {mode: keyof typeof journey
         </div>
         <div className="max-w-2xl">
           <p className="text-base leading-7 text-neutral-700">{journey.advice}</p>
-          {mode === 'basketball' && sampleDetails ? (
-            <p className="mt-2 text-sm leading-6 text-neutral-700">
-              Inspect the <a className={referenceStyle} href="#basketball-sample-number">number print</a> and <a className={referenceStyle} href="#basketball-sample-waistband">waistband</a> on one finished sample.
-            </p>
-          ) : null}
         </div>
         <div className="flex flex-col gap-1 sm:items-start lg:items-stretch">
           <PlannerLink mode={mode}>{journey.action}</PlannerLink>
@@ -72,6 +69,9 @@ export function OrderPlanning({mode, sampleDetails}: {mode: keyof typeof journey
           <a className={referenceStyle + ' justify-center text-center'} href={journey.reference}>{journey.referenceText}</a>
         </div>
       </div>
+      {(mode === 'soccer' || mode === 'basketball' || mode === 'label') && (
+        <BuyerEvidence mode={mode} assets={sampleDetails} />
+      )}
     </section>
   )
 }

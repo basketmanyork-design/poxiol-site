@@ -1,3 +1,4 @@
+import {BuyerEvidence} from '@/components/v8/BuyerEvidence'
 import Link from 'next/link'
 import {getRedirectDestinations} from '@/lib/release/redirect-sources'
 import {contextualInquiryHref} from '@/lib/inquiry-context'
@@ -255,6 +256,10 @@ export function ArticleTemplate({article}: {article: CmsArticle}) {
           {article.publishedAt ? <time dateTime={article.publishedAt}>Published {article.publishedAt.slice(0, 10)}</time> : null}
           {article.updatedAt ? <time dateTime={article.updatedAt}>Updated {article.updatedAt.slice(0, 10)}</time> : null}
         </div>
+
+        {article.articleType === 'resource' && article.slug === 'custom-soccer-kits-wholesale-guide' && !article.bodyBlocks?.length && (
+          <BuyerEvidence mode="wholesale" />
+        )}
 
         {costGuide ? (
           <div data-mobile-inquiry-hero className="mt-5 flex flex-wrap items-center gap-3">

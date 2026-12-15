@@ -41,7 +41,7 @@ for (const [slug, title, product, supporting, markers] of goals) {
   assert.equal(guide.seo.focusKeyword, title)
   assert.equal(guide.author, 'POXIOL Editorial Team')
   assert.equal(guide.reviewedBy, undefined, 'Do not imply a new production review')
-  assert.equal(guide.updatedAt, '2026-12-13T00:00:00.000Z')
+  assert.equal(guide.updatedAt, slug === 'custom-soccer-kits-wholesale-guide' ? '2026-12-15T00:00:00.000Z' : '2026-12-13T00:00:00.000Z')
   assert.equal(guide.publishedAt, undefined, 'Do not infer the missing original publication date')
   assert.equal(guide.faqs.length, 4)
   const sections = guide.sections.flatMap(section => section.content)

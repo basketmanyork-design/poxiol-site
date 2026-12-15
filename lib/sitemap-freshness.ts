@@ -94,6 +94,7 @@ const BUYER_GUIDANCE_ROUTES = new Set([
 
 const PLANNER_RELEASE = new Date('2026-12-15T00:00:00.000Z')
 const PLANNER_ROUTES = new Set([
+  '/resources/custom-soccer-kits-wholesale-guide/', '/oem-soccer-apparel-manufacturer/',
   '/get-quote/', '/contact/', '/free-mockup/', '/solutions/', '/quality-control-process/',
   '/products/soccer-jerseys/', '/products/basketball-uniforms/', '/products/training-wear/',
   '/private-label-teamwear/',
