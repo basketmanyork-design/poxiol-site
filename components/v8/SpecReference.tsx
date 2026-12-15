@@ -19,7 +19,8 @@ export function SoccerReference({sources}:{sources:Source[]}) {
     <div className={styles.top}><div><small>Original design references</small><h3 id="kit-spec">Choose a collar, sleeve and fabric</h3></div>
     <p>Choose three references for your sample. Confirm fibre content, fabric weight and sizing before bulk pricing.</p></div>
     <div className={styles.grid}>{sources.map((a,i)=><div className={styles.pick} key={a.id}>
-      <svg viewBox={options[i].rect.join(' ')} role="img" aria-label={labels[i]+' '+options[i].label} preserveAspectRatio="xMidYMid meet"><image href={a.src} width={a.width} height={a.height}/></svg>
+      <svg viewBox={options[i].rect.join(' ')} role="img" aria-label={labels[i]+' '+options[i].label} preserveAspectRatio="xMidYMid meet"><defs><clipPath id={'spec-crop-'+a.id} clipPathUnits="userSpaceOnUse"><rect x={options[i].rect[0]} y={options[i].rect[1]} width={options[i].rect[2]} height={options[i].rect[3]}/></clipPath></defs>
+        <image clipPath={'url(#spec-crop-'+a.id+')'} href={a.src} width={a.width} height={a.height}/></svg>
       <label>{labels[i]}<select value={choices[i]} onChange={e=>choose(choices.map((v,k)=>i===k?Number(e.target.value):v))}>
         {a.crops.map((item,k)=><option value={k} key={item.label}>{item.label}</option>)}</select></label>
     </div>)}</div>
