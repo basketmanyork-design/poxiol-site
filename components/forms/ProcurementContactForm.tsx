@@ -92,8 +92,8 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   useEffect(() => {
     if (!context.product || entryProduct.current) return
     entryProduct.current = context.product
-    setFields(current => ({...current,products:current.products[0].product ? current.products : [{product:context.product,quantity:'',unit:'sets'}]}))
-  },[context.product])
+    setFields(current => ({...current,products:current.products[0].product ? current.products : [{product:context.product,quantity:'',unit:'sets',...(intent==='sample' && context.style? {sampleStyle:context.style}:{})}]}))
+  },[context.product,context.style,intent])
 
   useEffect(() => {
     const suggestedBuyerRole = homeBuyerRole ?? context.buyerRole ?? ''
@@ -238,7 +238,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   }
   function editLine(index:number,key:'product'|'quantity'|'unit',value:string) {
     reviseSample(index,key==='product'?'product':'sample')
-    edit('products',fields.products.map((line,i) => i===index ? {...line,[key]:value} as ProductLine : line))
+    edit('products',fields.products.map((line,i) => i===index ? {...line,[key]:value,...(key==='product'?{sampleStyle:undefined}:{})} as ProductLine : line))
     setErrors(current => {const next={...current};delete next[`${key}-${index}`];return next})
   }
   function startAnother() {
@@ -382,6 +382,11 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
       {(!progressive||step==='products')?<section aria-labelledby="products-group"><h3 id="products-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black">Your Products</h3>
         <label className={label} htmlFor="buyer-role">Buyer Type (Optional)</label><select id="buyer-role" name="buyerRole" value={fields.buyerRole} onChange={event=>edit('buyerRole',event.target.value)} className={input}><option value="">Select if helpful</option>{['Team / School / Club','Brand / Reseller','Other Business Buyer'].map(value=><option key={value}>{value}</option>)}</select>
         {fields.products.map((line,index)=><div key={index} className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+          {intent==='sample'&&typeof line.sampleStyle==='string'&&<div className="mb-4 rounded-lg border border-lime-600 bg-white p-3" data-clarity-mask="true">
+            <label className={label} htmlFor={index===0?'inquiry-style':'inquiry-style-'+index}>Sample reference (optional)</label>
+            <input className={input} id={index===0?'inquiry-style':'inquiry-style-'+index} value={line.sampleStyle} maxLength={120} autoComplete="off" onChange={event=>edit('products',fields.products.map((p,j)=>j===index?{...p,sampleStyle:event.target.value}:p))}/>
+            <p className="mt-2 text-sm text-neutral-700">From the product page. Edit or clear this reference before sending. Availability and final specifications need confirmation.</p>
+          </div>}
           {intent==='sample'&&<h4 className="mb-3 font-black">Sample request {fields.products.length>1?index+1:''}</h4>}
           <div className="grid gap-4 sm:grid-cols-[1.4fr_.6fr_.6fr]">
           <div><label className={label} htmlFor={`product-${index}`}>Products Needed *</label><select id={`product-${index}`} name={`product-${index}`} value={PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?line.product:line.product?'custom':''} onChange={event=>editLine(index,'product',event.target.value==='custom'?line.product:event.target.value)} className={input}><option value="">Choose a product</option>{PRODUCT_OPTIONS.map(product=><option key={product}>{product}</option>)}{line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?<option value="custom">{line.product==='Baseball Softball Uniforms' ? 'Baseball & Softball Uniforms' : 'Product from the page'}</option>:null}</select>{line.product==='Other'||(line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number]))?<input aria-label="Current product name" value={line.product==='Other'?'':line.product} onChange={event=>editLine(index,'product',event.target.value)} className={`${input} mt-2`} maxLength={120} placeholder="Describe this product" />:null}{fieldError(`product-${index}`)}</div>

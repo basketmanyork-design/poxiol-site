@@ -167,7 +167,7 @@ export default async function OEMPage() {
             Send the approved style revision and a list of changes. For a sponsor update, ask for a placement proof on the smallest size. For a new fabric or pattern, request a fit review and confirm whether a replacement sample is needed. Ask the factory to separate one-time development fees from repeat unit costs.
           </p>
           <p className="mt-4 font-bold underline underline-offset-4">
-            <Link href="/private-label-teamwear/#pack-check">Check a packed sample</Link> · <Link href="/get-quote/?planner=reorder#kit-planner">Compare a repeat order</Link>
+            <Link href="/private-label-teamwear/#pack-check">Check a packed sample</Link> · <Link href="/get-quote/?planner=reorder&amp;source=%2Foem-odm%2F&amp;product=OEM+%2F+ODM+Teamwear#kit-planner">Compare a repeat order</Link>
           </p>
         </div>
       </section>

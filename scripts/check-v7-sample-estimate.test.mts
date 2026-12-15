@@ -90,3 +90,14 @@ test('reject malformed or inconsistent handoff values and validate estimates at 
   assert.equal(quoteBrief({...sample,bulk:{quantity:'24',unit:'cartons'}}),null)
   assert.deepEqual(quoteBrief({...sample,bulk:{...sample.bulk,extra:'drop'}})?.bulk,sample.bulk)
 })
+
+test('sample references are editable, line-specific and kept out of other forms',()=>{
+  const one={...fields,products:[{product:'Soccer Uniforms',quantity:'1',unit:'pieces' as const,sampleStyle:'Y02 / B5 / Fabric 09'}]}
+  const data=createProcurementFormData(one,context)
+  assert.equal(data.get('selected_style'),'Y02 / B5 / Fabric 09')
+  const more=createProcurementFormData({...one,products:[...one.products,{product:'Basketball Uniforms',quantity:'1',unit:'pieces',sampleStyle:'POXIOL-RP-001'}]},context)
+  assert.equal(more.has('selected_style'),false)
+  assert.equal(JSON.parse(String(more.get('sample_style_references')))[1].line,2)
+  assert.equal(createProcurementFormData(one,{...context,intent:'quote'}).has('sample_style_references'),false)
+  assert.equal(createProcurementFormData({...one,products:[{...one.products[0],sampleStyle:' '}]},context).has('selected_style'),false)
+})

@@ -5,7 +5,7 @@ import {sampleQualificationOutcome, validateSampleQualification, type SampleQual
 
 export const PRODUCT_OPTIONS = ['Soccer Uniforms','Basketball Uniforms','Baseball Uniforms','Training Sets','Running & Track Uniforms','Warm-Up Wear','Other'] as const
 export type BulkEstimate = {quantity:string; unit:'pieces'|'sets'}
-export type ProductLine = {product: string; quantity: string; unit: 'pieces' | 'sets'; bulk?:BulkEstimate}
+export type ProductLine = {product: string; quantity: string; unit: 'pieces' | 'sets'; bulk?:BulkEstimate; sampleStyle?:string}
 export type QuoteBrief = {product:typeof PRODUCT_OPTIONS[number]; quantity:number; unit:ProductLine['unit']; summary:string; buyerRole?:BuyerRoleHint; bulk?:BulkEstimate}
 export type AppliedBrief = {line:ProductLine; index:number; summary:string}
 
@@ -172,6 +172,12 @@ export function createProcurementFormData(fields: ProcurementFields, context: {i
       }
     }
     if(estimates.length)data.set('estimated_bulk_products',JSON.stringify(estimates))
+    const sampleStyles=fields.products.flatMap((line,index)=>line.sampleStyle?.trim()
+      ? [{line:index+1,product:line.product.trim(),reference:line.sampleStyle.trim().slice(0,120)}] : [])
+    if(sampleStyles.length){
+      data.set('sample_style_references',JSON.stringify(sampleStyles))
+      if(fields.products.length===1)data.set('selected_style',sampleStyles[0].reference)
+    }
     const sampleFields = sampleQualificationFieldsFromProcurement(fields)
     data.set('organization_type', sampleFields.organizationType)
     data.set('organization_url', sampleFields.organizationUrl.trim())
