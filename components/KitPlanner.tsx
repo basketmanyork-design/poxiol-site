@@ -42,6 +42,7 @@ export default function KitPlanner(){
   const [expanded,setExpanded]=useState(false)
   const drafts=useRef<Partial<Record<Mode,Plan>>>({})
   const root=useRef<HTMLElement>(null)
+  const focusNewTeam=useRef<number|null>(null)
   const number=useRef<HTMLInputElement>(null)
   const brief=buildBrief(p)
   const metrics=usePlannerMetrics(open,p.mode,Boolean(brief))
@@ -137,9 +138,9 @@ export default function KitPlanner(){
               <div className={css.bar}>
                 <div><strong>Team split</strong><span>{p.groups.length ? (1+p.groups.length)+' teams · Shared kit options' : 'One kit specification, separate team totals'}</span></div>
                 <button type="button" disabled={p.groups.length>=7} onClick={()=>{
+                  focusNewTeam.current=p.groups.length
                   patch({groups:[...p.groups,{quantity:'',keepers:'0',sizes:p.sizes}]})
                   metrics.action('teams')
-                  requestAnimationFrame(()=>document.getElementById('group-count-'+p.groups.length)?.focus())
                 }}>+ Add team</button>
               </div>
               {p.groups.length>0&&<p>Team 1 uses the counts and size range above. For different designs, add another product in the quote form.</p>}
@@ -149,7 +150,9 @@ export default function KitPlanner(){
                 return <fieldset key={i} className={css.squad}>
                   <legend>{name}</legend>
                   <div className={css.fields}>
-                    <label>{soccer?'Outfield players':'Quantity'}<input id={'group-count-'+i} aria-label={name+(soccer?' outfield players':' quantity')} inputMode="numeric" maxLength={7} value={g.quantity} onChange={e=>edit({quantity:e.currentTarget.value})} /></label>
+                    <label>{soccer?'Outfield players':'Quantity'}<input id={'group-count-'+i} ref={el=>{
+                      if(el&&focusNewTeam.current===i){focusNewTeam.current=null;el.focus()}
+                    }} aria-label={name+(soccer?' outfield players':' quantity')} inputMode="numeric" maxLength={7} value={g.quantity} onChange={e=>edit({quantity:e.currentTarget.value})} /></label>
                     {soccer&&<label>Goalkeepers<input aria-label={name+' goalkeepers'} inputMode="numeric" maxLength={7} value={g.keepers} onChange={e=>edit({keepers:e.currentTarget.value})} /></label>}
                     <Select title={name+' sizes'} value={g.sizes} items={['Confirm later','Youth','Adult','Mixed youth and adult']} change={sizes=>edit({sizes})}/>
                     <button type="button" className={css.remove} aria-label={'Remove '+name} onClick={()=>patch({groups:p.groups.filter((_,j)=>i!==j)})}>Remove team</button>
