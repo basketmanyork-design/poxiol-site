@@ -13,6 +13,7 @@ export type PSEOPage = {
     prompt: string;
     heading: string;
     steps: { label: string; detail: string }[];
+    orderExample?: { heading: string; rows: { label: string; value: string }[] };
     links: { label: string; href: string }[];
     reference?: { label: string; href: string };
   };
@@ -34,16 +35,24 @@ export const pseoPages: PSEOPage[] = [
   // --- KNOWLEDGE GUIDES (From Content Pack) ---
   {
     slug: "basketball-positions-explained",
-    title: "5 Basketball Positions Explained | Roles and Numbers",
+    title: "Basketball Positions 1–5 | What Each Player Does",
     h1: "The five basketball positions",
     intro: "The five traditional basketball positions are point guard, shooting guard, small forward, power forward and center. Coaches often use the numbers 1 through 5 for these roles on a play diagram.",
-    metaDescription: "Learn the five basketball positions from point guard to center, what numbers 1 to 5 mean on a play diagram and how they differ from printed jersey numbers.",
+    metaDescription: "Who plays the 1 through 5 in basketball? Learn each role from point guard to center and see why a player’s position can differ from their jersey number.",
     content: "A player can fill different roles in different lineups. When ordering team uniforms, record the actual jersey number and fit for each player separately from the coach’s position chart.",
     publisher: POXIOL_PUBLISHER,
     buyerGuide: {
       action: "Ask about team fit",
       prompt: "Checking your squad sizes?",
-      heading: "Who does what on the court?",
+      heading: "Who plays the 1 through 5 on the court?",
+      orderExample: {
+        heading: "One player, two different numbers",
+        rows: [
+          {label: "Play diagram", value: "1 means point guard."},
+          {label: "Print roster", value: "If the player wears 14, put 14 on the jersey proof."},
+          {label: "Reversible set", value: "Check 14 on both playing sides. List jersey and shorts sizes separately."}
+        ]
+      },
       steps: [
         {
           label: "1 and 2  /  Guards",
@@ -64,8 +73,8 @@ export const pseoPages: PSEOPage[] = [
           href: "/guides/basketball-uniform-size-guide/"
         },
         {
-          label: "Explore basketball uniforms",
-          href: "/products/basketball-uniforms/"
+          label: "Check a reversible jersey sample",
+          href: "/products/basketball-uniforms/#buyer-evidence"
         }
       ],
       reference: {
@@ -118,16 +127,24 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "what-the-a-and-c-mean-on-a-jersey",
-    title: "What Do A and C Mean on a Hockey Jersey? | POXIOL",
+    title: "What Do A and C Mean on Hockey Jerseys? Captain vs Alternate",
     h1: "What do A and C mean on a hockey jersey?",
     intro: "On a hockey jersey, C means captain and A means alternate captain. If the captain is off the ice, an alternate on the ice can take the captain’s role in discussions with officials under NHL rules.",
-    metaDescription: "C stands for captain and A for alternate captain on a hockey jersey. Learn when the alternate steps in and how to check captain letters before printing.",
+    metaDescription: "C means captain and A means alternate captain on a hockey jersey. See when alternates step in and how to count letters for home and away jerseys.",
     content: "For a team order, put the letter in its own roster column. That keeps the captain designation separate from the player’s name, position and jersey number.",
     publisher: POXIOL_PUBLISHER,
     buyerGuide: {
       action: "Ask about lettering",
       prompt: "Planning team lettering?",
       heading: "How to read the letters",
+      orderExample: {
+        heading: "Count letters across home and away jerseys",
+        rows: [
+          {label: "Roster", value: "One captain and two alternates each need a home jersey and an away jersey."},
+          {label: "Print count", value: "That makes 2 C marks and 4 A marks across 6 jerseys."},
+          {label: "Artwork", value: "Check the letter against the crest on each color. Confirm whether the same players wear the letters in both kits."}
+        ]
+      },
       steps: [
         {
           label: "C  /  Captain",
@@ -144,7 +161,7 @@ export const pseoPages: PSEOPage[] = [
       ],
       links: [
         {
-          label: "Check names and numbers",
+          label: "Check lettering and number placement",
           href: "/customization/logo-name-number/"
         },
         {
@@ -188,16 +205,24 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "volleyball-positions-explained",
-    title: "Volleyball Positions Explained | Roles, Rotation and Libero",
+    title: "Volleyball Positions, Rotation and the Libero Jersey",
     h1: "Indoor volleyball positions explained",
     intro: "Indoor volleyball has six court positions. A player’s role, such as setter, outside hitter, opposite, middle blocker or libero, describes their job. The rotation determines their starting spot.",
-    metaDescription: "What do the setter, hitters, middle blocker and libero do? Learn how six rotation spots work and why the libero wears a different jersey.",
+    metaDescription: "Learn how six volleyball spots rotate, what setters, hitters and blockers do, and why the libero wears a different color. Count jerseys for your team.",
     content: "For an order, list the regular jersey and the contrasting libero jersey separately. If the same player needs both, count both garments and verify the number on each.",
     publisher: POXIOL_PUBLISHER,
     buyerGuide: {
       action: "Ask about jersey colors",
       prompt: "Choosing a libero jersey?",
       heading: "Roles in a six-player lineup",
+      orderExample: {
+        heading: "When 12 players need 14 jerseys",
+        rows: [
+          {label: "Regular jerseys", value: "Each of 12 players needs one regular jersey."},
+          {label: "Libero jerseys", value: "Two of those players also need a contrasting jersey. Add 2 for a total of 14."},
+          {label: "Proof check", value: "Match the two extra sizes and numbers to the roster. If an extra jersey replaces a regular one, adjust the count."}
+        ]
+      },
       steps: [
         {
           label: "Setter",
@@ -244,16 +269,24 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "football-positions-explained",
-    title: "American Football Positions Explained | Offense to Defense",
+    title: "American Football Positions | The Three Units Explained",
     h1: "American football positions explained",
     intro: "American football has three units. The offense tries to advance the ball, the defense tries to stop it, and special teams handle kicks, punts and returns.",
-    metaDescription: "Learn what the quarterback, linemen, linebackers and safeties do, how special teams work and what to check before assigning jersey numbers.",
+    metaDescription: "See what quarterbacks, linemen, receivers and safeties do in American football, how special teams work and why a player can appear on two lists.",
     content: "One athlete can play on more than one unit. When counting jerseys, match each position list to a single roster so a returner who also plays receiver is counted once per uniform.",
     publisher: POXIOL_PUBLISHER,
     buyerGuide: {
       action: "Ask about numbering",
       prompt: "Preparing a print roster?",
       heading: "The three units at a glance",
+      orderExample: {
+        heading: "Count the player once for each uniform",
+        rows: [
+          {label: "Depth chart", value: "The same player appears under wide receiver and kick returner."},
+          {label: "Kit request", value: "For one home and one away jersey, that player needs 2 jerseys, even with both roles."},
+          {label: "Roster check", value: "Match a single player reference to the two colors. Confirm the approved number and check the fit over pads."}
+        ]
+      },
       steps: [
         {
           label: "Offense",
@@ -388,7 +421,7 @@ export const pseoPages: PSEOPage[] = [
     title: "Custom Soccer Uniforms for Academies | Youth Kit Orders",
     h1: "Soccer kits for youth academies",
     intro: "Build an academy kit order by squad. Separate the goalkeeper kit from the outfield kit, then record each player’s shirt size, shorts size and number for every colorway.",
-    metaDescription: "Organize a youth soccer kit order by age group, goalkeeper colors, player sizes and squad numbers. Check the roster before you request a quote.",
+    metaDescription: "Request a youth soccer uniform quote for academy squads. Separate outfield and goalkeeper kits, youth and adult sizes, spare shirts and later additions.",
     content: "An age group alone cannot tell you how many shirts to order in each size. Start with a fitting list. Use a player reference instead of a child’s full name when you only need a cost estimate.",
     publisher: POXIOL_PUBLISHER,
     buyerGuide: {
@@ -396,6 +429,14 @@ export const pseoPages: PSEOPage[] = [
       action: "Quote academy kits",
       prompt: "Planning your next intake?",
       heading: "From squad list to kit order",
+      orderExample: {
+        heading: "Separate the opening order from later additions",
+        rows: [
+          {label: "First squad", value: "12 outfield players and 1 goalkeeper need 13 kits."},
+          {label: "Second squad", value: "10 outfield players and 1 goalkeeper need 11 kits. Keep the size lists separate."},
+          {label: "Supplier request", value: "Request 24 kits in total, including 2 goalkeeper kits. Ask for a separate option for spare shirts and confirm how to add players later."}
+        ]
+      },
       steps: [
         {
           label: "Choose the kit",
@@ -412,8 +453,8 @@ export const pseoPages: PSEOPage[] = [
       ],
       links: [
         {
-          label: "Explore soccer kits",
-          href: "/products/soccer-jerseys/"
+          label: "Plan a kit order by squad",
+          href: "/products/soccer-jerseys/#order-planning"
         },
         {
           label: "Check your team roster",
@@ -458,13 +499,21 @@ export const pseoPages: PSEOPage[] = [
     title: "OEM Basketball Apparel Manufacturer | Reversible Jerseys",
     h1: "Basketball apparel for private labels",
     intro: "For an OEM basketball set, define the jersey and shorts separately. If the jersey is reversible, supply artwork for both sides and specify how each side should look when worn.",
-    metaDescription: "Specify an OEM basketball jersey, shorts or reversible set. Check armholes, fabric, trim and print alignment before approving a sample for your brand.",
+    metaDescription: "Compare OEM quotes for reversible basketball uniforms and separate jerseys. Match shorts, number placement and garment counts before approving a sample.",
     content: "A quotation for a reversible jersey and one for two separate jerseys cover different products. Ask for a breakdown by garment and compare the number of playable color combinations, the construction and the packed weight.",
     buyerGuide: {
       product: "Basketball Uniforms",
       action: "Quote my basketball line",
       prompt: "Ready to compare sample options?",
       heading: "Three checks for your first sample",
+      orderExample: {
+        heading: "Compare two quotes for 20 players",
+        rows: [
+          {label: "Reversible jerseys", value: "20 double-sided jerseys and 20 pairs of shorts for both colors make 40 garments."},
+          {label: "Separate jerseys", value: "20 home jerseys, 20 away jerseys and the same 20 pairs of shorts make 60 garments."},
+          {label: "Compare like for like", value: "Ask both suppliers to include the same player numbers, trim and packaging. Confirm the shorts work with both colors."}
+        ]
+      },
       steps: [
         {
           label: "Cut and movement",
@@ -481,8 +530,8 @@ export const pseoPages: PSEOPage[] = [
       ],
       links: [
         {
-          label: "Explore basketball uniforms",
-          href: "/products/basketball-uniforms/"
+          label: "Check number print and waistband details",
+          href: "/products/basketball-uniforms/#buyer-evidence"
         },
         {
           label: "Compare reversible and single-layer jerseys",

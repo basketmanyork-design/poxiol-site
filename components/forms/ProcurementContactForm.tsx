@@ -11,6 +11,7 @@ import {ProjectInquiryRequestError,sendProjectInquiry} from '@/lib/project-inqui
 import {requireContactFormEndpoint,type V8ConversionIntent} from '@/lib/v8/leads'
 import {SAMPLE_ORGANIZATION_TYPES,validateSampleQualification} from '@/lib/v8/sample-qualification'
 import {PrivacyStatusLink} from '../legal/PrivacyStatusLink'
+import {listenForSampleReview} from '@/lib/sample-handoff'
 
 const blank: ProcurementFields = {fullName:'',buyerRole:'',company:'',email:'',whatsapp:'',products:[{product:'',quantity:'',unit:'sets'}],requiredDeliveryDate:'',deliveryCountry:'',deliveryPostalCode:'',postalNotApplicable:false,additionalDetails:'',organizationType:'',organizationUrl:'',deliveryState:'',deliveryCity:'',internationalShippingConsent:false,businessUseConfirmation:false}
 const input = 'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-500'
@@ -106,6 +107,18 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   const [briefNotice,setBriefNotice] = useState<{text:string; pending?:QuoteBrief}|null>(null)
   const briefRef = useRef<HTMLDivElement>(null)
   const onBrief = useRef<(brief:QuoteBrief,confirm?:boolean)=>void>(()=>{})
+  const [sampleDraft,setSampleDraft]=useState<QuoteBrief|null>(null)
+  const draftPanel=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(intent!=='sample'||!context.queryReady)return
+    return listenForSampleReview(setSampleDraft)
+  },[intent,context.queryReady])
+  useEffect(()=>{
+    if(sampleDraft){
+      draftPanel.current?.focus({preventScroll:true})
+      draftPanel.current?.scrollIntoView({block:'start',behavior:'instant'})
+    }
+  },[sampleDraft])
 
   useEffect(() => {
     onBrief.current = (brief,confirm=false) => {
@@ -114,6 +127,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         return
       }
       setStep('products')
+      if(intent==='sample')setStage(1)
       const plan = planBrief(fields,brief,plannerRow.current,entryProduct.current)
       if (!plan) {
         setBriefNotice({text:'Your entries are unchanged. Make room for the plan by checking the six-product limit and the 4,000-character details limit, then try again.'})
@@ -124,17 +138,23 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         return
       }
       plannerRow.current = plan.applied
-      appliedToken.current = {}
+      if(intent==='sample')setSampleDraft(null)
+      appliedToken.current = intent==='quote'?{}:null
       setFields(current=>({...current,products:plan.products,additionalDetails:plan.additionalDetails}))
       setMessage('')
       setErrors({})
-      setBriefNotice({text:'Plan added to product '+(plan.applied.index+1)+' and Additional Details. Review the quantities and notes before continuing.'})
+      setBriefNotice({text:intent==='sample'?'One sample added. Estimated bulk quantities are in Additional Details. Review the piece, quantities and qualification fields before submitting.':'Plan added to product '+(plan.applied.index+1)+' and Additional Details. Review the quantities and notes before continuing.'})
       try {
-        recordAppliedPlan(brief,appliedToken.current)
-        trackFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current,quote_plan:appliedToken.current})
+        if(intent==='sample'){
+          trackFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current})
+          trackSampleFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current})
+        }else if(appliedToken.current){
+          recordAppliedPlan(brief,appliedToken.current)
+          trackFormStart(createLeadEventContext(formId,formType),{origin_page:context.source,entry_product:entryProduct.current,quote_plan:appliedToken.current})
+        }
       } catch {}
     }
-  },[fields,state,context.source,formId,formType])
+  },[fields,state,context.source,formId,formType,intent])
   useEffect(() => {
     if (!progressive || !context.queryReady || !window.addEventListener) return
     const receive = (event:Event) => {
@@ -165,11 +185,28 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     setErrors(current => {const next={...current};delete next[String(key)];return next})
     try {trackFormStart(analytics,analyticsDetails());if(intent==='sample')trackSampleFormStart(analytics,analyticsDetails())} catch {}
   }
+  function removeProduct(index:number) {
+    if (state !== 'idle' || submitLock.current) return
+    const applied=plannerRow.current
+    if(applied && index===applied.index){
+      const intact=fields.additionalDetails.endsWith(applied.summary)
+      // Remove only the exact auto-appended suffix. The buyer may have edited their notes.
+      if(intact)edit('additionalDetails',fields.additionalDetails.slice(0,-applied.summary.length))
+      plannerRow.current=null
+      appliedToken.current=null
+      setBriefNotice(intact?null:{text:'Product removed. Your edited notes are unchanged. Please check Additional Details for any references to the removed product.'})
+    }else if(applied && index<applied.index){
+      plannerRow.current={...applied,index:applied.index-1}
+      if(!briefNotice?.pending)setBriefNotice(null)
+    }
+    edit('products',fields.products.filter((_,i)=>i!==index))
+  }
   function editLine(index:number,key:keyof ProductLine,value:string) {
     edit('products',fields.products.map((line,i) => i===index ? {...line,[key]:value} as ProductLine : line))
     setErrors(current => {const next={...current};delete next[`${key}-${index}`];return next})
   }
   function startAnother() {
+    setSampleDraft(null)
     plannerRow.current=null;appliedToken.current=null;setBriefNotice(null)
     setFields(blank);setContactMode('');setAddOtherContact(false);setFile(null);setErrors({});setMessage('');setReference('');setState('idle');setStep('products');setStage(1);submissionKey.current='';entryProduct.current='';submitLock.current=false
   }
@@ -266,7 +303,17 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     </div>
     <header><p className="text-xs font-black uppercase tracking-widest text-green-800">POXIOL Project Inquiry</p>{showTitle ? <h2 className="mt-2 text-3xl font-black">{title}</h2> : null}<p className="mt-3 leading-7 text-neutral-700">{subtitle}</p><p className="mt-3 text-sm text-neutral-600">Additional details and artwork are optional. We review product and delivery feasibility after receiving your request.</p></header>
     {progressive?<div className="mt-6" aria-label="Quote request progress"><p className="text-sm font-bold text-neutral-700">Step {stepIndex + 1} of {PROCUREMENT_FORM_STEPS.length}</p><ol className="mt-3 grid grid-cols-3 gap-2">{PROCUREMENT_FORM_STEPS.map(item=><li key={item.id} aria-current={item.id===step?'step':undefined} className={`rounded-full px-3 py-2 text-center text-xs font-black ${item.id===step?'bg-neutral-950 text-white':'bg-neutral-100 text-neutral-600'}`}>{item.title}</li>)}</ol></div>:null}
-    {briefNotice && <div ref={briefRef} tabIndex={-1} className="mt-4 scroll-mt-28 rounded-2xl border border-lime-400 bg-lime-50 p-4 text-sm leading-6">
+      {intent==='sample'&&sampleDraft&&!briefNotice?.pending&&state==='idle'&&<div ref={draftPanel} id="sample-draft" tabIndex={-1} data-clarity-mask="true" className="mt-4 scroll-mt-28 rounded-2xl border border-neutral-300 bg-neutral-50 p-5 text-neutral-950">
+        <h3 className="text-xl font-black">Review your sample request</h3>
+        <p className="mt-1 font-bold">{sampleDraft.product} · 1 piece</p>
+        <p className="my-4 whitespace-pre-line break-words text-sm leading-6">{sampleDraft.summary}</p>
+        <p className="text-sm">This adds one piece to the form. Check your details before sending. All sample approvals and shipping checks still apply.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="min-h-11 rounded-full bg-neutral-950 px-5 text-sm font-bold text-white" onClick={()=>onBrief.current(sampleDraft)}>Use these sample details</button>
+          <button type="button" className="min-h-11 px-3 text-sm font-bold underline" onClick={()=>{setSampleDraft(null);setBriefNotice(null)}}>Discard this draft</button>
+        </div>
+      </div>}
+      {briefNotice && <div ref={briefRef} tabIndex={-1} className="mt-4 scroll-mt-28 rounded-2xl border border-lime-400 bg-lime-50 p-4 text-sm leading-6">
       <p role="status" className="font-semibold">{briefNotice.text}</p>
       {briefNotice.pending && <div className="mt-3 flex flex-wrap gap-2">
         <p className="w-full">{briefNotice.pending.quantity} {briefNotice.pending.unit} · {briefNotice.pending.product}</p>
@@ -295,7 +342,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
           <div><label className={label} htmlFor={`product-${index}`}>Products Needed *</label><select id={`product-${index}`} name={`product-${index}`} value={PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?line.product:line.product?'custom':''} onChange={event=>editLine(index,'product',event.target.value==='custom'?line.product:event.target.value)} className={input}><option value="">Choose a product</option>{PRODUCT_OPTIONS.map(product=><option key={product}>{product}</option>)}{line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?<option value="custom">Product from the page</option>:null}</select>{line.product==='Other'||(line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number]))?<input aria-label="Current product name" value={line.product==='Other'?'':line.product} onChange={event=>editLine(index,'product',event.target.value)} className={`${input} mt-2`} maxLength={120} placeholder="Describe this product" />:null}{fieldError(`product-${index}`)}</div>
           <div><label className={label} htmlFor={`quantity-${index}`}>Quantity *</label><input id={`quantity-${index}`} name={`quantity-${index}`} type="number" min="1" max="1000000" step="1" inputMode="numeric" value={line.quantity} onChange={event=>editLine(index,'quantity',event.target.value)} className={input} aria-describedby={`help-quantity-${index} error-quantity-${index}`} /><p id={`help-quantity-${index}`} className="mt-1 text-xs text-neutral-600">Enter the quantity you are considering.</p>{fieldError(`quantity-${index}`)}</div>
           <div><label className={label} htmlFor={`unit-${index}`}>Unit *</label><select id={`unit-${index}`} name={`unit-${index}`} value={line.unit} onChange={event=>editLine(index,'unit',event.target.value)} className={input}><option value="sets">Sets</option><option value="pieces">Pieces</option></select>{fieldError(`unit-${index}`)}</div>
-        </div>{fields.products.length>1?<button type="button" onClick={()=>edit('products',fields.products.filter((_,i)=>i!==index))} className="mt-3 min-h-11 font-bold underline">Remove this product</button>:null}</div>)}
+        </div>{fields.products.length>1?<button type="button" onClick={()=>removeProduct(index)} className="mt-3 min-h-11 font-bold underline">Remove this product</button>:null}</div>)}
         <button type="button" disabled={fields.products.length>=6} onClick={()=>edit('products',[...fields.products,{product:'',quantity:'',unit:'sets'}])} className="mt-3 min-h-11 rounded-full border border-neutral-950 px-4 font-bold">Add another product</button>{fieldError('products')}
         {intent==='sample'?<div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4"><label className="flex min-h-11 items-start gap-3 text-sm font-semibold"><input name="business_use_confirmation" type="checkbox" checked={fields.businessUseConfirmation} onChange={event=>edit('businessUseConfirmation',event.target.checked)} className="mt-1" /> <span>I confirm this sample is for a team, school, club, league, sports brand, distributor, reseller or other business use—not a personal single-piece retail order.</span></label>{fieldError('businessUseConfirmation')}</div>:null}
         <div className="mt-5"><label className={label} htmlFor="additional-details">Additional Details (Optional)</label><textarea id="additional-details" name="additional_details" rows={4} maxLength={4000} value={fields.additionalDetails} onChange={event=>edit('additionalDetails',event.target.value)} className={input} placeholder="Add colors, design ideas or questions you would like us to review." />{fieldError('additionalDetails')}</div>

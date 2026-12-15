@@ -111,6 +111,20 @@ export default async function PSEOPage({ params }: Props) {
                 </ul>
                 {guide.reference ? <a className="mt-2 inline-flex min-h-11 items-center text-sm text-neutral-300 underline underline-offset-4" href={guide.reference.href}>{guide.reference.label}</a> : null}
                 <p className="mt-6 max-w-3xl text-lg leading-relaxed text-neutral-200">{page.content}</p>
+                {guide.orderExample && (
+                  <section id="order-example" aria-labelledby="order-example-heading" className="mt-7 scroll-mt-28 border-l-2 border-[#B6FF00] bg-white/5 px-5 py-5 sm:px-7 sm:py-6">
+                    <p className="text-xs font-bold uppercase tracking-widest text-[#B6FF00]">Order example</p>
+                    <h3 className="mt-2 text-balance text-xl font-bold leading-snug sm:text-2xl" id="order-example-heading">{guide.orderExample.heading}</h3>
+                    <dl className="mt-3 divide-y divide-white/10">
+                      {guide.orderExample.rows.map(({label, value}) => (
+                        <div key={label} className="grid gap-1 py-3 last:pb-0 sm:grid-cols-[12rem_1fr] sm:gap-5">
+                          <dt className="font-semibold text-neutral-100">{label}</dt>
+                          <dd className="leading-6 text-neutral-300">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
                 <div className="mt-3 flex flex-wrap gap-x-7">
                   {guide.links.slice(1).map(({label, href}) => (
                     <Link key={href} href={href} className="inline-flex min-h-11 items-center font-bold text-[#B6FF00] underline underline-offset-4">{label}</Link>

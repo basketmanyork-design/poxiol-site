@@ -8,6 +8,25 @@
 .open i{border-radius:100%;background:#151813;color:white;display:grid;place-items:center;height:34px;width:34px;font-size:22px;font-style:normal}
 .planner :is(input,select,button,summary,a){scroll-margin-block:9rem}
 .planner :focus-visible{outline:3px solid #2973d1;outline-offset:2px}
+.parts{margin:22px 0 12px;border-top:1px solid #c3caba;padding-top:20px;scroll-margin-top:104px}
+.parts h3{font-size:20px;line-height:1.25;font-weight:850;letter-spacing:-.04em}
+.parts p{font-size:14px;line-height:1.55;margin:8px 0;color:#41493b}
+.parts table{border-collapse:collapse;width:100%;font-size:14px;background:white;font-variant-numeric:tabular-nums}
+.parts td,.parts th{text-align:center;padding:10px 5px;border-bottom:1px solid #dbe0d5;overflow-wrap:anywhere}
+.parts th:first-child{text-align:left;width:25%;padding-left:10px}
+.parts thead{background:#1f241b;color:white}
+.parts tbody td:last-child{font-weight:850;background:#e2f7b4}
+.handoff{border-block:1px solid #41483b;margin:12px 0;color:white}
+.handoff summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;font-weight:700}
+.handoff textarea{display:block;background:white;color:#191f13;border-radius:8px;padding:10px;width:100%;font-size:16px;line-height:1.5;resize:vertical}
+.handoff button,.handoff a{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;font-weight:740;text-align:left;min-height:46px;font-size:14px;color:#cbff51}
+.handoff p,.handoff label{font-size:14px;line-height:1.5;margin:8px 0 12px;display:block}
+.handoff select{display:block;color:#191f13;background:white;border-radius:7px;padding:10px;margin-top:6px;min-height:44px;width:100%;font-size:16px}
+.handoff div button{border:1px solid #c0db7d;justify-content:center;border-radius:8px}
+.handoff div button:disabled{opacity:.6}
+.handoff a{font-size:13px;text-decoration:underline}
+.planner .handoff :focus-visible{outline-color:white}
+@media(max-width:520px){.parts table{font-size:12px;table-layout:fixed}.parts td,.parts th{padding:9px 2px}.parts th:first-child{width:21%;padding-left:4px}.parts th:nth-child(4){width:18%}.parts th:nth-child(5){width:10%}.parts th:last-child{width:18%}}
 .planner .open:focus-visible{outline-offset:-5px}
 .nav,.choices{display:flex;gap:6px;flex-wrap:wrap}
 .nav{padding:20px 32px;border-bottom:1px solid #dfe1da;background:white}

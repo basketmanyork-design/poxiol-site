@@ -1,3 +1,5 @@
+import {SampleMeasurements} from './SampleMeasurements'
+
 const checks = [
   ['Fit and dimensions', 'A size chart with measurement points and agreed tolerances', 'Compare the same garment size laid flat. Check the chest, body length and waistband against the same measurement points.'],
   ['Artwork and numbers', 'The approved artwork version and a placement diagram for each side', 'Check the print against seam positions. For a reversible jersey, review both colours and the number on each side.'],
@@ -23,7 +25,9 @@ export function SampleReview() {
         <div className="mt-5 flex flex-wrap gap-x-7 text-sm font-bold underline-offset-4">
           <a className="inline-flex min-h-11 items-center underline" href="/guides/basketball-uniform-size-guide/">Check size measurements</a>
           <a className="inline-flex min-h-11 items-center underline" href="/guides/sample-first-vs-bulk-teamwear-order/">Compare sample and bulk orders</a>
+          <a className="inline-flex min-h-11 items-center underline" href="/products/basketball-uniforms/#buyer-evidence">See print and waistband details on a basketball sample</a>
         </div>
+        <SampleMeasurements />
       </div>
     </section>
   )

@@ -4,6 +4,8 @@ import {useEffect, useRef, useState} from 'react'
 import {usePlannerMetrics} from '@/lib/analytics/planner'
 import {buildBrief, compareRows, sampleSheet, fabricNotes, garments, initialPlan, labels, modes, plannerMode, rosterCsv, sampleChecks, type Mode, type Plan} from '@/lib/kit-planner'
 import css from './KitPlanner.module.css'
+import {matchBreakdown,sampleOptions,sampleRequest,teamsFor} from '@/lib/kit-planner'
+import {openSampleReview} from '@/lib/sample-handoff'
 
 function Select({title,value,items,change}:{title:string;value:string;items:string[];change:(v:string)=>void}){
   return <label>{title}<select value={value} onChange={e=>change(e.currentTarget.value)}>
@@ -45,6 +47,14 @@ export default function KitPlanner(){
   const focusNewTeam=useRef<number|null>(null)
   const number=useRef<HTMLInputElement>(null)
   const brief=buildBrief(p)
+  const parts=matchBreakdown(p)
+  const [sampling,setSampling]=useState(false)
+  const [item,setItem]=useState('')
+  const choices=sampleOptions(p)
+  const selected=choices.includes(item)?item:choices[0]
+  const stopHandoff=useRef<(()=>void)|undefined>(undefined)
+  const routeLoaded=useRef(false)
+  useEffect(()=>()=>stopHandoff.current?.(),[])
   const metrics=usePlannerMetrics(open,p.mode,Boolean(brief))
   const [snapshots,setSnapshots]=useState<Partial<Record<Mode,Plan>>>({})
   const saved=snapshots[p.mode]
@@ -54,6 +64,8 @@ export default function KitPlanner(){
     if(mode===p.mode)return
     drafts.current[p.mode]=p
     setPlan(drafts.current[mode] ?? {...initialPlan(mode),buyer:p.buyer})
+    setSampling(false)
+    setItem('')
     setNotice('')
   }
   useEffect(()=>{
@@ -61,7 +73,14 @@ export default function KitPlanner(){
       const url=new URL(window.location.href)
       const mode=plannerMode(url.searchParams.get('planner'))
       if(url.hash!=='#kit-planner' && (url.hash || !mode))return
-      if(mode)setPlan(old=>old.mode===mode?old:drafts.current[mode]??initialPlan(mode))
+      // Back to the planner via a fragment must keep any unsaved edits in the active sport.
+      if(!routeLoaded.current&&mode)setPlan(old=>old.mode===mode?old:drafts.current[mode]??initialPlan(mode))
+      if(!routeLoaded.current && mode==='soccer' && url.searchParams.get('example')==='two-kits'){
+        // Prefill only an empty plan on first entry.
+        setPlan(old=>old.quantity||old.groups.length?old:{...old,quantity:'12',kit:'Home and away'})
+        setNotice('Example for 12 outfield players. Adjust these numbers for your team.')
+      }
+      routeLoaded.current=true
       setOpen(true)
       if(url.hash==='#kit-planner')requestAnimationFrame(()=>root.current?.scrollIntoView({block:'start',behavior:'instant'}))
     }
@@ -120,8 +139,13 @@ export default function KitPlanner(){
               {multi&&<Select title="Quote unit" value={p.unit} items={['sets','pieces']} change={v=>patch({unit:v as Plan['unit']})}/>}
               {inputCount(p.quantity,soccer?'Outfield players':'Quantity','quantity')}
               {soccer&&inputCount(p.keepers,'Goalkeepers','keepers')}
-              {soccer&&dropdown('Kit per player','kit',['Jersey only','Shirt and shorts','Shirt, shorts and socks'])}
-              {soccer&&p.kit.includes('socks')&&dropdown('Socks','socks',['Club colours','Custom','Confirm later'])}
+              {soccer&&dropdown('Kit per player','kit',['Jersey only','Shirt and shorts','Shirt, shorts and socks','Home and away'])}
+              {soccer&&p.kit==='Home and away'&&<>
+                <Select title="Outfield shorts" items={['Shared','Separate']} value={p.shortStyle} change={shortStyle=>patch({shortStyle})}/>
+                <Select title="Sock pairs per outfield player" items={['0','1','2']} value={p.sockPairs} change={sockPairs=>patch({sockPairs})}/>
+                {teamsFor(p).some(t=>Number(t.keepers)>0)&&<Select title="Per goalkeeper" items={['One full kit','Two full kits','Shirt only']} value={p.keeperKit} change={keeperKit=>patch({keeperKit})}/>}
+              </>}
+              {soccer&&(p.kit.includes('socks')||Boolean(parts?.[2].total))&&dropdown('Socks','socks',['Club colours','Custom','Confirm later'])}
               {basket&&dropdown('Jersey','jersey',['Single layer','Reversible'])}
               {basket&&dropdown('Shorts','shorts',['Single layer','Reversible','No shorts'])}
               {p.mode==='training'&&dropdown('Training pieces','training',['Top and pants','Top and shorts','Top only'])}
@@ -133,6 +157,15 @@ export default function KitPlanner(){
               {dropdown('Size range','sizes',['Confirm later','Youth','Adult','Mixed youth and adult'])}
               {dropdown('Buying for','buyer',['Team or club','School or academy','Sports brand','Retailer or distributor'])}
             </div>
+            {parts&&<div id="piece-count" className={css.parts}>
+              <h3>Home &amp; away breakdown</h3>
+              <p>One set per player. Shared items count once. A full keeper kit includes a shirt, shorts and one pair of socks.</p>
+              <table aria-label="Itemised quantities">
+                <thead><tr><th scope="col">Item</th>{['Home','Away','Shared','GK','Total'].map(s=><th scope="col" key={s}>{s}</th>)}</tr></thead>
+                <tbody>{parts.map(r=><tr key={r.name}><th scope="row">{r.name}</th>{[r.home,r.away,r.shared,r.gk,r.total].map((n,i)=><td key={i}>{n}</td>)}</tr>)}</tbody>
+              </table>
+              <p>GK = goalkeepers. Totals include all teams. Your brief keeps this breakdown with the player count.</p>
+            </div>}
             {p.mode==='label'&&<Choices title="Itemise in the quote" items={labels} active={p.labels} change={v=>patch({labels:v})}/>}
             <div className={css.teams} id="team-split">
               <div className={css.bar}>
@@ -202,6 +235,24 @@ export default function KitPlanner(){
             {!brief && (p.quantity!==''||p.groups.length>0)&&<p role="alert" className={css.error}>Check {p.groups.length?'the counts for each team':soccer?'both counts':'the quantity'}. Enter {soccer?'at least one outfield player and zero or more goalkeepers':'a positive whole number'}. Limit of 1,000,000 items per line.</p>}
             <button type="button" className={css.apply} onClick={useBrief} disabled={!ready || !brief}>Use in quote form <span aria-hidden="true">↓</span></button>
             <p className={css.note}>Review before sending. Prices, quantities and timing are subject to project review.</p>
+            <div className={css.handoff}>
+              <button type="button" aria-expanded={sampling} aria-controls="sample-handoff" onClick={()=>setSampling(!sampling)}>Plan a sample from this brief <span aria-hidden="true">{sampling?'−':'+'}</span></button>
+              <div hidden={!sampling} id="sample-handoff">
+                <p>Choose one piece to request for review. Your planned bulk quantity stays in the notes. Applications require approval.</p>
+                <Select title="Sample piece" value={selected} items={choices} change={setItem}/>
+                <button type="button" disabled={!brief} onClick={()=>{
+                  stopHandoff.current?.()
+                  stopHandoff.current=openSampleReview(sampleRequest(p,selected),setNotice)
+                }}>Review sample in new tab ↗</button>
+                <p>Check before adding it to the form. Nothing is submitted automatically.</p>
+                {brief&&<details>
+                  <summary>Copy sample notes manually</summary>
+                  <p>Select {brief.product} and enter 1 piece in the blank form. Copy these notes into Additional Details.</p>
+                  <textarea id="manual-sample" aria-label="Sample notes to copy" readOnly rows={6} value={sampleRequest(p,selected)?.summary??''} onFocus={e=>e.currentTarget.select()}/>
+                </details>}
+                <a href="/sample-order/#sample-request-form" target="_blank" rel="noopener">Open blank sample form ↗</a>
+              </div>
+            </div>
             <div className={css.downloads}>
               <button type="button" disabled={!brief} onClick={()=>download('brief')}>Save brief (.txt)</button>
               <button type="button" disabled={!brief||brief.quantity>1000} onClick={()=>download('roster')}>Roster (.csv)</button>

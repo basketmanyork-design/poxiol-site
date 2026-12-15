@@ -100,6 +100,13 @@ const PLANNER_ROUTES = new Set([
   '/private-label-teamwear/',
 ])
 
+const ORDER_EXAMPLES_RELEASE = new Date('2026-12-15T00:00:00.000Z')
+const ORDER_EXAMPLE_ROUTES = new Set([
+  '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
+  '/volleyball-positions-explained/', '/football-positions-explained/',
+  '/custom-soccer-uniforms-for-academies/', '/oem-basketball-apparel-manufacturer/',
+])
+
 function normalizeRoute(route: string): string {
   if (!route || route === '/') return '/'
   return `/${route.replace(/^\/+|\/+$/g, '')}/`
@@ -108,6 +115,7 @@ function normalizeRoute(route: string): string {
 export function getRouteLastModified(route: string, sourceLastModified = BASELINE_LAST_MODIFIED): Date {
   const normalized = normalizeRoute(route)
   const releases = [BASELINE_LAST_MODIFIED.getTime(), sourceLastModified.getTime()]
+  if (ORDER_EXAMPLE_ROUTES.has(normalized)) releases.push(ORDER_EXAMPLES_RELEASE.getTime())
   if (PLANNER_ROUTES.has(normalized)) releases.push(PLANNER_RELEASE.getTime())
   if (BUYER_GUIDANCE_ROUTES.has(normalized)) releases.push(BUYER_GUIDANCE_RELEASE.getTime())
   if (SEO_POLISH_ROUTES.has(normalized)) releases.push(SEO_POLISH_RELEASE.getTime())
