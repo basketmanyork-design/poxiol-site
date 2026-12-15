@@ -276,7 +276,7 @@ export default function KitPlanner(){
                 <p>Check before adding it to the form. Nothing is submitted automatically.</p>
                 {brief&&<details>
                   <summary>Copy sample notes manually</summary>
-                  <p>Select {brief.product} and enter 1 piece in the blank form. Enter the estimated bulk quantity and unit separately if known. Copy these notes into Additional Details.</p>
+                  <p>Select {brief.product} and enter 1 piece in the blank form. Enter the estimated bulk quantity and unit separately if known. Copy these notes into Additional Details. If you change or clear the estimate, update the pasted quantities too. Copied notes do not sync automatically.</p>
                   <textarea id="manual-sample" aria-label="Sample notes to copy" readOnly rows={6} value={sampleRequest(p,selected)?.summary??''} onFocus={e=>e.currentTarget.select()}/>
                 </details>}
                 <a href="/sample-order/#sample-request-form" target="_blank" rel="noopener">Open blank sample form ↗</a>

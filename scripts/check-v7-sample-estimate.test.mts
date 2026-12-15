@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {buildBrief,initialPlan,sampleOptions,sampleRequest} from '../lib/kit-planner.ts'
 import {quoteBrief,planBrief,revisedSampleNotes,createProcurementFormData,validateProcurementFields,type ProcurementFields} from '../lib/procurement-inquiry.ts'
 import {errorsForProcurementStep,firstValidationSection} from '../lib/procurement-form-steps.ts'
+import {removePlanNotes,switchSampleProduct} from '../lib/procurement-inquiry.ts'
 
 const empty={products:[{product:'',quantity:'',unit:'sets' as const}],additionalDetails:'Retain this note.'}
 const soccer={...initialPlan('soccer'),quantity:'22',keepers:'2',kit:'Home and away',fabric:'Mesh'}
@@ -15,6 +16,30 @@ const fields:ProcurementFields={
   internationalShippingConsent:true,businessUseConfirmation:true,products:applied.products,additionalDetails:applied.additionalDetails
 }
 const context={intent:'sample' as const,sourcePage:'/sample-order/',submissionKey:'local-test',formType:'Test'}
+
+test('switching a linked product needs confirmation, drops estimates and sample references only on approval',()=>{
+  const original={...fields.products[0],sampleStyle:'Y02 / B5 / Fabric 09'}
+  const change=switchSampleProduct(original,'Basketball Uniforms')
+  assert.ok(change.confirm)
+  assert.equal(original.sampleStyle,'Y02 / B5 / Fabric 09')
+  assert.equal(original.bulk?.quantity,'24')
+  assert.ok(switchSampleProduct({...original,bulk:undefined},'Basketball Uniforms').confirm)
+  assert.ok(switchSampleProduct({...original,sampleStyle:''},'Basketball Uniforms').confirm)
+  assert.equal(switchSampleProduct(original,original.product).confirm,false)
+  const updated=createProcurementFormData({...fields,products:[change.line],additionalDetails:''},context)
+  assert.equal(updated.get('requested_product'),'Basketball Uniforms')
+  for(const key of ['estimated_bulk_products','estimated_bulk_quantity','estimated_bulk_unit','selected_style','sample_style_references']){
+    assert.equal(updated.has(key),false)
+  }
+})
+test('removing the applied product keeps buyer notes before and after, ambiguous or edited blocks require review',()=>{
+  const summary=applied.applied.summary
+  assert.deepEqual(removePlanNotes(fields.additionalDetails+'\nBuyer text.',summary),{notes:empty.additionalDetails+'\nBuyer text.',review:false})
+  assert.deepEqual(removePlanNotes(summary.trimStart()+'\nBuyer text.',summary.trimStart()),{notes:'Buyer text.',review:false})
+  for(const notes of [fields.additionalDetails.replace('Mesh','Keep personal choice'),fields.additionalDetails+summary]){
+    assert.deepEqual(removePlanNotes(notes,summary),{notes,review:true})
+  }
+})
 
 test('every sample item in every buyer path keeps the planned unit and sample unit separate',()=>{
   for(const mode of ['soccer','basketball','training','teamwear','label','reorder'] as const){

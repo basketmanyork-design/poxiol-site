@@ -99,7 +99,7 @@ const pageDefinitions = [
     canonicalPath: '/private-label-teamwear/',
     purpose: 'Private label teamwear carries your brand on the garment and its packaging. You can specify labels and packaging for an OEM or ODM project. Start with one style and check how the brand, size and item code appear on the garment, tag and bag.',
     seoTitle: 'Private Label Teamwear for Sports Brands & Distributors',
-    seoDescription: 'Private label teamwear for teamwear distributors, dealers, sportswear brands and custom resellers. Check two sizes against hangtags and bag barcodes.',
+    seoDescription: 'Private label teamwear for teamwear distributors, dealers, sportswear brands and custom resellers. Check neck labels, hangtags and packaging by size.',
     serviceDescription: 'Private-label teamwear for teamwear distributors, dealers, sportswear brands and custom resellers worldwide. Plan client collections, samples and repeat orders.',
     heroEyebrow: 'Labels and packaging',
     heroTitle: 'Private Label Teamwear Built Around Your Brand',

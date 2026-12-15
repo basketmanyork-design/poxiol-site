@@ -35,7 +35,7 @@ const expectedPages = [
     id: 'private-label-teamwear',
     route: '/private-label-teamwear/',
     title: 'Private Label Teamwear for Sports Brands & Distributors',
-    description: 'Private label teamwear for teamwear distributors, dealers, sportswear brands and custom resellers. Check two sizes against hangtags and bag barcodes.',
+    description: 'Private label teamwear for teamwear distributors, dealers, sportswear brands and custom resellers. Check neck labels, hangtags and packaging by size.',
     h1: 'Private Label Teamwear Built Around Your Brand',
     cta: 'Discuss Your OEM Project',
   },

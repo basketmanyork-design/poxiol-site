@@ -116,7 +116,7 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     priority: 35,
     canonicalPath: '/products/soccer-jerseys/',
     seoTitle: 'Soccer Jersey Supplier & Wholesale Soccer Kits | POXIOL',
-    seoDescription: 'Custom soccer jerseys and wholesale soccer kits for distributors, brands and custom resellers. Choose a collar, sleeve and fabric for your sample.',
+    seoDescription: 'Wholesale soccer kits for distributors, brands and custom resellers. Choose custom shirts and goalkeeper kits, then compare printing and sample costs.',
     primaryKeyword: 'custom soccer jerseys',
     secondaryKeywords: ['soccer jersey', 'soccer kit manufacturer', 'soccer jersey manufacturer', 'custom soccer kits', 'custom soccer uniforms', 'soccer kit supplier', 'soccer jersey supplier', 'soccer kits wholesale'],
     hero: {

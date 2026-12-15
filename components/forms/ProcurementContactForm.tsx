@@ -13,7 +13,7 @@ import {requireContactFormEndpoint,type V8ConversionIntent} from '@/lib/v8/leads
 import {SAMPLE_ORGANIZATION_TYPES,validateSampleQualification} from '@/lib/v8/sample-qualification'
 import {PrivacyStatusLink} from '../legal/PrivacyStatusLink'
 import {listenForSampleReview} from '@/lib/sample-handoff'
-import {revisedSampleNotes,type BulkEstimate} from '@/lib/procurement-inquiry'
+import {revisedSampleNotes,removePlanNotes,switchSampleProduct,type BulkEstimate} from '@/lib/procurement-inquiry'
 
 const blank: ProcurementFields = {fullName:'',buyerRole:'',company:'',email:'',whatsapp:'',products:[{product:'',quantity:'',unit:'sets'}],requiredDeliveryDate:'',deliveryCountry:'',deliveryPostalCode:'',postalNotApplicable:false,additionalDetails:'',organizationType:'',organizationUrl:'',deliveryState:'',deliveryCity:'',internationalShippingConsent:false,businessUseConfirmation:false}
 const input = 'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-500'
@@ -208,12 +208,12 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     if (state !== 'idle' || submitLock.current) return
     const applied=plannerRow.current
     if(applied && index===applied.index){
-      const intact=fields.additionalDetails.endsWith(applied.summary)
-      // Remove only the exact auto-appended suffix. The buyer may have edited their notes.
-      if(intact)edit('additionalDetails',fields.additionalDetails.slice(0,-applied.summary.length))
+      const cleaned=removePlanNotes(fields.additionalDetails,applied.summary)
+      if(!cleaned.review)edit('additionalDetails',cleaned.notes)
+      setSampleNoteHint('')
       plannerRow.current=null
       appliedToken.current=null
-      setBriefNotice(intact?null:{text:'Product removed. Your edited notes are unchanged. Please check Additional Details for any references to the removed product.'})
+      setBriefNotice(!cleaned.review?null:{text:'Product removed. Your edited notes are unchanged. Please check Additional Details for any references to the removed product.'})
     }else if(applied && index<applied.index){
       plannerRow.current={...applied,index:applied.index-1}
       if(!briefNotice?.pending)setBriefNotice(null)
@@ -228,7 +228,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     plannerRow.current=next.summary?{...applied,summary:next.summary}:null
     setBriefNotice(null)
     setSampleNoteHint(next.review?'Check your edited notes for earlier quantities before sending.':
-      change==='product'?'Product changed. Review the estimate and add any new sample specifications.':
+      change==='product'?'Product changed. Enter any new estimate and sample details for this product.':
       'The fields above replace the original counts. Review any changes to team splits or garment totals in your notes.')
   }
   function editEstimate(index:number,bulk?:BulkEstimate){
@@ -237,9 +237,14 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     setErrors(current=>{const next={...current};delete next[`bulk-${index}`];return next})
   }
   function editLine(index:number,key:'product'|'quantity'|'unit',value:string) {
+    const current=fields.products[index]
+    if(current[key]===value)return
+    const change=intent==='sample'&&key==='product'?switchSampleProduct(current,value):null
+    if(change?.confirm&&!window.confirm('Change this product and clear its previous bulk estimate and sample reference? Cancel to keep the current product and its details.'))return
     reviseSample(index,key==='product'?'product':'sample')
-    edit('products',fields.products.map((line,i) => i===index ? {...line,[key]:value,...(key==='product'?{sampleStyle:undefined}:{})} as ProductLine : line))
-    setErrors(current => {const next={...current};delete next[`${key}-${index}`];return next})
+    if(change?.confirm)setSampleNoteHint('Previous estimate and sample reference cleared. Enter any details for the new product and check Additional Details before sending.')
+    edit('products',fields.products.map((line,i) => i===index ? change?.line??{...line,[key]:value} as ProductLine : line))
+    setErrors(current => {const next={...current};delete next[`${key}-${index}`];if(change)delete next[`bulk-${index}`];return next})
   }
   function startAnother() {
     setSampleDraft(null)

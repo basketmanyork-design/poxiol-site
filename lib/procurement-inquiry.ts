@@ -9,6 +9,25 @@ export type ProductLine = {product: string; quantity: string; unit: 'pieces' | '
 export type QuoteBrief = {product:typeof PRODUCT_OPTIONS[number]; quantity:number; unit:ProductLine['unit']; summary:string; buyerRole?:BuyerRoleHint; bulk?:BulkEstimate}
 export type AppliedBrief = {line:ProductLine; index:number; summary:string}
 
+export function switchSampleProduct(line:ProductLine,product:string) {
+  if (!line.product || line.product===product) return {confirm:false,line:{...line,product}}
+  const confirm=Boolean(line.bulk?.quantity || line.sampleStyle?.trim())
+  return {confirm,line:{...line,product,bulk:undefined,sampleStyle:line.sampleStyle===undefined?undefined:''}}
+}
+
+// Only remove a uniquely identifiable, unchanged block. Preserve any buyer text
+// before or after it. An ambiguous or rewritten block requires buyer review.
+export function removePlanNotes(notes:string,summary:string){
+  const block=summary.trimStart()
+  const at=notes.indexOf(block)
+  if(!block||at<0||notes.lastIndexOf(block)!==at)return {notes,review:true}
+  let prefix=notes.slice(0,at)
+  let suffix=notes.slice(at+block.length)
+  if(summary.startsWith('\n\n')&&prefix.endsWith('\n\n'))prefix=prefix.slice(0,-2)
+  if(!prefix)suffix=suffix.replace(/^\n{1,2}/,'')
+  return {notes:prefix+suffix,review:false}
+}
+
 // Retire obsolete planner counts as soon as the buyer changes a linked row.
 // Never parse an estimate from free text or rewrite the buyer's own notes.
 export function revisedSampleNotes(notes:string,previous:AppliedBrief,change:'bulk'|'sample'|'product') {
