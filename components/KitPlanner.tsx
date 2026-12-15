@@ -38,6 +38,7 @@ export default function KitPlanner(){
   const [open,setOpen]=useState(false)
   const [notice,setNotice]=useState('')
   const [ready,setReady]=useState(false)
+  const [expanded,setExpanded]=useState(false)
   const drafts=useRef<Partial<Record<Mode,Plan>>>({})
   const root=useRef<HTMLElement>(null)
   const number=useRef<HTMLInputElement>(null)
@@ -123,14 +124,18 @@ export default function KitPlanner(){
               {dropdown('Buying for','buyer',['Team or club','School or academy','Sports brand','Retailer or distributor'])}
             </div>
             {p.mode==='label'&&<Choices title="Itemise in the quote" items={labels} active={p.labels} change={v=>patch({labels:v})}/>}
-            <details className={css.extra}>
-              <summary>Compare fabrics &amp; plan a sample</summary>
+            <div className={css.extra}>
+              <button type="button" className={css.toggle} aria-expanded={expanded} aria-controls="sample-planning" onClick={()=>setExpanded(!expanded)}>
+                <span aria-hidden="true">{expanded?'−':'+'}</span> Compare fabrics &amp; plan a sample
+              </button>
+              <div id="sample-planning" hidden={!expanded}>
               <div className={css.fabric}>
                 {(Object.keys(fabricNotes) as (keyof typeof fabricNotes)[]).map(f=><button key={f} type="button" aria-pressed={p.fabric===f} onClick={()=>patch({fabric:f})}><strong>{f}</strong>{fabricNotes[f]}</button>)}
               </div>
               <Choices title="Sample approval checklist" items={sampleChecks} active={p.checks} change={v=>patch({checks:v})}/>
               <a href="/fabric-guide/" target="_blank" rel="noopener">Read the fabric guide ↗</a>
-            </details>
+              </div>
+            </div>
           </div>
           <aside className={css.preview} aria-label="Your brief">
             <div className={css.total}>

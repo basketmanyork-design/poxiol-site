@@ -25,8 +25,8 @@
 .choices{margin-top:18px}
 .choices legend{margin-bottom:8px}
 .extra{border-top:1px solid #d7dbd2;margin-top:22px}
-.extra summary,.extra a{display:list-item;font-size:15px;padding:14px 0;cursor:pointer;font-weight:800;min-height:44px}
-.extra a{display:inline-block;text-decoration:underline;text-underline-offset:4px}
+.toggle,.extra a{display:block;text-align:left;font-size:15px;padding:14px 0;cursor:pointer;font-weight:800;min-height:44px}
+.toggle{width:100%}.toggle span{color:#354c0d;margin-right:6px;font-size:18px}.extra a{display:inline-block;text-decoration:underline;text-underline-offset:4px}
 .fabric{gap:8px;margin-top:0}
 .fabric button{font-size:13px;font-weight:400;text-align:left;line-height:1.45}
 .fabric strong{font-size:14px;font-weight:800;display:block;margin-bottom:6px}
