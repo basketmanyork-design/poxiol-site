@@ -106,10 +106,10 @@ export function compareRows(a:Plan,b:Plan):string[][] {
       rows.Shorts=p.shorts
       if(p.jersey==='Reversible'&&p.printing!=='No roster print')rows['Jersey print']=p.mark
     }
-    if(p.mode==='label')rows.Packaging=p.labels.join(', ')
+    if(p.mode==='label')rows.Packaging=labels.filter(label=>p.labels.includes(label)).join(', ')
     if(p.mode==='training')rows.Pieces=p.training
     if(p.mode==='reorder')Object.assign(rows,{Changes:p.repeat,Reference:p.reference,Review:p.review})
-    rows['Sample checks']=p.checks.join(', ')
+    rows['Sample checks']=sampleChecks.filter(check=>p.checks.includes(check)).join(', ')
     return rows
   }
   const l=columns(a),r=columns(b)

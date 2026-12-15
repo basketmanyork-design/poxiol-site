@@ -113,7 +113,7 @@ export default function KitPlanner(){
         <div className={css.layout}>
           <div className={css.editor}>
             <h2>{({soccer:'Plan your soccer kit',basketball:'Build a basketball set',label:'Specify your branding',training:'Plan your training kit',reorder:'Prepare a repeat order',teamwear:'Plan a teamwear order'})[p.mode]}</h2>
-            <p>{({soccer:'Enter outfield and goalkeeper counts separately. Each player gets the selected kit.',basketball:'Choose each piece separately, including which sides need print.',training:'Choose a combination and review fit across the squad.',label:'Choose a garment, then select the labels and packaging to include in your quote.',reorder:'Keep the original design reference ready. Availability and timing need a fresh check.',teamwear:'Build one product line here. Add different sports or styles in the quote form.'})[p.mode]}</p>
+            <p>{({soccer:'Enter outfield and goalkeeper counts separately. For goalkeeper-only requests, use the quote form below.',basketball:'Choose each piece separately, including which sides need print.',training:'Choose a combination and review fit across the squad.',label:'Choose a garment, then select the labels and packaging to include in your quote.',reorder:'Keep the original design reference ready. Availability and timing need a fresh check.',teamwear:'Build one product line here. Add different sports or styles in the quote form.'})[p.mode]}</p>
             <div className={css.fields}>
               {multi&&dropdown('Product','product',garments)}
               {multi&&<Select title="Quote unit" value={p.unit} items={['sets','pieces']} change={v=>patch({unit:v as Plan['unit']})}/>}
@@ -177,7 +177,7 @@ export default function KitPlanner(){
                 {!saved&&<button type="button" disabled={!brief} onClick={()=>{setSnapshots({...snapshots,[p.mode]:p});metrics.action('compare')}}>Pin option A</button>}
                 {saved&&<button type="button" onClick={()=>setSnapshots({...snapshots,[p.mode]:undefined})}>Clear A</button>}
               </div>
-              <p>{!saved?'Set a quantity, pin this version, then edit the kit to see what changes.':!brief?'Finish the current quantities to compare.':changes.length?'Only the current option goes into your quote. Swap to use the other one.':'Option A is saved. Change a selection above to see the differences.'} <small>Saved on this page until you refresh or leave.</small></p>
+              <p>{!saved?'Set a quantity, pin this version, then edit the kit to see what changes.':!brief?'Finish the current quantities to compare.':changes.length?'Only the current option goes into your quote. Swap to use the other one.':'Option A is saved. Change a selection above to see the differences.'} <small>Options stay here until you refresh or leave.</small></p>
               {saved&&brief&&changes.length>0&&<>
                 <table className={css.diffs} aria-label="Differences between kit options">
                   <thead><tr><th scope="col">Change</th><th scope="col">A · Pinned</th><th scope="col">B · Current</th></tr></thead>

@@ -36,3 +36,10 @@ test('sample review is a blank working record, reorder has reference and follow-
  assert.match(sampleSheet(re),/Size and fit.*measurement/)
  assert.doesNotMatch(buildBrief({...re,mode:'teamwear'})!.summary,/Previous sample|New print proof/)
 })
+test('comparing identical choices ignores selection order and detects omissions',()=>{
+ const a={...initialPlan('label'),quantity:'9',labels:['Hang tag','Neck label'],checks:['Size and fit','Logo placement']}
+ const b={...a,labels:a.labels.slice().reverse(),checks:a.checks.slice().reverse()}
+ assert.deepEqual(compareRows(a,b),[])
+ assert.deepEqual(compareRows(a,{...b,labels:['Hang tag']}).map(r=>r[0]),['Packaging'])
+ assert.deepEqual(compareRows(a,{...b,checks:['Size and fit']}).map(r=>r[0]),['Sample checks'])
+})
