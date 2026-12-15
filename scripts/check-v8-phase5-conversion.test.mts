@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {pageContentHtml} from './helpers/page-content-html.mjs'
+import {pageContentHtml,conversionFaqHtml} from './helpers/page-content-html.mjs'
 import {existsSync, readFileSync} from 'node:fs'
 import path from 'node:path'
 import {V8_CONVERSION_ENTRIES} from '../lib/v8/leads.ts'
@@ -193,7 +193,9 @@ if (outputMode) {
   assert.deepEqual(freeMockupFaqSchemas[0].mainEntity.map((item: {name: string}) => item.name), visibleFreeMockupQuestions, 'Free Mockup FAQPage schema must match the visible FAQ data.')
 
   const getQuoteHtml = read('out/get-quote/index.html')
-  const visibleGetQuoteFaqs = [...pageContentHtml(getQuoteHtml).matchAll(/<details\b[^>]*>[\s\S]*?<summary\b[^>]*>([\s\S]*?)<\/summary>[\s\S]*?<p\b[^>]*>([\s\S]*?)<\/p>[\s\S]*?<\/details>/gi)]
+  assert.match(getQuoteHtml, /id="supplier-sheet"/)
+  assert.match(getQuoteHtml, /id="roster-check"/)
+  const visibleGetQuoteFaqs = [...conversionFaqHtml(getQuoteHtml).matchAll(/<details\b[^>]*>[\s\S]*?<summary\b[^>]*>([\s\S]*?)<\/summary>[\s\S]*?<p\b[^>]*>([\s\S]*?)<\/p>[\s\S]*?<\/details>/gi)]
     .map((match) => ({
       question: match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
       answer: match[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),

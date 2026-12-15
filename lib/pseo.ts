@@ -448,7 +448,7 @@ export const pseoPages: PSEOPage[] = [
         },
         {
           label: "Freeze the roster",
-          detail: "Check numbers within each squad, then total the sizes by garment and design. List unassigned spares separately. Save one dated roster for future additions."
+          detail: "Check numbers within each squad, then total the sizes by garment and design. List unassigned spares separately. Save one dated roster for future additions. For a mid-season reorder, list only new players or replacements by squad, shirt size and number. Match the original artwork revision and confirm fabric availability before adding names."
         }
       ],
       links: [

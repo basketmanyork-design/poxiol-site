@@ -11,3 +11,10 @@ test('FAQ equality still rejects a real schema mismatch', () => {
   assert.throws(() => assert.deepEqual(questions(fixture), ['Guaranteed delivery?']));
   assert.deepEqual(questions(fixture.replace('Sample approval?', 'Edited question?')), ['Edited question?']);
 });
+
+import {conversionFaqHtml} from './helpers/page-content-html.mjs'
+test('worksheet controls cannot hide other FAQ mismatches',()=>{
+  const item='<details id="supplier-sheet"><summary>Compare</summary></details>'
+  const extra='<details><summary>Unexpected FAQ</summary></details>'
+  assert.equal(conversionFaqHtml('<section id="buyer-worksheet">'+item+extra+'</section>'+item),'<section id="buyer-worksheet">'+extra+'</section>'+item)
+})
