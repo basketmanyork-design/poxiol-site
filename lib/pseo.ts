@@ -224,7 +224,7 @@ export const pseoPages: PSEOPage[] = [
       ],
       reference: {
         label: "USA Volleyball · Indoor rules, Rule 19",
-        href: "https://usavolleyball.org/wp-content/uploads/2023/03/2023-2025-USAV-Indoor-Rules-Book.pdf#page=73"
+        href: "https://usavolleyball.org/wp-content/uploads/2023/03/2025-2027-USAV-Indoor-Rules-Book_FINAL.pdf#page=60"
       }
     },
     faqs: [
