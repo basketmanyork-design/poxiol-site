@@ -1,38 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- Approved static assets retain their original bytes. */
+/* eslint-disable @next/next/no-img-element -- Display each catalogue illustration at its native aspect ratio. */
 import referenceManifest from '../../content/club-kit-reference/assets.json'
-
-function KitRange() {
-  return (
-    <div className="mx-3 mb-5 grid overflow-hidden rounded-xl bg-[#101212] md:mx-6 md:mb-7 md:grid-cols-[2fr_3fr]">
-      <figure className="relative flex items-center justify-center">
-        <picture>
-          <source media="(max-width: 640px)" srcSet="/website-optimization/soccer-480.webp" />
-          <img src="/website-optimization/soccer-800.webp" width="800" height="999"
-            alt="Navy POXIOL soccer jersey and shorts with a cream V-neck and cuffs"
-            loading="lazy" decoding="async" className="block h-auto max-h-72 w-full object-contain md:max-h-[30rem]" />
-        </picture>
-        <figcaption className="absolute bottom-3 left-3 rounded bg-black/80 px-2 py-1 text-xs font-semibold text-white">Product illustration</figcaption>
-      </figure>
-      <div className="flex flex-col justify-center bg-[#F4F6EF] p-5 text-neutral-950 sm:p-8 lg:p-12">
-        <h3 className="text-2xl font-black leading-tight tracking-tight lg:text-4xl">What goes in a match kit?</h3>
-        <dl className="mt-5 divide-y divide-black/15 text-sm leading-6 md:text-base">
-          <div className="pb-3">
-            <dt className="font-extrabold">Jersey and shorts</dt>
-            <dd>List both sizes for each player. Count home and away kits separately.</dd>
-          </div>
-          <div className="py-3">
-            <dt className="font-extrabold">Goalkeeper kit</dt>
-            <dd>Give the keeper quantity and colour separately so no player is counted twice.</dd>
-          </div>
-          <div className="pt-3">
-            <dt className="font-extrabold">Socks and extras</dt>
-            <dd>Specify socks in pairs. List training and travel items separately and check which pieces the quote covers.</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-  )
-}
+import kitRange from '../../content/club-kit-reference/kit-range-revision.json'
 
 function ArtworkGuide() {
   return (
@@ -94,14 +62,14 @@ export function SoccerClubKitReferences() {
         <span id="specification" className="block scroll-mt-32" aria-hidden="true" />
         <p className="text-sm font-black uppercase tracking-[0.16em] text-[#B7FF00]">Club Kit Planning</p>
         <h2 id="club-kit-reference-title" className="mt-4 scroll-mt-32 text-3xl font-black uppercase tracking-tight md:text-5xl">Customisation Reference Library</h2>
-        <p className="mt-5 max-w-3xl leading-8 text-neutral-300">Review kit components, construction, artwork and finishing options for your club. Use these references to prepare your brief, then confirm the details on a sample before bulk production.</p>
+        <p className="mt-5 max-w-3xl leading-8 text-neutral-300">Review kit components, construction, artwork and finishing options for your club. Product illustrations and original references are labelled separately; final specifications are confirmed with your sample.</p>
         <div className="mt-10 space-y-5">
           {referenceManifest.assets.map((asset, index) => (
             <details key={asset.id} open={index === 0} className="group overflow-hidden rounded-2xl border border-white/15 bg-white/[0.03]" data-club-kit-topic={asset.id}>
               <summary className="cursor-pointer px-5 py-5 text-lg font-black uppercase tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#B7FF00] md:px-7 md:text-xl">
                 <span className="mr-3 text-[#B7FF00]">{asset.id}</span>{asset.title}
               </summary>
-              {asset.id === '01' ? <KitRange /> : asset.id === '04' ? <ArtworkGuide /> : asset.id === '08' ? <KitWorkflow /> : (
+              {asset.id === '04' ? <ArtworkGuide /> : asset.id === '08' ? <KitWorkflow /> : (
                 <div className="px-3 pb-5 md:px-6 md:pb-7">
                   <p className="mb-4 text-xs font-bold uppercase tracking-widest text-[#B7FF00]">{asset.kind === 'original-reference' ? 'Original reference' : 'Product illustration'}</p>
                   {asset.kind === 'original-reference' ? (
@@ -119,7 +87,7 @@ export function SoccerClubKitReferences() {
                       ))}
                     </ol>
                   ) : (
-                    <img src={asset.src} alt={asset.alt} width={asset.width} height={asset.height} loading="lazy" decoding="async" className="block h-auto w-full rounded-xl" />
+                    <img src={asset.id === kitRange.topic ? kitRange.src : asset.src} alt={asset.alt} width={asset.width} height={asset.height} loading="lazy" decoding="async" className="block h-auto w-full rounded-xl" />
                   )}
                   <p className="mt-4 max-w-4xl text-sm leading-7 text-neutral-300">{asset.caption}</p>
                 </div>

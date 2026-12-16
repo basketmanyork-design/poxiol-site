@@ -71,20 +71,22 @@ test('technical and photographic references display original pixels in 26, 10, 9
   assert.ok(patterns.slice(5).every(c => c.rect[1] === 310 && c.rect[3] === 82), 'The second row must show complete shirts, not first-row hems and labels')
 })
 
-test('the three withdrawn illustrations are absent and both plain-shoulder assets match the homepage', () => {
+test('the unstriped kit uses the full original catalogue layout and the three withdrawn files remain absent', () => {
   const html = render()
   for (const name of ['01-kit-range.png','04-customisation.png','08-workflow-v2.png']) {
     assert.equal(html.includes(name), false)
     assert.equal(existsSync(resolve(root, 'public/club-kit-reference', name)), false)
   }
-  for (const [size, digest] of [
-    [480, '50dfcafa1d22abda041f997a225a968b4823a4cbe3194549fb1699eb34f63b51'],
-    [800, '4e97eca09939203ccca7e2ece1c818fd8089b84666742791bb46614ee8d3292f'],
-  ]) {
-    const src = '/website-optimization/soccer-' + size + '.webp'
-    assert.ok(html.includes(src))
-    assert.equal(createHash('sha256').update(readFileSync(resolve(root,'public', '.'+src))).digest('hex'), digest)
-  }
+  const src = '/club-kit-reference/01-kit-range-plain-shoulders.png'
+  const section = html.split('data-club-kit-topic="01"')[1].split('</details>')[0]
+  const original = manifest().assets[0]
+  assert.ok(section.includes('src="' + src + '"'))
+  assert.ok(section.includes(original.alt) && section.includes(original.caption))
+  assert.ok(section.includes('width="1536" height="1024"'))
+  assert.equal((section.match(/<img /g) || []).length, 1)
+  assert.doesNotMatch(section, /What goes in a match kit|website-optimization|<picture/)
+  assert.equal(createHash('sha256').update(readFileSync(resolve(root,'public', '.'+src))).digest('hex'),
+    'd5b9fdd7e65a62f19504bab4f41e6992513dc81c5c630078965971ea58ce81c5')
   assert.match(html, /Front artwork/)
   assert.match(html, /Check the packed set/)
   assert.doesNotMatch(html, /<select|Request this combination/)
@@ -104,10 +106,11 @@ test('remaining published references retain their approved bytes', () => {
   }
 })
 
-test('binary release guard checks six originals and three exact withdrawals and blocks arbitrary additions', () => {
+test('binary release guard checks six originals, the edited kit and three exact withdrawals and blocks arbitrary additions', () => {
   const paths = manifest().assets.map(a => 'public'+a.src)
+  paths.push('public/club-kit-reference/01-kit-range-plain-shoulders.png')
   const result = auditBinaryAllowlist(root, paths)
   assert.equal(result.passed, true, result.errors.join('\n'))
-  assert.equal(result.approvedBinaryChangeCount, 9)
+  assert.equal(result.approvedBinaryChangeCount, 10)
   assert.equal(auditBinaryAllowlist(root, [...paths, 'public/club-kit-reference/unapproved.png']).passed, false)
 })

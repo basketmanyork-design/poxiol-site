@@ -238,6 +238,17 @@ function auditClubKitReferences(root: string, changedPaths: string[]) {
     if (records.size !== 6 || ![...retiredClubArt].every(path => manifest.assets.some((a: {src: string}) => 'public'+a.src === path))) {
       throw new Error('Club kit reference inventory changed')
     }
+    // The edited illustration has a distinct URL and fingerprint. The original stays withdrawn.
+    const kit = JSON.parse(readFileSync(join(root, 'content/club-kit-reference/kit-range-revision.json'), 'utf8'))
+    if (kit.topic !== '01' || kit.kind !== 'product-illustration' || kit.src !== '/club-kit-reference/01-kit-range-plain-shoulders.png' ||
+        kit.derivedFromSha256 !== manifest.assets[0].sha256 || kit.sha256 !== 'd5b9fdd7e65a62f19504bab4f41e6992513dc81c5c630078965971ea58ce81c5') {
+      throw new Error('Unexpected club kit revision')
+    }
+    const kitPath = 'public' + kit.src
+    if (createHash('sha256').update(readFileSync(join(root, kitPath))).digest('hex') !== kit.sha256) {
+      throw new Error('Club kit revision digest mismatch')
+    }
+    records.set(kitPath, kit.sha256)
     for (const path of listPublicFiles(root, 'public/club-kit-reference')) {
       if (!records.has(path)) errors.push(`Unregistered club reference: ${path}`)
     }
