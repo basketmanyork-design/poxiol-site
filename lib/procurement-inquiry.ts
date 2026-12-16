@@ -33,21 +33,28 @@ export function removePlanNotes(notes:string,summary:string){
 export function revisedSampleNotes(notes:string,previous:AppliedBrief,change:'bulk'|'sample'|'product') {
   const generated=previous.summary.trimStart()
   const position=notes.lastIndexOf(generated)
-  const retire=(line:string)=>change==='product' ||
-    (change==='sample' ? line.startsWith('Sample requested:') :
-      /^(?:Planned bulk order|Estimated bulk:|One set per player|Shirts:|Shorts:|Socks \(pairs\):|Pack separately by team:|Team \d+:)| · \d+ outfield \+|Sizing: See team split/.test(line))
-  const keep=(line:string)=>!retire(line)
+  const revise=(line:string)=>{
+    if(change==='product')return ''
+    // The editable fields supersede the count and unit, not the selected garment.
+    if(change==='sample')return line.replace(/^Sample requested: 1 piece · /,'Sample requested: ')
+    return /^(?:Planned bulk order|Estimated bulk:|One set per player|Shirts:|Shorts:|Socks \(pairs\):|Pack separately by team:|Team \d+:)| · \d+ outfield \+|Sizing: See team split/.test(line)?'':line
+  }
+  const original=generated.split('\n')
+  const replacement=original.map(revise).filter(Boolean).join('\n')
   if(position>=0){
-    const replacement=generated.split('\n').filter(keep).join('\n')
     const originalPrefix=notes.slice(0,position)
     const prefix=!replacement&&previous.summary.startsWith('\n\n')&&originalPrefix.endsWith('\n\n') ? originalPrefix.slice(0,-2):originalPrefix
     return {notes:prefix+replacement+notes.slice(position+generated.length),summary:(prefix===originalPrefix?previous.summary.slice(0,-generated.length):'')+replacement,review:false}
   }
-  // Edited inside the inserted block. Retire only unchanged generated lines.
-  const stale=new Set(generated.split('\n').filter(retire))
+  // Only update exact planner lines when the buyer has edited the block.
+  const stale=new Set(original.filter(line=>revise(line)!==line))
   const lines=notes.split('\n')
-  for(let i=lines.length-1;i>=0;i--)if(stale.delete(lines[i]))lines.splice(i,1)
-  return {notes:lines.join('\n'),summary:generated.split('\n').filter(keep).join('\n'),review:true}
+  for(let i=lines.length-1;i>=0;i--)if(stale.delete(lines[i])){
+    const revised=revise(lines[i])
+    if(revised)lines[i]=revised
+    else lines.splice(i,1)
+  }
+  return {notes:lines.join('\n'),summary:replacement,review:true}
 }
 
 function validEstimate(value:BulkEstimate) {

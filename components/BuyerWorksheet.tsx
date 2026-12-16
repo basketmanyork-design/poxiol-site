@@ -57,12 +57,14 @@ function Roster({plan,download}:{plan:Plan;download:()=>void}){
 
 function Reorder({plan}:{plan:Plan}){
   const [lines,setLines]=useState([newLine()])
-  const [review,setReview]=useState(false)
+  // Keep typed variants, but only allow export for the plan the buyer checked.
+  const planKey=JSON.stringify(plan)
+  const [review,setReview]=useState<string|null>(null)
   const edit=(i:number,changes:Partial<RepeatLine>)=>{
-    setLines(lines.map((line,index)=>index===i?{...line,...changes}:line));setReview(false)
+    setLines(lines.map((line,index)=>index===i?{...line,...changes}:line));setReview(null)
   }
   let result:ReturnType<typeof compareReorder>|undefined,error=''
-  if(review){
+  if(review===planKey){
     try{result=compareReorder(plan,lines)}
     catch(e){error=e instanceof Error?e.message:'Check the reorder rows.'}
   }
@@ -86,11 +88,11 @@ function Reorder({plan}:{plan:Plan}){
           {revisions.map(v=><option key={v}>{v}</option>)}
         </select></label>
       </div>
-      {lines.length>1&&<button type="button" className={css.remove} onClick={()=>{setLines(lines.filter((_,j)=>j!==i));setReview(false)}}>Remove row {i+1}</button>}
+      {lines.length>1&&<button type="button" className={css.remove} onClick={()=>{setLines(lines.filter((_,j)=>j!==i));setReview(null)}}>Remove row {i+1}</button>}
     </fieldset>)}
     <div className={css.actions}>
-      <button type="button" disabled={lines.length>=100} onClick={()=>{setLines([...lines,newLine()]);setReview(false)}}>+ Add row</button>
-      <button type="button" onClick={()=>setReview(true)}>Compare reorder</button>
+      <button type="button" disabled={lines.length>=100} onClick={()=>{setLines([...lines,newLine()]);setReview(null)}}>+ Add row</button>
+      <button type="button" onClick={()=>setReview(planKey)}>Compare reorder</button>
     </div>
     <div role="status">
       {error&&<p className={css.warn}>{error}</p>}

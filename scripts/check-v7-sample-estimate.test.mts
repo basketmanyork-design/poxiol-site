@@ -138,3 +138,39 @@ test('old combination links retain the soccer enquiry without a style hint',()=>
     }
   }
 })
+
+test('sample edits keep the selected garment through unit changes, bulk edits and form encoding',()=>{
+  const plan={...soccer,keeperKit:'Two full kits',shortStyle:'Separate'}
+  const options=sampleOptions(plan)
+  assert.ok(options.includes('Away goalkeeper shorts') && options.includes('Home shirt'))
+  for(const item of options){
+    const snapshot=planBrief(empty,quoteBrief(sampleRequest(plan,item))!,null)!
+    let notes=snapshot.additionalDetails+'\nKeep my wording.'
+    let applied=snapshot.applied
+    for(const change of ['sample','sample','bulk','sample'] as const){
+      const next=revisedSampleNotes(notes,applied,change)
+      assert.equal(next.review,false)
+      assert.ok(next.summary.includes('Sample requested: '+item+'. Subject to review.'))
+      assert.doesNotMatch(next.notes,/Sample requested: 1 piece/)
+      notes=next.notes
+      applied={...applied,summary:next.summary}
+    }
+    const line={...applied.line,quantity:'2',unit:'sets' as const,bulk:undefined}
+    const body=createProcurementFormData({...fields,products:[line],additionalDetails:notes},context)
+    assert.ok(String(body.get('additional_details')).includes('Sample requested: '+item+'.'))
+    assert.equal(body.get('sample_quantity'),'2')
+    assert.equal(JSON.parse(String(body.get('products')))[0].unit,'sets')
+    assert.equal(body.has('estimated_bulk_products'),false)
+    for(const clean of [removePlanNotes(notes,applied.summary),revisedSampleNotes(notes,applied,'product')]){
+      assert.equal(clean.notes,'Retain this note.\nKeep my wording.')
+    }
+  }
+})
+test('manually edited sample notes remain intact when the sample count changes',()=>{
+  const edited=fields.additionalDetails.replace('Mesh','Please check mesh.')
+  const result=revisedSampleNotes(edited,applied.applied,'sample')
+  assert.ok(result.review && result.notes.includes('Please check mesh.'))
+  assert.ok(result.notes.includes('Sample requested: Home shirt.'))
+  const custom=edited.replace('Sample requested: 1 piece · Home shirt.', 'My custom sample instructions.')
+  assert.equal(revisedSampleNotes(custom,applied.applied,'sample').notes,custom)
+})

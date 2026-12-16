@@ -120,7 +120,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
   const briefRef = useRef<HTMLDivElement>(null)
   const onBrief = useRef<(brief:QuoteBrief,confirm?:boolean)=>void>(()=>{})
   const [sampleDraft,setSampleDraft]=useState<QuoteBrief|null>(null)
-  const [sampleNoteHint,setSampleNoteHint]=useState('')
+  const [planNoteHint,setPlanNoteHint]=useState('')
   const draftPanel=useRef<HTMLDivElement>(null)
   useEffect(()=>{
     if(intent!=='sample'||!context.queryReady)return
@@ -155,7 +155,8 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         return
       }
       plannerRow.current = plan.applied
-      if(intent==='sample'){setSampleDraft(null);setSampleNoteHint('')}
+      if(intent==='sample')setSampleDraft(null)
+      setPlanNoteHint('')
       appliedToken.current = intent==='quote'?{}:null
       setFields(current=>({...current,buyerRole:brief.buyerRole ?? current.buyerRole,products:plan.products,additionalDetails:plan.additionalDetails}))
       setMessage('')
@@ -210,7 +211,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     if(applied && index===applied.index){
       const cleaned=removePlanNotes(fields.additionalDetails,applied.summary)
       if(!cleaned.review)edit('additionalDetails',cleaned.notes)
-      setSampleNoteHint('')
+      setPlanNoteHint('')
       plannerRow.current=null
       appliedToken.current=null
       setBriefNotice(!cleaned.review?null:{text:'Product removed. Your edited notes are unchanged. Please check Additional Details for any references to the removed product.'})
@@ -227,7 +228,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     if(next.notes!==fields.additionalDetails)edit('additionalDetails',next.notes)
     plannerRow.current=next.summary?{...applied,summary:next.summary}:null
     setBriefNotice(null)
-    setSampleNoteHint(next.review?'Check your edited notes for earlier quantities before sending.':
+    setPlanNoteHint(next.review?'Check your edited notes for earlier quantities before sending.':
       change==='product'?'Product changed. Enter any new estimate and sample details for this product.':
       'The fields above replace the original counts. Review any changes to team splits or garment totals in your notes.')
   }
@@ -241,14 +242,25 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     if(current[key]===value)return
     const change=intent==='sample'&&key==='product'?switchSampleProduct(current,value):null
     if(change?.confirm&&!window.confirm('Change this product and clear its previous bulk estimate and sample reference? Cancel to keep the current product and its details.'))return
+    const applied=plannerRow.current
+    if(intent==='quote'&&applied?.index===index){
+      const cleaned=removePlanNotes(fields.additionalDetails,applied.summary)
+      if(!cleaned.review)edit('additionalDetails',cleaned.notes)
+      plannerRow.current=null
+      appliedToken.current=null
+      setBriefNotice(null)
+      setPlanNoteHint(cleaned.review
+        ?'Your edited notes are unchanged. Check Additional Details for earlier products or quantities before sending.'
+        :'The previous plan summary was removed. Apply an updated plan or add any team and garment details below.')
+    }
     reviseSample(index,key==='product'?'product':'sample')
-    if(change?.confirm)setSampleNoteHint('Previous estimate and sample reference cleared. Enter any details for the new product and check Additional Details before sending.')
+    if(change?.confirm)setPlanNoteHint('Previous estimate and sample reference cleared. Enter any details for the new product and check Additional Details before sending.')
     edit('products',fields.products.map((line,i) => i===index ? change?.line??{...line,[key]:value} as ProductLine : line))
     setErrors(current => {const next={...current};delete next[`${key}-${index}`];if(change)delete next[`bulk-${index}`];return next})
   }
   function startAnother() {
     setSampleDraft(null)
-    setSampleNoteHint('')
+    setPlanNoteHint('')
     plannerRow.current=null;appliedToken.current=null;setBriefNotice(null)
     setFields(blank);setContactMode('');setAddOtherContact(false);setFile(null);setErrors({});setMessage('');setReference('');setState('idle');setStep('products');setStage(1);submissionKey.current='';entryProduct.current='';submitLock.current=false
   }
@@ -420,7 +432,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         {fields.products.length>1?<button type="button" onClick={()=>removeProduct(index)} className="mt-3 min-h-11 font-bold underline">Remove this product</button>:null}</div>)}
         <button type="button" disabled={fields.products.length>=6} onClick={()=>edit('products',[...fields.products,{product:'',quantity:'',unit:'sets'}])} className="mt-3 min-h-11 rounded-full border border-neutral-950 px-4 font-bold">Add another product</button>{fieldError('products')}
         {intent==='sample'?<div className="mt-5 rounded-xl border border-neutral-200 bg-neutral-50 p-4"><label className="flex min-h-11 items-start gap-3 text-sm font-semibold"><input name="business_use_confirmation" type="checkbox" checked={fields.businessUseConfirmation} onChange={event=>edit('businessUseConfirmation',event.target.checked)} className="mt-1" /> <span>I confirm this sample is for a team, school, club, league, sports brand, distributor, reseller or other business use—not a personal single-piece retail order.</span></label>{fieldError('businessUseConfirmation')}</div>:null}
-        {intent==='sample'&&sampleNoteHint&&<p role="status" className="mt-4 text-sm font-semibold text-green-800">{sampleNoteHint}</p>}
+        {planNoteHint&&<p role="status" className="mt-4 text-sm font-semibold text-green-800">{planNoteHint}</p>}
         <div className="mt-5"><label className={label} htmlFor="additional-details">Additional Details (Optional)</label><textarea id="additional-details" name="additional_details" rows={4} maxLength={4000} value={fields.additionalDetails} onChange={event=>edit('additionalDetails',event.target.value)} className={input} placeholder="Add colors, design ideas or questions you would like us to review." />{fieldError('additionalDetails')}</div>
         <div className="mt-5"><label className={label} htmlFor="project-file">Upload Your Logo / References (Optional)</label><input id="project-file" name="project_file" type="file" accept=".pdf,.ai,.eps,.png,.jpg,.jpeg,.webp" onChange={event=>selectFile(event.target.files?.[0]||null)} className="block min-h-11 w-full text-sm" /><p className="text-xs text-neutral-600">No design file yet? You can still send your request. Maximum 10 MB.</p>{file?<><p role="status" aria-live="polite" className="mt-2 break-all text-sm font-semibold text-neutral-800">Selected file: {file.name}</p><button type="button" onClick={()=>{selectFile(null);const control=document.getElementById('project-file') as HTMLInputElement|null;if(control)control.value=''}} className="min-h-11 text-sm font-bold underline">Remove file</button></>:null}{fieldError('file')}</div>
       </section>:null}
