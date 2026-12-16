@@ -503,6 +503,9 @@ test('the roster proof can be discovered, and the existing fabric reference stay
     assert.equal(urls.filter(loc => loc === url).length, path === logo ? 1 : 0)
     assert.equal((html.match(/rel="canonical"/g) || []).length, 1)
     assert.ok(html.includes('rel="canonical" href="' + url + '"'))
+    assert.ok(html.includes('property="og:url" content="' + url + '"'))
+    const title = html.match(/<head\b[^>]*>[\s\S]*?<title>([^<]+)<\/title>/i)?.[1]
+    assert.ok(title && html.includes('property="og:title" content="' + title + '"'))
     assert.equal((html.match(/<h1\b/gi) || []).length, 1)
     assert.doesNotMatch(html, /<meta[^>]+name="(?:googlebot|bingbot|robots)"[^>]+(?:noindex|none)/i)
   }

@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import { Header, Footer, SectionHeading, PrimaryButton, freeMockupHref } from "@/components/ui";
 import { getApprovedClaimWording } from "@/lib/governance/claims";
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
 
 const route = "/customization/logo-name-number/";
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Custom Logos, Names & Numbers | POXIOL Teamwear",
   description: "Prepare a jersey mockup with crest artwork, sponsor placement, player names and numbers. Check a sample roster row before approving the team order.",
-  alternates: { canonical: "https://www.poxiol.com/customization/logo-name-number/" },
-};
+  canonical: "https://www.poxiol.com/customization/logo-name-number/",
+});
 
 const linkStyle = "font-semibold text-[#B6FF00] underline decoration-lime-400/50 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-offset-4";
 

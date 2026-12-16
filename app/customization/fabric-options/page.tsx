@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { Header, Footer, SectionHeading, PrimaryButton } from "@/components/ui";
 import { getApprovedClaimWording } from "@/lib/governance/claims";
 import { FabricReferenceLibrary } from "@/components/fabrics/FabricReferenceLibrary";
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Custom Teamwear Fabric Options | POXIOL",
   description: "Review 29 fabric references for your teamwear project, with final material selection confirmed against the product, intended use, availability, and sample.",
-  alternates: { canonical: "https://www.poxiol.com/customization/fabric-options/" },
-};
+  canonical: "https://www.poxiol.com/customization/fabric-options/",
+});
 
 export default function FabricOptionsPage() {
   return (
