@@ -71,20 +71,40 @@ test('technical and photographic references display original pixels in 26, 10, 9
   assert.ok(patterns.slice(5).every(c => c.rect[1] === 310 && c.rect[3] === 82), 'The second row must show complete shirts, not first-row hems and labels')
 })
 
-test('published assets are exactly the approved files, without an unreviewed extra or altered byte', () => {
+test('the three withdrawn illustrations are absent and both plain-shoulder assets match the homepage', () => {
+  const html = render()
+  for (const name of ['01-kit-range.png','04-customisation.png','08-workflow-v2.png']) {
+    assert.equal(html.includes(name), false)
+    assert.equal(existsSync(resolve(root, 'public/club-kit-reference', name)), false)
+  }
+  for (const [size, digest] of [
+    [480, '50dfcafa1d22abda041f997a225a968b4823a4cbe3194549fb1699eb34f63b51'],
+    [800, '4e97eca09939203ccca7e2ece1c818fd8089b84666742791bb46614ee8d3292f'],
+  ]) {
+    const src = '/website-optimization/soccer-' + size + '.webp'
+    assert.ok(html.includes(src))
+    assert.equal(createHash('sha256').update(readFileSync(resolve(root,'public', '.'+src))).digest('hex'), digest)
+  }
+  assert.match(html, /Front artwork/)
+  assert.match(html, /Check the packed set/)
+  assert.doesNotMatch(html, /<select|Request this combination/)
+})
+
+test('remaining published references retain their approved bytes', () => {
   const m = manifest()
   assert.equal(m.approvedBy, 'Owner')
   assert.equal(m.page, '/products/soccer-jerseys/')
   assert.deepEqual(m.assets.map(a => a.id), ['01','02','03','04','05','06','07','08','09'])
   for (const asset of m.assets) {
     assert.ok(asset.src.startsWith('/club-kit-reference/') && !asset.src.includes('..'))
+    if (['01','04','08'].includes(asset.id)) continue
     const bytes = readFileSync(resolve(root, 'public', '.'+asset.src))
     assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256)
     assert.ok(asset.caption && asset.alt)
   }
 })
 
-test('binary release guard admits the nine approved references but blocks an unregistered tenth', () => {
+test('binary release guard checks six originals and three exact withdrawals and blocks arbitrary additions', () => {
   const paths = manifest().assets.map(a => 'public'+a.src)
   const result = auditBinaryAllowlist(root, paths)
   assert.equal(result.passed, true, result.errors.join('\n'))

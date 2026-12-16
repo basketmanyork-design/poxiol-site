@@ -116,6 +116,7 @@ function normalizeRoute(route: string): string {
 export function getRouteLastModified(route: string, sourceLastModified = BASELINE_LAST_MODIFIED): Date {
   const normalized = normalizeRoute(route)
   const releases = [BASELINE_LAST_MODIFIED.getTime(), sourceLastModified.getTime()]
+  if (normalized === '/products/soccer-jerseys/') releases.push(Date.parse('2026-12-16T00:00:00.000Z'))
   if (ORDER_EXAMPLE_ROUTES.has(normalized)) releases.push(ORDER_EXAMPLES_RELEASE.getTime())
   if (PLANNER_ROUTES.has(normalized)) releases.push(PLANNER_RELEASE.getTime())
   if (BUYER_GUIDANCE_ROUTES.has(normalized)) releases.push(BUYER_GUIDANCE_RELEASE.getTime())

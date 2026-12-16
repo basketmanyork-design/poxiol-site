@@ -83,8 +83,6 @@ function fromQuery(search: string) {
   return clean({
     product: referenceProducts.has(one('product')) ? one('product') : '',
     style: referenceStyles.has(one('style')) ||
-      (source === '/products/soccer-jerseys/' && one('sport')==='Soccer' && one('product')==='Soccer Uniforms' &&
-       /^(?:R0[1-7]|V(?:0[1-9]|1[0-7])|Y0[12]) \/ [AB][1-5] \/ Fabric 0[1-9]$/.test(one('style'))) ||
       (source === '/products/basketball-uniforms/' && one('product')==='Basketball Uniforms' && one('sport')==='Basketball' && one('style')==='POXIOL-RP-001')
         ? one('style') : '',
     source: referencePages.has(source) ? source : '',

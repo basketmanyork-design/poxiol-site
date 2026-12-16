@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {contextFromPage} from '../lib/inquiry-context.ts'
 import assert from 'node:assert/strict'
 import {buildBrief,initialPlan,sampleOptions,sampleRequest} from '../lib/kit-planner.ts'
 import {quoteBrief,planBrief,revisedSampleNotes,createProcurementFormData,validateProcurementFields,type ProcurementFields} from '../lib/procurement-inquiry.ts'
@@ -18,10 +19,10 @@ const fields:ProcurementFields={
 const context={intent:'sample' as const,sourcePage:'/sample-order/',submissionKey:'local-test',formType:'Test'}
 
 test('switching a linked product needs confirmation, drops estimates and sample references only on approval',()=>{
-  const original={...fields.products[0],sampleStyle:'Y02 / B5 / Fabric 09'}
+  const original={...fields.products[0],sampleStyle:'navy-crest-soccer-kit'}
   const change=switchSampleProduct(original,'Basketball Uniforms')
   assert.ok(change.confirm)
-  assert.equal(original.sampleStyle,'Y02 / B5 / Fabric 09')
+  assert.equal(original.sampleStyle,'navy-crest-soccer-kit')
   assert.equal(original.bulk?.quantity,'24')
   assert.ok(switchSampleProduct({...original,bulk:undefined},'Basketball Uniforms').confirm)
   assert.ok(switchSampleProduct({...original,sampleStyle:''},'Basketball Uniforms').confirm)
@@ -117,12 +118,23 @@ test('reject malformed or inconsistent handoff values and validate estimates at 
 })
 
 test('sample references are editable, line-specific and kept out of other forms',()=>{
-  const one={...fields,products:[{product:'Soccer Uniforms',quantity:'1',unit:'pieces' as const,sampleStyle:'Y02 / B5 / Fabric 09'}]}
+  const one={...fields,products:[{product:'Soccer Uniforms',quantity:'1',unit:'pieces' as const,sampleStyle:'navy-crest-soccer-kit'}]}
   const data=createProcurementFormData(one,context)
-  assert.equal(data.get('selected_style'),'Y02 / B5 / Fabric 09')
+  assert.equal(data.get('selected_style'),'navy-crest-soccer-kit')
   const more=createProcurementFormData({...one,products:[...one.products,{product:'Basketball Uniforms',quantity:'1',unit:'pieces',sampleStyle:'POXIOL-RP-001'}]},context)
   assert.equal(more.has('selected_style'),false)
   assert.equal(JSON.parse(String(more.get('sample_style_references')))[1].line,2)
   assert.equal(createProcurementFormData(one,{...context,intent:'quote'}).has('sample_style_references'),false)
   assert.equal(createProcurementFormData({...one,products:[{...one.products[0],sampleStyle:' '}]},context).has('selected_style'),false)
+})
+
+test('old combination links retain the soccer enquiry without a style hint',()=>{
+  const source='/products/soccer-jerseys/'
+  const ctx={source,product:'Soccer Uniforms',sport:'Soccer'}
+  for(const style of ['Y02 / B5 / Fabric 09','R01 / A1 / Fabric 01','POXIOL-RP-001']){
+    const query=new URLSearchParams({...ctx,style}).toString()
+    for(const page of ['/sample-order/','/get-quote/','/free-mockup/']){
+      assert.deepEqual(contextFromPage(page,query),{...ctx,style:''})
+    }
+  }
 })

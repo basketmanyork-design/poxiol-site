@@ -206,6 +206,13 @@ function auditProductVisualizations(root: string, changedPaths: string[]) {
   return {approved, errors}
 }
 
+// Exact removals from the historical nine-file approval. Never admit a replacement at these URLs.
+const retiredClubArt = new Set([
+  'public/club-kit-reference/01-kit-range.png',
+  'public/club-kit-reference/04-customisation.png',
+  'public/club-kit-reference/08-workflow-v2.png',
+])
+
 function auditClubKitReferences(root: string, changedPaths: string[]) {
   if (!changedPaths.length) return {approved: 0, errors: [] as string[]}
   const errors: string[] = []
@@ -220,15 +227,22 @@ function auditClubKitReferences(root: string, changedPaths: string[]) {
       if (!/^\/club-kit-reference\/[a-z0-9-]+\.png$/.test(asset.src) || records.has(repoPath)) throw new Error('Invalid or duplicate club reference path')
       if (!['original-reference', 'product-illustration'].includes(asset.kind) || !asset.caption || !asset.alt) throw new Error('Club reference classification/disclosure missing')
       if (!/^[a-f0-9]{64}$/.test(asset.sha256)) throw new Error('Club reference digest missing')
+      if (retiredClubArt.has(repoPath)) {
+        if (existsSync(join(root, repoPath))) throw new Error(`Retired club illustration restored: ${repoPath}`)
+        continue
+      }
       const actual = createHash('sha256').update(readFileSync(join(root, repoPath))).digest('hex')
       if (actual !== asset.sha256) throw new Error(`Club reference digest mismatch: ${repoPath}`)
       records.set(repoPath, actual)
+    }
+    if (records.size !== 6 || ![...retiredClubArt].every(path => manifest.assets.some((a: {src: string}) => 'public'+a.src === path))) {
+      throw new Error('Club kit reference inventory changed')
     }
     for (const path of listPublicFiles(root, 'public/club-kit-reference')) {
       if (!records.has(path)) errors.push(`Unregistered club reference: ${path}`)
     }
     for (const path of changedPaths) {
-      if (records.has(path)) approved++
+      if (records.has(path) || retiredClubArt.has(path)) approved++
       else errors.push(`Unapproved club reference: ${path}`)
     }
   } catch (error) {
