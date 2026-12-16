@@ -1,21 +1,26 @@
+import { planningScenario } from './planning-scenarios';
 import Link from "next/link";
 import {QualifiedExplanationNotice} from '@/components/evidence/QualifiedExplanationNotice';
 import { Header, Footer, PrimaryButton } from "@/components/ui";
 import {publicSectionDecision} from '@/lib/release/publication-policy';
 import { getProjects } from "@/lib/sanity/content";
 import StructuredData, { organizationSchema, websiteSchema } from "@/components/seo/StructuredData";
-import { createPageMetadata, PRESERVED_ROOT_TWITTER_METADATA } from "@/lib/seo/page-metadata";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
 
-export const metadata = createPageMetadata({
+const hub = {
   title: "Teamwear Planning Scenarios | POXIOL",
   description: "Explore planning scenarios for custom teamwear briefs, sample review, quality checkpoints, packing needs and target delivery windows.",
   canonical: "/projects/",
-  metadata: { twitter: PRESERVED_ROOT_TWITTER_METADATA },
+};
+
+export const metadata = createPageMetadata({
+  ...hub,
+  metadata: { twitter: { card: 'summary', title: hub.title, description: hub.description } },
 });
 
 export default async function ProjectsPage() {
-  const projects = await getProjects();
+  const projects = (await getProjects()).map(({slug}) => planningScenario(slug));
   const planningDecision = publicSectionDecision('project-planning');
 
   return (
@@ -40,11 +45,11 @@ export default async function ProjectsPage() {
               <Link key={project.slug} href={`/projects/${project.slug}/`} className="group border-t border-white/15 py-8 transition hover:border-lime-400">
                 <div className="p-8">
                   <div className="flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-widest text-lime-400">
-                    <span>{project.product}</span>{project.country ? <><span className="h-1 w-1 rounded-full bg-white/20" /><span>{project.country}</span></> : null}
-                    <span className="border-l border-white/20 pl-2 text-neutral-400">Planning Scenario</span>
+                    <span>{project.product}</span>
+
                   </div>
                   <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-white transition group-hover:text-lime-400">{project.title}</h2>
-                  <p className="mt-4 line-clamp-2 text-sm text-neutral-400 leading-relaxed">{project.overview}</p>
+                  <p className="mt-4 text-base text-neutral-300 leading-relaxed">{project.overview}</p>
                   <div className="mt-8 text-xs font-black uppercase tracking-widest text-white underline underline-offset-4 decoration-lime-400/50">View Planning Scenario</div>
                 </div>
               </Link>
@@ -55,7 +60,7 @@ export default async function ProjectsPage() {
       <section className="bg-neutral-950 border-t border-white/5 px-5 py-20 text-white md:px-10 xl:px-20">
         <div className="mx-auto max-w-7xl">
           <h2 className="text-3xl font-black uppercase tracking-tight md:text-4xl">Design references</h2>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-neutral-400">Browse the gallery before writing a brief; it is faster to point at a direction than to describe one.</p>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-neutral-400">Choose a gallery reference to show your preferred colours and design when you write your brief.</p>
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Link key="/design-gallery/" href="/design-gallery/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
               <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">Design Gallery</h3>
@@ -68,7 +73,7 @@ export default async function ProjectsPage() {
       <section className="bg-white px-5 py-20 md:px-10 md:py-28 xl:px-20 text-neutral-950">
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="text-4xl font-black uppercase tracking-tight md:text-5xl">Launch Your Team Project</h2>
-          <p className="mt-6 text-xl text-neutral-600">Use the planning structure, then share your real roster, artwork, quantity and target date for a project-specific review.</p>
+          <p className="mt-6 text-xl text-neutral-600">Start with the garments, sizes, quantities and target date. Use team codes in place of personal details for an initial review.</p>
           <div className="mt-10"><PrimaryButton>Get a Free Mockup</PrimaryButton></div>
         </div>
       </section>

@@ -68,12 +68,14 @@ const seo037Targets = [
     description: 'Custom basketball uniforms for teamwear distributors, dealers, sportswear brands and custom resellers. Inspect a finished set and request a sample.',
     h1: 'Custom Basketball Uniform Manufacturer for Distributors and Brands',
     canonical: 'https://www.poxiol.com/products/basketball-uniforms/',
-    // The published basketball FAQ now folds three personalization and two size questions
-    // into their Phase 4 answers. V7 changes only the Service description to match the new metadata. Breadcrumb and FAQ hashes unchanged.
-    schemaHashes: ['b9997cce7f1376e62f1c069cd7a7779b239a1f9cf5c17f6346f724f101c66792', '9b663a3e443b561ad69c1ede1e79cb38c14dcaaef40fa3d50cd57bf4d5bfbeff', '20f925b98108b2a505520ff8b1e0f066ee566fb0017ffe2f067350bb68a8a9cb'],
+    // V7.4 changes only two FAQ answers on sample approval and production timing.
+    // Keep the exact V7.3 BreadcrumbList and Service hashes.
+    schemaHashes: ['b9997cce7f1376e62f1c069cd7a7779b239a1f9cf5c17f6346f724f101c66792', '9b663a3e443b561ad69c1ede1e79cb38c14dcaaef40fa3d50cd57bf4d5bfbeff', 'cb7a160ed14a136d5aaba6d1decdbed6ec656c83b7627234d38f7fdd2f19f8bd'],
     panelId: 'basketball-order-planning',
     copy: [
       'Basketball Order Planning',
+      'Look for the opposite print showing through the lighter fabric.',
+      'Ask for separate estimates for sample review, production after approval and shipping.',
       'Choose the Basketball Uniform Path Before You Request a Quote',
       'Compare prices per jersey or per set. Check whether each quote covers shorts, names and numbers on both sides, sample fees and shipping. Share your destination and required delivery date so we can review production and transit separately.',
       'Jersey and shorts set', 'Reversible set', 'Single-layer set', 'Personalized roster', 'Private-label or reorder planning',

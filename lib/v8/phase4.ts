@@ -20,13 +20,13 @@ const requiredBasketballFaqs: readonly V8FaqItem[] = [
   {
     id: 'basketball-sample-approval-v8',
     question: 'How does sample approval work?',
-    answer: 'The team confirms the mockup and sample requirements, reviews the completed sample details and approves the agreed specification before bulk production proceeds.',
+    answer: 'Compare the sample fit and player number with the size chart and roster. For a reversible jersey, check both sides in the same light. Look for the opposite print showing through the lighter fabric. Record any corrections and approve both designs before bulk production.',
     pageIds: ['basketball'],
   },
   {
     id: 'basketball-production-time-v8',
     question: 'How long does production take?',
-    answer: 'Production timing is confirmed during project consultation because it depends on quantity, customization, the final size breakdown and the current production schedule.',
+    answer: 'Send the final size split, artwork for both sides if reversible, destination and required arrival date. Ask for separate estimates for sample review, production after approval and shipping. Recheck the schedule if the roster changes.',
     pageIds: ['basketball'],
   },
 ] as const

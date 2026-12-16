@@ -36,6 +36,7 @@ function harness({submit = async () => {}, tracking = {}, uuid = () => 'test-id'
         },
         useRef(initial) {const index = cursor++; return slots[index] ??= {current: initial}},
       }
+      if (name === '@/lib/factory-review') return require('../lib/factory-review.ts')
       if (name === '@/lib/general-inquiry') return {submitGeneralInquiry: submit}
       if (name === '@/lib/project-inquiry-request') return requestModule
       if (name === '@/lib/analytics/client') return {trackFormStart() {}, trackFormSubmit() {}, trackLead() {}, ...tracking}

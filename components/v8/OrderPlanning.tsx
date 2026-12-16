@@ -1,3 +1,4 @@
+import {FactoryReview} from '@/components/v8/FactoryReview'
 import {BasketballReference} from './SpecReference'
 import {PackMatch} from './PackMatch'
 import {BuyerEvidence} from './BuyerEvidence'
@@ -73,6 +74,7 @@ export function OrderPlanning({mode, sampleDetails}: {mode: keyof typeof journey
       </div>
       {mode === 'basketball' && <BasketballReference assets={sampleDetails || []} />}
       {mode === 'label' && <PackMatch />}
+        {mode === 'label' && <FactoryReview mode="packing" />}
       {(mode === 'soccer' || mode === 'basketball' || mode === 'label') && (
         <BuyerEvidence mode={mode} assets={sampleDetails} />
       )}

@@ -10,7 +10,8 @@ import {DELIVERY_COUNTRIES,PRODUCT_OPTIONS,quoteBrief,planBrief,type AppliedBrie
 import {PROCUREMENT_FORM_STEPS,errorsForProcurementStep,firstValidationSection,type ProcurementFormStep} from '@/lib/procurement-form-steps'
 import {ProjectInquiryRequestError,sendProjectInquiry} from '@/lib/project-inquiry-request'
 import {requireContactFormEndpoint,type V8ConversionIntent} from '@/lib/v8/leads'
-import {SAMPLE_ORGANIZATION_TYPES,validateSampleQualification} from '@/lib/v8/sample-qualification'
+import {normalizeSampleOrganizationUrl,sampleRegionRequired,SAMPLE_ORGANIZATION_TYPES,validateSampleQualification} from '@/lib/v8/sample-qualification'
+import {SampleRequirementsLink} from './SampleRequirementsLink'
 import {PrivacyStatusLink} from '../legal/PrivacyStatusLink'
 import {listenForSampleReview} from '@/lib/sample-handoff'
 import {revisedSampleNotes,removePlanNotes,switchSampleProduct,type BulkEstimate} from '@/lib/procurement-inquiry'
@@ -19,6 +20,7 @@ const blank: ProcurementFields = {fullName:'',buyerRole:'',company:'',email:'',w
 const input = 'min-h-12 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-500'
 const label = 'mb-1 block text-sm font-bold text-neutral-950'
 const errorStyle = 'mt-1 text-sm font-semibold text-red-700'
+const validationNotice = 'Please review the highlighted fields. Your entries are still here.'
 
 // Same-page navigation only changes the query. Keep the static form mounted
 // (and any work in progress intact) while Next updates the buyer hint.
@@ -202,8 +204,24 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     // Confirmation is only valid for the entries the buyer just reviewed.
     if (briefNotice?.pending && (key === 'buyerRole' || key === 'products' || key === 'additionalDetails')) setBriefNotice(null)
     setFields(current => ({...current,[key]:value}))
-    setErrors(current => {const next={...current};delete next[String(key)];return next})
+    setErrors(current => {
+      const next={...current}
+      delete next[String(key)]
+      if(intent==='sample' && key==='deliveryCountry') delete next.deliveryState
+      if(key==='postalNotApplicable' && value===true) delete next.deliveryPostalCode
+      if((key==='email'||key==='whatsapp') && key===contactMode && String(value).trim()) delete next.contact
+      return next
+    })
     try {trackFormStart(analytics,analyticsDetails());if(intent==='sample')trackSampleFormStart(analytics,analyticsDetails())} catch {}
+  }
+  function chooseContactMode(method:'email'|'whatsapp') {
+    setContactMode(method)
+    setErrors(current=>{
+      if(!current.contact)return current
+      const next={...current}
+      delete next.contact
+      return next
+    })
   }
   function removeProduct(index:number) {
     if (state !== 'idle' || submitLock.current) return
@@ -220,6 +238,16 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
       if(!briefNotice?.pending)setBriefNotice(null)
     }
     edit('products',fields.products.filter((_,i)=>i!==index))
+    // Keep remaining validation messages associated with the same product.
+    setErrors(current=>{
+      const next: Record<string,string> = {}
+      for(const [key,error] of Object.entries(current)) {
+        const row=/^(product|quantity|unit|bulk)-(\d+)$/.exec(key)
+        if(!row || Number(row[2])<index) next[key]=error
+        else if(Number(row[2])>index) next[row[1]+'-'+(Number(row[2])-1)]=error
+      }
+      return next
+    })
   }
   function reviseSample(index:number,change:'bulk'|'sample'|'product'){
     const applied=plannerRow.current
@@ -276,7 +304,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     return nextErrors
   }
   function showValidationErrors(nextErrors:Record<string,string>) {
-    setErrors(nextErrors);setMessage('Please review the highlighted fields. Your entries are still here.')
+    setErrors(nextErrors);setMessage(validationNotice)
     try {trackFormValidationError(analytics,firstValidationSection(nextErrors),analyticsDetails())} catch {}
     focusRecovery.current=true
   }
@@ -345,6 +373,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
 
   const fieldError=(key:string)=>errors[key]?<p id={`error-${key}`} className={errorStyle}>{errors[key]}</p>:null
   const country=DELIVERY_COUNTRIES.find(item=>item.code===fields.deliveryCountry)?.name || fields.deliveryCountry
+  const regionRequired=intent==='sample' && sampleRegionRequired(fields.deliveryCountry)
   const showEmail=contactMode==='email'||addOtherContact||Boolean(fields.email)
   const showWhatsapp=contactMode==='whatsapp'||addOtherContact||Boolean(fields.whatsapp)
 
@@ -383,7 +412,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         <button type="button" className="min-h-11 px-4 font-bold underline" onClick={()=>setBriefNotice(null)}>Keep current entries</button>
       </div>}
     </div>}
-    {message ? <div ref={errorRef} role="alert" tabIndex={-1} className="scroll-mt-28 mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800 focus:outline-2 focus:outline-red-700">
+    {message && (message!==validationNotice || Object.keys(errors).length>0) ? <div ref={errorRef} role="alert" tabIndex={-1} className="scroll-mt-28 mt-5 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800 focus:outline-2 focus:outline-red-700">
       <strong>{state==='unconfirmed'?'Receipt has not been confirmed':'Review your request'}</strong>
       <p>{message}</p>
       {state==='unconfirmed'?<>
@@ -397,6 +426,7 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     {Object.keys(errors).length ? <div role="alert" className="mt-3 text-sm text-red-700">Please correct: {Object.values(errors).join(' ')}</div>:null}
     <fieldset disabled={state==='sending'||state==='accepted'} className="mt-7 min-w-0 space-y-9">
       {(!progressive||step==='products')?<section aria-labelledby="products-group"><h3 id="products-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black">Your Products</h3>
+        {progressive && context.source && <p className="mb-4 break-words rounded-xl bg-lime-50 p-3 text-sm leading-6 text-neutral-800">From <span className="break-all font-bold">{context.source}</span>. Change or clear the product below. Choose your delivery country in the next step.</p>}
         <label className={label} htmlFor="buyer-role">Buyer Type (Optional)</label><select id="buyer-role" name="buyerRole" value={fields.buyerRole} onChange={event=>edit('buyerRole',event.target.value)} className={input}><option value="">Select if helpful</option>{['Team / School / Club','Brand / Reseller','Other Business Buyer'].map(value=><option key={value}>{value}</option>)}</select>
         {fields.products.map((line,index)=><div key={index} className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
           {intent==='sample'&&typeof line.sampleStyle==='string'&&<div className="mb-4 rounded-lg border border-lime-600 bg-white p-3" data-clarity-mask="true">
@@ -437,20 +467,40 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         <div className="mt-5"><label className={label} htmlFor="project-file">Upload Your Logo / References (Optional)</label><input id="project-file" name="project_file" type="file" accept=".pdf,.ai,.eps,.png,.jpg,.jpeg,.webp" onChange={event=>selectFile(event.target.files?.[0]||null)} className="block min-h-11 w-full text-sm" /><p className="text-xs text-neutral-600">No design file yet? You can still send your request. Maximum 10 MB.</p>{file?<><p role="status" aria-live="polite" className="mt-2 break-all text-sm font-semibold text-neutral-800">Selected file: {file.name}</p><button type="button" onClick={()=>{selectFile(null);const control=document.getElementById('project-file') as HTMLInputElement|null;if(control)control.value=''}} className="min-h-11 text-sm font-bold underline">Remove file</button></>:null}{fieldError('file')}</div>
       </section>:null}
       {staged&&stage===1?<div className="mt-7 rounded-2xl border border-neutral-300 bg-neutral-50 p-5"><p className="text-lg font-black text-neutral-950">Next: delivery and contact details</p><p className="mt-2 text-sm leading-6 text-neutral-700">The next two sections confirm when you need the order, where it ships and how we reply. Both are required before the request can be sent, so nothing you enter here is lost.</p>{intent==='mockup'?<DeliveryQuestion context={context} />:null}</div>:null}
+      {intent==='sample' && stage===1 && <SampleRequirementsLink products={fields.products} />}
       {(!progressive||step==='delivery')?<section aria-labelledby="delivery-group" hidden={staged&&stage===1}><h3 id="delivery-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black focus:outline-none">Delivery Requirements</h3>{formId === 'homepage_project_inquiry'
           ? <DeliveryQuestion context={{product:'',sport:'',style:'',source:'/'}} />
           : progressive || (intent==='mockup'&&stage===2) ? <DeliveryQuestion context={context} /> : null}<div className="grid gap-5 sm:grid-cols-2">
         <div><label className={label} htmlFor="delivery-date">Required Delivery Date *</label><input id="delivery-date" name="required_delivery_date" type="date" value={fields.requiredDeliveryDate} onChange={event=>edit('requiredDeliveryDate',event.target.value)} className={input} /><p className="mt-1 text-xs text-neutral-600">When do you need the order in hand? We’ll check production and shipping feasibility.</p>{fieldError('requiredDeliveryDate')}</div>
         <div><label className={label} htmlFor="delivery-country">Delivery Country / Region *</label><select id="delivery-country" name="delivery_country_code" value={fields.deliveryCountry} onChange={event=>edit('deliveryCountry',event.target.value)} className={input}><option value="">Choose a country or region</option>{DELIVERY_COUNTRIES.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select>{fieldError('deliveryCountry')}</div>
-        {intent==='sample'?<><div><label className={label} htmlFor="delivery-state">Delivery State / Region *</label><input id="delivery-state" name="delivery_state" maxLength={120} autoComplete="address-level1" value={fields.deliveryState} onChange={event=>edit('deliveryState',event.target.value)} className={input} />{fieldError('deliveryState')}</div><div><label className={label} htmlFor="delivery-city">Delivery City *</label><input id="delivery-city" name="delivery_city" maxLength={120} autoComplete="address-level2" value={fields.deliveryCity} onChange={event=>edit('deliveryCity',event.target.value)} className={input} />{fieldError('deliveryCity')}</div></>:null}
+        {intent==='sample'?<>
+          <div>
+            <label className={label} htmlFor="delivery-state">Delivery State / Province / Region {regionRequired?'*':'(Optional)'}</label>
+            <input id="delivery-state" name="delivery_state" maxLength={120} autoComplete="address-level1" required={regionRequired} aria-describedby="delivery-state-help error-deliveryState" value={fields.deliveryState} onChange={event=>edit('deliveryState',event.target.value)} className={input} />
+            <p id="delivery-state-help" aria-live="polite" className="mt-1 text-xs text-neutral-600">{!country?'Choose a destination to check whether a state or province is needed.':regionRequired?'Required for delivery to '+country+'.':'Include it if your address uses one.'}</p>
+            {fieldError('deliveryState')}
+          </div>
+          <div><label className={label} htmlFor="delivery-city">Delivery City *</label><input id="delivery-city" name="delivery_city" maxLength={120} autoComplete="address-level2" value={fields.deliveryCity} onChange={event=>edit('deliveryCity',event.target.value)} className={input} />{fieldError('deliveryCity')}</div>
+        </>:null}
         <div className="sm:col-span-2"><label className={label} htmlFor="delivery-postal">Delivery Postal Code *</label><input id="delivery-postal" name="delivery_postal_code" value={fields.deliveryPostalCode} onChange={event=>edit('deliveryPostalCode',event.target.value)} disabled={fields.postalNotApplicable} maxLength={20} autoComplete="postal-code" className={input} /><p className="mt-1 text-xs text-neutral-600">This helps us review shipping options and delivery feasibility.</p><label className="mt-3 flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={fields.postalNotApplicable} onChange={event=>edit('postalNotApplicable',event.target.checked)} /> My delivery area does not use postal codes</label>{fieldError('deliveryPostalCode')}</div>
         {intent==='sample'?<div className="sm:col-span-2 rounded-xl border border-neutral-200 bg-neutral-50 p-4"><label className="flex min-h-11 items-start gap-3 text-sm font-semibold"><input name="international_shipping_consent" type="checkbox" checked={fields.internationalShippingConsent} onChange={event=>edit('internationalShippingConsent',event.target.checked)} className="mt-1" /> <span>I understand that international shipping charges apply to the applicant if the sample application is approved.</span></label>{fieldError('internationalShippingConsent')}</div>:null}
       </div></section>:null}
       {(!progressive||step==='contact')?<section aria-labelledby="contact-group" hidden={staged&&stage===1}><h3 id="contact-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black">Contact Details</h3><div className="grid gap-5 sm:grid-cols-2">
         <div><label className={label} htmlFor="full-name">Your Name *</label><input id="full-name" name="fullName" autoComplete="name" maxLength={120} value={fields.fullName} onChange={event=>edit('fullName',event.target.value)} className={input} />{fieldError('fullName')}</div>
         <div><label className={label} htmlFor="company">Company / Team Name {intent==='sample'?'*':'(Optional)'}</label><input id="company" name="company" autoComplete="organization" maxLength={120} value={fields.company} onChange={event=>edit('company',event.target.value)} className={input} />{fieldError('company')}</div>
-        {intent==='sample'?<><div><label className={label} htmlFor="organization-type">Organization Type *</label><select id="organization-type" name="organization_type" value={fields.organizationType} onChange={event=>edit('organizationType',event.target.value as ProcurementFields['organizationType'])} className={input}><option value="">Choose an organization type</option>{SAMPLE_ORGANIZATION_TYPES.map(value=><option key={value}>{value}</option>)}</select>{fieldError('organizationType')}</div><div><label className={label} htmlFor="organization-url">Organization Website or Public Profile *</label><input id="organization-url" name="organization_url" type="url" inputMode="url" maxLength={500} placeholder="https://" value={fields.organizationUrl} onChange={event=>edit('organizationUrl',event.target.value)} className={input} />{fieldError('organizationUrl')}</div></>:null}
-      </div><fieldset className="mt-5"><legend className={label}>How should we contact you? *</legend><div className="flex flex-wrap gap-5"><label className="flex min-h-11 items-center gap-2"><input type="radio" name="preferred_contact_method" value="email" checked={contactMode==='email'} onChange={()=>setContactMode('email')} /> Email</label><label className="flex min-h-11 items-center gap-2"><input type="radio" name="preferred_contact_method" value="whatsapp" checked={contactMode==='whatsapp'} onChange={()=>setContactMode('whatsapp')} /> WhatsApp</label></div></fieldset>
+        {intent==='sample'?<><div><label className={label} htmlFor="organization-type">Organization Type *</label><select id="organization-type" name="organization_type" value={fields.organizationType} onChange={event=>edit('organizationType',event.target.value as ProcurementFields['organizationType'])} className={input}><option value="">Choose an organization type</option>{SAMPLE_ORGANIZATION_TYPES.map(value=><option key={value}>{value}</option>)}</select>{fieldError('organizationType')}</div>
+          <div>
+            <label className={label} htmlFor="organization-url">Organization Website or Public Profile *</label>
+            <input id="organization-url" name="organization_url" type="url" inputMode="url" maxLength={500} placeholder="club.example" aria-describedby="organization-url-help error-organizationUrl" value={fields.organizationUrl} onChange={event=>edit('organizationUrl',event.target.value)} onBlur={event=>{
+              const address=normalizeSampleOrganizationUrl(event.currentTarget.value)
+              if(address && address!==fields.organizationUrl) edit('organizationUrl',address)
+            }} className={input} />
+            <p id="organization-url-help" className="mt-1 text-xs text-neutral-600">A public team or business profile works too. We add https:// if you omit it.</p>
+            {fieldError('organizationUrl')}
+          </div>
+          {stage===2 && <SampleRequirementsLink products={fields.products} />}
+        </>:null}
+      </div><fieldset className="mt-5"><legend className={label}>How should we contact you? *</legend><div className="flex flex-wrap gap-5"><label className="flex min-h-11 items-center gap-2"><input type="radio" name="preferred_contact_method" value="email" checked={contactMode==='email'} onChange={()=>chooseContactMode('email')} /> Email</label><label className="flex min-h-11 items-center gap-2"><input type="radio" name="preferred_contact_method" value="whatsapp" checked={contactMode==='whatsapp'} onChange={()=>chooseContactMode('whatsapp')} /> WhatsApp</label></div></fieldset>
       <div className="mt-4 grid gap-5 sm:grid-cols-2">
         <div hidden={!showEmail}><label className={label} htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="email" value={fields.email} onChange={event=>edit('email',event.target.value)} className={input} />{fieldError('email')}</div>
         <div hidden={!showWhatsapp}><label className={label} htmlFor="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" type="tel" autoComplete="tel" placeholder="+44 7700 900000" value={fields.whatsapp} onChange={event=>edit('whatsapp',event.target.value)} className={input} />{fieldError('whatsapp')}</div>

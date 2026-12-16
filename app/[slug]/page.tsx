@@ -6,6 +6,7 @@ import { pseoPages, getPSEOPageBySlug, getPseoCoreSportLink } from "@/lib/pseo";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { GEO_V1 } from "@/lib/geo-v1";
 import StructuredData from "@/components/seo/StructuredData";
+import { SourcingBrief } from "@/components/v8/SourcingBrief";
 import { contextualInquiryHref } from "@/lib/inquiry-context";
 import Link from "next/link";
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
@@ -169,6 +170,7 @@ export default async function PSEOPage({ params }: Props) {
             />
           )}
 
+          <SourcingBrief slug={page.slug} />
           <div className={guide ? "mt-10 space-y-10" : "mt-20 space-y-12"}>
             {!guide ? (
               <div className="prose prose-invert prose-lime max-w-none text-lg leading-relaxed text-neutral-400">

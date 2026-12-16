@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {QualifiedExplanationNotice} from '@/components/evidence/QualifiedExplanationNotice';
+import { QualifiedExplanationNotice } from "@/components/evidence/QualifiedExplanationNotice";
 import { Header, Footer, PrimaryButton } from "@/components/ui";
+import StructuredData from "@/components/seo/StructuredData";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { getProject, getProjects } from "@/lib/sanity/content";
-import {publicSectionDecision} from '@/lib/release/publication-policy';
+import { publicSectionDecision } from "@/lib/release/publication-policy";
+import { planningScenario } from "../planning-scenarios";
 
 type Props = { params: { slug: string } };
 
@@ -14,52 +17,84 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = params;
-  const project = await getProject(slug);
-  if (!project) return { title: "Project Not Found" };
-  return { title: project.seo.title, description: project.seo.description, alternates: { canonical: project.seo.canonicalUrl || `https://www.poxiol.com/projects/${project.slug}/` }, openGraph: { title: project.seo.title, description: project.seo.description }, robots: project.seo.noIndex ? { index: false, follow: false } : undefined };
+  const record = await getProject(params.slug);
+  if (!record) return { title: "Project Not Found" };
+  const { title, description } = planningScenario(record.slug).seo;
+  return createPageMetadata({
+    title,
+    description,
+    canonical: record.seo.canonicalUrl || `/projects/${record.slug}/`,
+    metadata: {
+      twitter: { card: "summary", title, description },
+      robots: record.seo.noIndex ? { index: false, follow: false } : undefined,
+    },
+  });
 }
 
 export default async function ProjectPage({ params }: Props) {
-  const { slug } = params;
-  const project = await getProject(slug);
-  if (!project) notFound();
+  const record = await getProject(params.slug);
+  if (!record) notFound();
+  const project = planningScenario(record.slug);
   const baseUrl = "https://www.poxiol.com";
-  const planningDecision = publicSectionDecision('project-planning');
+  const planningDecision = publicSectionDecision("project-planning");
+  const steps = [
+    ["Split the order", project.split],
+    ["Check the sample", project.sample],
+    ["Verify packing and counts", project.packing],
+    ["Plan a reorder", project.reorder],
+  ];
 
   return (
     <main className="bg-[#0A0A0A] text-white selection:bg-[#B6FF00] selection:text-black">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:`${baseUrl}/`},{"@type":"ListItem",position:2,name:"Projects",item:`${baseUrl}/projects/`},{"@type":"ListItem",position:3,name:project.title,item:`${baseUrl}/projects/${project.slug}/`}]})}} />
+      <StructuredData data={{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Teamwear Planning Scenarios", item: `${baseUrl}/projects/` },
+          { "@type": "ListItem", position: 3, name: project.title, item: `${baseUrl}/projects/${project.slug}/` },
+        ],
+      }} />
       <Header />
       <section className="bg-neutral-950 px-5 py-20 md:px-10 md:py-28 xl:px-20">
         <div className="mx-auto max-w-7xl">
-          <Link href="/projects/" className="inline-flex items-center text-xs font-black uppercase tracking-widest text-neutral-500 hover:text-[#B6FF00]">← Back to Projects</Link>
-          <div className="mt-10 mx-auto max-w-4xl">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-widest text-[#B6FF00]"><span>{project.product}</span>{project.country ? <><span className="h-1 w-1 rounded-full bg-white/20" /><span>{project.country}</span></> : null}<span className="border-l border-white/20 pl-2 text-neutral-400">Planning Scenario</span></div>
-              <h1 className="mt-6 text-4xl font-black uppercase leading-[0.95] tracking-tight md:text-6xl">{project.title}</h1>
-              {planningDecision === 'QUALIFIED_EXPLANATION' ? (
-                <div className="mt-10 text-neutral-950"><QualifiedExplanationNotice /></div>
-              ) : null}
-              {planningDecision !== 'WITHHELD' ? <div className="mt-12 space-y-10">
-                {[
-                  ['Planning Overview', project.overview],
-                  ['Buyer Situation', project.challenge],
-                  ['Planned POXIOL Approach', project.solution],
-                  ['Materials & Customization', [project.materials, project.customization].filter(Boolean).join(' ')],
-                  ['Sample & Production Planning', [project.sampleProcess, project.production].filter(Boolean).join(' ')],
-                  ['Planned QC Checkpoints', project.qualityControl],
-                  ['Packaging & Delivery Planning', [project.packaging, project.delivery].filter(Boolean).join(' ')],
-                  ['Intended Outcome', project.result],
-                ].filter(([, body]) => body).map(([title, body]) => (
-                  <div key={title}>
-                    <h2 className="text-xl font-black uppercase tracking-tight text-[#B6FF00]">{title}</h2>
-                    <p className="mt-4 text-base leading-relaxed text-neutral-300">{body}</p>
-                  </div>
-                ))}
-              </div> : null}
-              <div className="mt-16"><PrimaryButton href="/free-mockup/">Get a Free Mockup</PrimaryButton></div>
-            </div>
+          <Link href="/projects/" className="inline-flex items-center text-xs font-black uppercase tracking-widest text-neutral-400 hover:text-[#B6FF00]">← All planning scenarios</Link>
+          <div className="mx-auto mt-10 max-w-4xl">
+            <p className="text-xs font-black uppercase tracking-widest text-[#B6FF00]">{project.product}</p>
+            <h1 className="mt-5 break-words text-4xl font-black uppercase leading-tight tracking-tight md:text-6xl">{project.title}</h1>
+            {planningDecision !== "WITHHELD" && (
+              <>
+                <p className="mt-6 max-w-3xl text-xl leading-8 text-neutral-200">{project.overview}</p>
+                {planningDecision === "QUALIFIED_EXPLANATION" && (
+                  <div className="mt-6 text-neutral-950"><QualifiedExplanationNotice /></div>
+                )}
+                <ol className="mt-12 grid gap-8 md:grid-cols-2 md:gap-12">
+                  {steps.map(([heading, body], index) => (
+                    <li key={heading} className="border-t border-white/20 pt-5">
+                      <h2 className="text-xl font-black uppercase tracking-tight">
+                        <span className="mr-3 text-[#B6FF00]" aria-hidden="true">0{index + 1}</span>{heading}
+                      </h2>
+                      <p className="mt-3 text-base leading-7 text-neutral-300">{body}</p>
+                    </li>
+                  ))}
+                </ol>
+                {project.quoteHref && (
+                  <section className="mt-12 border-t border-white/20 pt-8">
+                    <h2 className="text-2xl font-black uppercase tracking-tight">Request a distributor quote</h2>
+                    <p className="mt-3 max-w-3xl leading-7 text-neutral-300">Start with quantities by style, delivery countries and your target date. Mention any separate cartons or label checks. Use customer codes and leave out names, roster files and live barcodes.</p>
+                    <PrimaryButton className="mt-6" href={project.quoteHref}>Get a distributor quote</PrimaryButton>
+                    <div className="mt-6 flex flex-wrap gap-x-6 gap-y-4 text-sm text-neutral-200 underline decoration-lime-400 underline-offset-4">
+                      <Link href="/private-label-teamwear/">Review private label options</Link>
+                      <Link href="/quality-control-process/">Review inspection checkpoints</Link>
+                      <Link href="/free-mockup/">Get a Free Mockup</Link>
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+            {(!project.quoteHref || planningDecision === "WITHHELD") && (
+              <div className="mt-12"><PrimaryButton href="/free-mockup/">Get a Free Mockup</PrimaryButton></div>
+            )}
           </div>
         </div>
       </section>

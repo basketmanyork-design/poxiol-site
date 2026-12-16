@@ -15,7 +15,7 @@ export type GeneralInquiryFields = {
 
 export async function submitGeneralInquiry(
   fields: GeneralInquiryFields,
-  context: {endpoint: string | undefined; sourcePage: string; inquiryContext?: InquiryContext},
+  context: {endpoint: string | undefined; sourcePage: string; submissionId?: string; inquiryContext?: InquiryContext},
   request: typeof fetch = fetch,
 ) {
   const message = fields.message.trim()
@@ -33,6 +33,7 @@ export async function submitGeneralInquiry(
     message, email, fullName, _gotcha: '', intent: 'contact', formType: 'Contact Page CMS',
     inquiryType: 'general-question', sourcePage: context.sourcePage,
   })) body.append(name, value)
+  if (context.submissionId && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(context.submissionId)) body.set('submission_key',context.submissionId)
   if (fields.topic && QUESTION_TOPICS.some(topic=>topic===fields.topic)) body.set('project_topic',fields.topic)
   if (fields.estimatedSets && PROJECT_QUANTITY_OPTIONS.some(item=>item.value===fields.estimatedSets)) body.set('estimated_sets',fields.estimatedSets)
   if (context.inquiryContext) appendInquiryContext(body,context.inquiryContext)

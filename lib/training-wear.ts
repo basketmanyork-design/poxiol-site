@@ -34,18 +34,26 @@ export function prepareTrainingWear(data: SportsPageData | null): SportsPageData
   const procurementTable = [...data.procurementTable]
   // Keep the buying details together in one accessible table on this page.
   for (const row of [
-    {item: 'Minimum order', specification: 'Ask for the bulk minimum by style and colour, including the proposed size mix.'},
+    {item: 'Minimum order', specification: 'List player and staff quantities by style, colour and size. Ask if youth and adult sizes count together and if spare jackets or pants have separate minimums.'},
     {item: 'Production type', specification: 'For OEM or private label orders, share label artwork and packing instructions for review.'},
   ]) {
     if (!procurementTable.some(item => item.item === row.item)) procurementTable.push(row)
   }
   for (const guide of [
     {title: 'Compare training fabrics', href: '/fabric-guide/'},
+    {title: 'Check fabric options for each layer', href: '/customization/fabric-options/'},
+    {title: 'Plan names, initials and numbers', href: '/customization/logo-name-number/'},
     {title: 'Plan private labels and packing', href: '/private-label-teamwear/'},
     {title: 'Check sample and bulk order timing', href: '/resources/custom-teamwear-moq-production-time/'},
   ]) {
     if (!relatedGuides.some(item => item.href === guide.href)) relatedGuides.push(guide)
   }
+  const faqs = [...data.faqs]
+  const replacement = {
+    question: 'How can I reorder one part of a team tracksuit?',
+    answer: 'Send the approved set reference and mark which jackets or pants you need by size. Keep the original trim and fabric references. Ask to compare the new colour against the retained garment and check the minimum for that piece before ordering.',
+  }
+  if (!faqs.some(faq => faq.question === replacement.question)) faqs.push(replacement)
   return {
     ...data,
     metaTitle: 'Custom Training Wear & Team Tracksuits | POXIOL',
@@ -70,7 +78,7 @@ export function prepareTrainingWear(data: SportsPageData | null): SportsPageData
         'Include sample requirements, delivery destination and the date you need the order.',
       ],
     },
-    faqs: data.faqs.map(faq => faq.question === 'What is the minimum order quantity for custom training wear?'
+    faqs: faqs.map(faq => faq.question === 'What is the minimum order quantity for custom training wear?'
         && faq.answer.startsWith('Sample order support is available for design and quality confirmation.')
       ? {...faq, answer: 'Ask us to confirm the minimum for each style and colour. List tops, jackets and pants separately, including the size mix. Sample approval and bulk quantities are reviewed separately. Fabric, artwork and packing affect the quote.'}
       : faq),

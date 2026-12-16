@@ -6,6 +6,7 @@ import {ProjectInquiryRequestError as InquiryRequestError} from '@/lib/project-i
 import {getV8ConversionEntry, PROJECT_QUANTITY_OPTIONS} from '@/lib/v8/leads'
 import {trackFormStart, trackFormSubmit, trackLead} from '@/lib/analytics/client'
 import {createLeadEventContext} from '@/lib/analytics/core'
+import {factoryQuestions} from '@/lib/factory-review'
 import {useInquiryContext} from '@/components/useInquiryContext'
 import {InquiryReference} from './InquiryReference'
 import {publicSourcePath} from '@/lib/inquiry-context'
@@ -54,6 +55,11 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
   const [styleReference,setStyleReference] = useState('')
   useEffect(() => {setProductReference(context.product);setStyleReference(context.style)}, [context.product,context.style])
 
+  useEffect(() => {
+    const message = factoryQuestions(context.source,context.review || '')
+    if (message) setFields(current=>current.message ? current : {...current,message})
+  },[context.source,context.review])
+
   function updateField(name: keyof typeof fields, value: string) {
     setFields(current => ({...current, [name]: value}))
     if (submissionState.current !== 'unconfirmed') setError('')
@@ -72,7 +78,10 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
     setError('')
     try {
       const gotcha = String(new FormData(event.currentTarget).get('_gotcha') || '')
+      let submissionId: string | undefined
+      try { submissionId = globalThis.crypto?.randomUUID?.() } catch { /* A missing browser ID must never block an inquiry. */ }
       await submitGeneralInquiry({...fields, _gotcha: gotcha}, {
+        submissionId,
         endpoint: process.env.NEXT_PUBLIC_FORMSPREE_CONTACT_ENDPOINT,
         sourcePage: publicSourcePath(window.location.pathname),
         inquiryContext: {...context,product:productReference,style:styleReference},
@@ -80,7 +89,7 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
       submissionState.current = 'accepted'
       setSubmitted(true)
       try {
-        const submissionId = crypto.randomUUID()
+        if (!submissionId) return
         trackFormSubmit(leadContext, submissionId, entryDetails)
         trackLead(leadContext, submissionId, entryDetails)
       } catch {
@@ -116,7 +125,7 @@ export default function GeneralInquiryForm({publicEmail, whatsappHref, privacyPo
         <InquiryReference context={context} product={productReference} style={styleReference} onProduct={setProductReference} onStyle={setStyleReference} />
         <div>
           <label htmlFor="general-message" className="mb-2 block text-sm font-bold text-neutral-950">Your question <span className="text-lime-700">*</span></label>
-          <textarea id="general-message" name="message" required maxLength={5000} rows={4} value={fields.message} onChange={event => updateField('message', event.target.value)} className={inputClass} placeholder="For example: I supply local teams and have not imported from China before. How do I get started?" />
+          <textarea id="general-message" name="message" required maxLength={5000} rows={context.review ? 8 : 4} value={fields.message} onChange={event => updateField('message', event.target.value)} className={inputClass} placeholder="For example: I supply local teams and have not imported from China before. How do I get started?" />
         </div>
         <div>
           <label htmlFor="general-email" className="mb-2 block text-sm font-bold text-neutral-950">Reply email <span className="text-lime-700">*</span></label>

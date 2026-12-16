@@ -85,7 +85,7 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
 
       {sportId === 'soccer' && planningDecision !== 'WITHHELD' && <OrderPlanning mode="soccer" />}
       {sportId === 'soccer' && productOptions}
-      <ProductGeoSections details={sport.geoDetails} orderGuide={sportId === 'soccer'} />
+      <ProductGeoSections details={sport.geoDetails} orderGuide />
 
       {planningDecision === 'QUALIFIED_EXPLANATION' ? (
         <section className="bg-white px-5 pb-6 md:px-10 xl:px-20" aria-label="Planning content limitation">

@@ -24,14 +24,26 @@ export type SampleQualificationFields = {
   artworkProvided?: boolean
 }
 
-function validOrganizationUrl(value: string): boolean {
+// These are review-form requirements. Shipping is still checked by the team.
+export function sampleRegionRequired(country: string): boolean {
+  return ['US', 'CA', 'AU'].includes(country)
+}
+
+export function normalizeSampleOrganizationUrl(value: string): string {
   const trimmed = value.trim()
-  if (!trimmed || trimmed.length > 500) return false
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed
+  if (!trimmed || candidate.length > 500 || /[\s\\\u0000-\u001f\u007f]/.test(candidate)) return ''
+  const authority = candidate.split('://')[1]?.split(/[/?#]/)[0]
+  if (!authority || /[@%]/.test(authority) || authority.endsWith(':')) return ''
   try {
-    const url = new URL(trimmed)
-    return ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname) && !url.username && !url.password
+    const {hostname, username, password} = new URL(candidate)
+    const labels = hostname.split('.')
+    if (username || password || hostname.length > 253 || labels.length < 2 ||
+        !/^(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/.test(labels.at(-1)!) ||
+        !labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) return ''
+    return candidate
   } catch {
-    return false
+    return ''
   }
 }
 
@@ -40,10 +52,10 @@ export function validateSampleQualification(fields: SampleQualificationFields): 
   const organizationName = fields.organizationName.trim()
   if (!organizationName || organizationName.length > 120) errors.company = 'Enter your organization name.'
   if (!SAMPLE_ORGANIZATION_TYPES.includes(fields.organizationType as SampleOrganizationType)) errors.organizationType = 'Choose your organization type.'
-  if (!validOrganizationUrl(fields.organizationUrl)) errors.organizationUrl = 'Enter a valid organization website or public profile URL beginning with http:// or https://.'
+  if (!normalizeSampleOrganizationUrl(fields.organizationUrl)) errors.organizationUrl = 'Enter a website such as club.example or a link to your public profile.'
   const deliveryState = fields.deliveryState.trim()
   const deliveryCity = fields.deliveryCity.trim()
-  if (!deliveryState || deliveryState.length > 120) errors.deliveryState = 'Enter the delivery state or region.'
+  if ((sampleRegionRequired(fields.deliveryCountry) && !deliveryState) || deliveryState.length > 120) errors.deliveryState = 'Enter the delivery state or region.'
   if (!deliveryCity || deliveryCity.length > 120) errors.deliveryCity = 'Enter the delivery city.'
   if (!fields.internationalShippingConsent) errors.internationalShippingConsent = 'Confirm that international shipping charges apply to the applicant.'
   if (!fields.businessUseConfirmation) errors.businessUseConfirmation = 'Confirm this sample is for an organization or business use, not a personal single-piece retail order.'

@@ -1,8 +1,10 @@
 import {PROJECT_SPORT_OPTIONS, V8_CONVERSION_ENTRIES, type V8ConversionIntent} from './v8/leads.ts'
 import {googleAdsAttributionQuery, sanitizeGoogleAdsAttribution, type GoogleAdsAttribution} from './google-ads-attribution.ts'
 
+import {factoryQuestions} from './factory-review.ts'
+
 export type BuyerRoleHint = 'Team / School / Club' | 'Brand / Reseller'
-export type InquiryContext = {product: string; sport: string; style: string; source: string; buyerRole?: BuyerRoleHint; adsAttribution?: GoogleAdsAttribution}
+export type InquiryContext = {product: string; sport: string; style: string; source: string; review?: string; buyerRole?: BuyerRoleHint; adsAttribution?: GoogleAdsAttribution}
 const empty: InquiryContext = {product: '', sport: '', style: '', source: ''}
 const site = 'https://www.poxiol.com'
 const buyerRoleHints: readonly BuyerRoleHint[] = ['Team / School / Club', 'Brand / Reseller']
@@ -37,6 +39,7 @@ function clean(context: Partial<InquiryContext>): InquiryContext {
     : product
   return {
     product: dropdownProduct,
+    ...(context.review && source!=='/sample-order/' && factoryQuestions(source,context.review) ? {review:context.review} : {}),
     style: reference(context.style),
     sport: PROJECT_SPORT_OPTIONS.includes(context.sport as typeof PROJECT_SPORT_OPTIONS[number]) ? context.sport! : '',
     source,
@@ -47,6 +50,9 @@ function clean(context: Partial<InquiryContext>): InquiryContext {
 // Keep the published programme, style and legacy redirect links usable.
 const referencePages = new Set([
   '/', '/products/', '/solutions/', '/oem-odm/', '/private-label-teamwear/', '/customization/private-label/',
+  '/sample-order/', '/quality-control-process/', '/certificates-testing/', '/customization/logo-name-number/',
+  '/projects/distributor-bulk-teamwear-program/', '/oem-baseball-apparel-manufacturer/', '/oem-volleyball-apparel-manufacturer/',
+  '/soccer-teamwear-supplier-usa/', '/soccer-teamwear-supplier-uk/', '/soccer-jersey-supplier-australia/',
   '/guides/custom-basketball-uniform-cost-factors/',
   '/oem-soccer-apparel-manufacturer/', '/oem-basketball-apparel-manufacturer/',
   '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
@@ -64,6 +70,7 @@ const referenceProducts = new Set([
   'Teamwear Package Solution', 'Private Label Teamwear Solution', 'Teamwear Solutions', 'Private Label Teamwear',
   'OEM / ODM Teamwear', 'Soccer Jerseys', 'Soccer Uniforms', 'Running & Track Uniforms', 'Hoodies & Jackets',
   'Warm-Up Wear', 'Training Sets', 'Teamwear Reorder', 'Full Teamwear', 'Teamwear Program',
+  'Teamwear Package', 'Teamwear sample', 'Teamwear testing documents', 'Name and Number Printing', 'Volleyball Uniforms',
   'Training Wear', 'Running Track Uniforms', 'Soccer Uniforms For Academies',
   ...PROJECT_SPORT_OPTIONS.flatMap(sport => [' Teamwear Program',' - Match Day',' - Warm-Up & Training',' - Off-Field & Travel'].map(suffix => sport + suffix)),
   ...Array.from(referencePages).filter(path => path.startsWith('/products/') || path.startsWith('/custom-'))
@@ -86,7 +93,7 @@ function fromQuery(search: string) {
       (source === '/products/basketball-uniforms/' && one('product')==='Basketball Uniforms' && one('sport')==='Basketball' && one('style')==='POXIOL-RP-001')
         ? one('style') : '',
     source: referencePages.has(source) ? source : '',
-    sport: one('sport'), buyerRole: one('buyerRole') as BuyerRoleHint,
+    review: one('review'), sport: one('sport'), buyerRole: one('buyerRole') as BuyerRoleHint,
   })
 }
 
@@ -133,6 +140,7 @@ export function contextualInquiryHref(href: string, context: Partial<InquiryCont
   const merged = clean({
     product:explicit.product || base.product, sport:explicit.sport || base.sport,
     style:explicit.style || base.style, source:explicit.source || base.source,
+    review:explicit.review || base.review,
     buyerRole:explicit.buyerRole || base.buyerRole,
   })
   const attributionQuery = googleAdsAttributionQuery({...sanitizeGoogleAdsAttribution(url),...context.adsAttribution})
@@ -140,7 +148,7 @@ export function contextualInquiryHref(href: string, context: Partial<InquiryCont
     return url.search ? entry.path + '#' + entry.formAnchorId : href
   }
   const query = new URLSearchParams()
-  for (const [name,value] of [['product',merged.product],['sport',merged.sport],['style',merged.style],['source',merged.source],['buyerRole',merged.buyerRole]] as const) if (value) query.set(name,value)
+  for (const [name,value] of [['product',merged.product],['sport',merged.sport],['style',merged.style],['source',merged.source],['buyerRole',merged.buyerRole],['review',merged.review]] as const) if (value) query.set(name,value)
   attributionQuery.forEach((value,name) => query.set(name,value))
   return `${entry.path}?${query}#${entry.formAnchorId}`
 }

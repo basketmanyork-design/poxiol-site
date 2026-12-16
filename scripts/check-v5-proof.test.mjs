@@ -20,7 +20,8 @@ function load(name, scopedRequire = require) {
   return api
 }
 const measurements = load('SampleMeasurements')
-const {SampleReview} = load('SampleReview', spec => spec === './SampleMeasurements' ? measurements : require(spec))
+const factory = load('FactoryReview', spec => spec.startsWith('@/lib/') ? require('../'+spec.slice(2)+'.ts') : require(spec))
+const {SampleReview} = load('SampleReview', spec => spec === './SampleMeasurements' ? measurements : spec === '@/components/v8/FactoryReview' ? factory : require(spec))
 const {checkDimension} = measurements
 
 test('blank, incomplete and malformed observations never imply a positive measurement', () => {
@@ -60,6 +61,7 @@ function checkContent(doc) {
   assert.equal(doc.querySelectorAll('#sample-verdict').length, 1)
   assert.ok(block.querySelector('a[href="/products/basketball-uniforms/#buyer-evidence"]'))
   assert.equal(block.querySelectorAll('img,video,form').length, 0)
+  assert.equal(block.querySelectorAll('#factory-check input[type=checkbox]').length,3)
   const grid = block.querySelector('#sample-verdict')
   assert.equal(grid.getAttribute('data-clarity-mask'), 'true')
   assert.equal(grid.querySelectorAll('fieldset').length, 3)

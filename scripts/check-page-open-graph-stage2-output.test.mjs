@@ -19,14 +19,14 @@ const PAGES = [
   ["/products/warm-up-wear/", "Warm-Up Wear and Team Tracksuits | POXIOL", "Plan custom warm-up wear for teams, clubs, schools or sportswear brands. Review jacket and trouser configuration, fit, branding, quantity and delivery needs.", "Warm-Up Wear", "https://www.poxiol.com/products/warm-up-wear/", "9450945eedd46f75eca72ee63e49b4d6848c934144af4f5902023b324940aa0b", 1, "d6e0bc920e455ead8630194a8d5148c7f2e0f95dbe8d3eaabae66865db70a039", "750ea99271d9cae13165a0edfbf98069ba29d5fad1d2efae143028691fad877a"],
   // Filter six redirected guide cards and use the surviving QC destination directly.
   ["/resources/", "Teamwear Knowledge Center | Buying Guides & Specs", "Buying guides, fabric and sizing specs, and manufacturing know-how for custom teamwear buyers, written for clubs, schools, brands and distributors.", "Teamwear Knowledge & Buying Guides", "https://www.poxiol.com/resources/", "52a0506215589a233c29cade61747bdcae221e8b8aa302d0a9609972f7dc4363", 3, "6749903f35dfdb6e9f1e8ea07ea6fbcc7ba7b243c9ceaa3cff6d771276943728", "f2fdbda7cf8ed7c1bb584c91e9b45d7d0a2aa984a234c01265f610d097ac6ad5"],
-  // Only the school planning card changes. Its conflicting country and outcome claims are removed.
-  ["/projects/", "Teamwear Planning Scenarios | POXIOL", "Explore planning scenarios for custom teamwear briefs, sample review, quality checkpoints, packing needs and target delivery windows.", "Teamwear Planning Scenarios", "https://www.poxiol.com/projects/", "d98406babddb699a77c4b10ba929b504bfd77cbed383da546f29e32440a88d62", 2, "17573217d120de11931e6befcf356df3ba36aa2d6c736e7d6175566866d51217", "5adcde243a6397ba002e221d231995c9708f58fbffd6d6866ada6a7814c469d9"],
+  // V7.4 labels all five briefs as planning scenarios and removes unverified outcome claims.
+  ["/projects/", "Teamwear Planning Scenarios | POXIOL", "Explore planning scenarios for custom teamwear briefs, sample review, quality checkpoints, packing needs and target delivery windows.", "Teamwear Planning Scenarios", "https://www.poxiol.com/projects/", "d98406babddb699a77c4b10ba929b504bfd77cbed383da546f29e32440a88d62", 2, "17573217d120de11931e6befcf356df3ba36aa2d6c736e7d6175566866d51217", "81b3c2d5bef979a01169d9941b5b26359a42f5fa385110f6b88318e33efed9e6"],
   ["/blog/", "Teamwear Ordering Checklists | POXIOL Blog", "Articles on teamwear sourcing, fabric selection, printing methods, sampling and production planning for clubs, schools and sportswear brands.", "Teamwear Ordering Checklists", "https://www.poxiol.com/blog/", "343cd736874b1f714c6dac577507ead3c3d3c95d331a07ee6f10dd6d6e5fd091", 3, "6749903f35dfdb6e9f1e8ea07ea6fbcc7ba7b243c9ceaa3cff6d771276943728", "a31f3b8ec0417abc365a6524878d001c529cdf9369cfe50d9fef0e87cf7742ea"],
   // The published FAQ keeps all 51 questions; reviewed answers change visible text and FAQPage together.
   ["/faq/", "Frequently Asked Questions | Custom Teamwear FAQ | POXIOL", "Find answers to common questions about custom teamwear manufacturing, MOQ, production times, printing methods and sportswear fabrics at POXIOL.", "Frequently Asked Questions", "https://www.poxiol.com/faq/", "d0da224cd63077165f9dde1d3d107b91c8316cf4b7e8eb2f09f1c525a21865e9", 2, "6749903f35dfdb6e9f1e8ea07ea6fbcc7ba7b243c9ceaa3cff6d771276943728", "0657147b9b42aec1f415b878257333da96151b088feaa3357fbce7c288e6d3e3"],
   ["/fabric-guide/", "Sportswear Fabric Guide: Mesh, Interlock & More | POXIOL", "Compare mesh, interlock, bird eye, quick-dry polyester and spandex fabrics by breathability, stretch, durability and printing fit for custom teamwear.", "Sportswear Fabric Guide For Custom Teamwear", "https://www.poxiol.com/fabric-guide/", "b0db7e3989ae2f09b794d2a4443db38d0a9993815356915188e4af6d492bd7ce", 2, "8dfda5577fe47827ab376e6b344f0bc333afc350d4e6c6be6e095c4438225ccb", "804ff5630823ca3656c085b1d228cc6e2edeb3d853df577e96b930e8aa71cbae"],
   ["/printing-guide/", "Sportswear Printing Guide | Sublimation & Embroidery", "Compare sublimation, screen printing, embroidery and heat transfer for custom teamwear, basketball uniforms and soccer kits before you specify.", "Sportswear Printing Guide For Custom Teamwear", "https://www.poxiol.com/printing-guide/", "90bb11317da95868496c5b3df88947045c3f82309062fe87e3214a46333d858b", 1, "8dfda5577fe47827ab376e6b344f0bc333afc350d4e6c6be6e095c4438225ccb", "d1bb52f3994e630247fd8d71e04a8f46a1f36bdc51d2a090d2e57231677990d1"],
-  ["/certificates-testing/", "Certificates & Testing | Teamwear Quality Documents", "Review POXIOL custom teamwear quality documents, fabric testing options, inspection records and verified production evidence for B2B sportswear buyers.", "Certificates & Testing for Custom Teamwear Buyers", "https://www.poxiol.com/certificates-testing/", "2bb2e6694164a2cfc44aa49f4ae4509be3a02d6d3d1822333dfc31f7a7425ea9", 3, "16419d1fb42f40ae705653ef3f4ff45c6ecb92450f640ea59644583151395dfb", "53ddca0a0c41776bfb915c6cb9458a7740662ee3d42ac5ac3bb22d1403a8b7fe"],
+  ["/certificates-testing/", "Certificates & Testing | Teamwear Quality Documents", "Review POXIOL custom teamwear quality documents, fabric testing options, inspection records and verified production evidence for B2B sportswear buyers.", "Certificates & Testing for Custom Teamwear Buyers", "https://www.poxiol.com/certificates-testing/", "2bb2e6694164a2cfc44aa49f4ae4509be3a02d6d3d1822333dfc31f7a7425ea9", 3, "fbb585412b0f570bd73d7f94c0ba0168c03a19cbd54546f4cec825efa7be1395", "6a829c08ed482366403ac98548aaaf57dc54690064d6d9a415b335d82c1301bc"],
   ["/shipping-after-sales/", "Shipping and After-Sales Process | POXIOL", "Review POXIOL production planning, shipping confirmation, tracking updates and the project-specific order issue review process.", "Shipping and After-Sales Process", "https://www.poxiol.com/shipping-after-sales/", "eb2b38fa7b3c4f7fc982b321bf1d4323f2020056299a54f63e48dabae483fffa", 1, "17573217d120de11931e6befcf356df3ba36aa2d6c736e7d6175566866d51217", "77f1ad86c0c353cce7b969849c0d6703dcf7b93ed76324e8ae99d41ccc087cbe"],
   ["/design-gallery/", "Custom Teamwear Design Gallery | POXIOL Inspiration", "Explore our collection of custom basketball uniforms, soccer kits, and training wear designs. Get inspiration for your team's next look with POXIOL.", "Custom Teamwear Design Inspiration", "https://www.poxiol.com/design-gallery/", "9ca6ae615b7447c84b77449c5d289c32bcbd913bb0acda5badac9caff94ae060", 2, "e726020f6f0f178e8a29204b3174c2749c846b776c0bd75cf49940c02536614b", "a31e6c362ecf349d24087dc3afa47d5dc26a3f44682ec0c26b5b9b4f5720db24"],
   ["/guides/oem-odm-sportswear-manufacturing-guide-for-brands/", "OEM vs ODM Sportswear: A Decision Guide for Brands | POXIOL", "Compare OEM and ODM paths for a custom sportswear project. Use a practical decision matrix and project brief checklist before requesting a quote.", "OEM vs ODM Sportswear: A Decision Guide for Brands", "https://www.poxiol.com/guides/oem-odm-sportswear-manufacturing-guide-for-brands/", "793d3cdac71082f40c14d78cefd892beee2724f07e4deb13279089da2cf2d68c", 1, "16419d1fb42f40ae705653ef3f4ff45c6ecb92450f640ea59644583151395dfb", "dc761a95d4cd035e0f387e9bb3b4fbf7ea7af7c581a2f7cfdb41d5477fc33253"],
@@ -101,6 +101,34 @@ function paritySnapshot(html) {
   };
 }
 
+// The full V7.4 page is checked first. Reverse only the new training copy to
+// keep every historical choice, planning, FAQ and inquiry snapshot intact.
+function beforeTrainingPurchasingUpdate(html) {
+  const question = "How can I reorder one part of a team tracksuit?";
+  const answer = "Send the approved set reference and mark which jackets or pants you need by size. Keep the original trim and fabric references. Ask to compare the new colour against the retained garment and check the minimum for that piece before ordering.";
+  const entry = {"@type":"Question", name:question, acceptedAnswer:{"@type":"Answer", text:answer}};
+  const faq = one([...html.matchAll(/<details\b[^>]*>[\s\S]*?<\/details>/gi)]
+    .map(([block]) => block).filter(block => block.includes(question) && block.includes(answer)), "Training replacement FAQ");
+  return html.replace(faq, "").replace("," + JSON.stringify(entry), "")
+    .replace("List player and staff quantities by style, colour and size. Ask if youth and adult sizes count together and if spare jackets or pants have separate minimums.",
+      "Ask for the bulk minimum by style and colour, including the proposed size mix.")
+    .replace(/<a\b[^>]*href="\/customization\/fabric-options\/"[^>]*>Check fabric options for each layer[\s\S]*?<\/a>/, "")
+    .replace(/<a\b[^>]*href="\/customization\/logo-name-number\/"[^>]*>Plan names, initials and numbers[\s\S]*?<\/a>/, "");
+}
+
+test("V7.4 core uniform specifications and FAQs retain inquiry links and schema counts", async () => {
+  const pages = [
+    ["/products/soccer-jerseys/", "fe0d889b813605ca1dd818b99f0b93b5cdf1b9110c2637150d19bdf8c5b8f644", "cd978b6c00f7f0321a65c77f3d000f120ddfaa8362c53c29c4ae81a6c9decfff", "4784511625dae4097c01c008b77fba527fce5205a4afe39a4bb0655021a38474"],
+    ["/products/basketball-uniforms/", "22716e0989cace2d628fbff00f7536c57a905ddb7a844a0b95f2a02e426d52b4", "273566f2599a1384314fbb478162e01e08cb446b14a60243ba761e44034fe76d", "49756f6385210213d0eba4469fc924c708bf35d5a5c1392e102b3ca7c7fc06fc"],
+    ["/custom-baseball-softball-uniforms/", "8c41893317a171d6fcc92aea3cf0dafdb60d6f19cc4aa3ea0c6144c8b74920c5", "d9851a28f1140c159d8ae248f72f082d962a3c82177f7e3dfef5b9db27c263c7", "e3ec2516f0ee6682433cf102cc2374cff2fdbad1c1d7462dae9edadf6853eb85"],
+  ];
+  for (const [route, schemaHash, inquiryHash, visibleTextHash] of pages) {
+    assert.deepEqual(paritySnapshot(await readOutput(route)), {
+      robots: [], schemaHash, schemaCount: 3, inquiryHash, formCount: 0, visibleTextHash,
+    }, route + " V7.4 purchasing content");
+  }
+});
+
 test("all 19 Stage 2 outputs mirror exact existing metadata into Open Graph", async () => {
   assert.equal(PAGES.length, 19);
   assert.equal(new Set(PAGES.map(([route]) => route)).size, 19);
@@ -123,13 +151,19 @@ test("all 19 Stage 2 outputs mirror exact existing metadata into Open Graph", as
     assert.ok(copyrightAt >= 0, `${route} copyright row must remain`);
     assert.ok(footer.indexOf("<address") > copyrightAt, `${route} company block must follow the copyright row`);
     assert.equal(one(metaValues(html, "name", "twitter:card"), `${route} twitter:card`), "summary");
-    assert.equal(one(metaValues(html, "name", "twitter:title"), `${route} twitter:title`), HOME_TITLE);
-    assert.equal(one(metaValues(html, "name", "twitter:description"), `${route} twitter:description`), HOME_DESCRIPTION);
+    assert.equal(one(metaValues(html, "name", "twitter:title"), `${route} twitter:title`), route === "/projects/" ? title : HOME_TITLE);
+    assert.equal(one(metaValues(html, "name", "twitter:description"), `${route} twitter:description`), route === "/projects/" ? description : HOME_DESCRIPTION);
     const original = { robots: [], schemaHash, schemaCount, inquiryHash, formCount: 0, visibleTextHash }
     if (route === '/products/training-wear/') {
-      const v5 = html.replace(/<div class="mt-4 flex flex-wrap items-center gap-x-4 text-sm"><strong[^>]*>Selected:[\s\S]*?<\/div>/, '')
-      assert.notEqual(v5,html,'The training choice must be visible')
       assert.deepEqual(paritySnapshot(html), {...original,
+        schemaHash:'3b73ed6360a4f05b121e5aeb2a065f845b3bd43a32ffff59dc238fc320d7fb27',
+        inquiryHash:'06012b6e9f57dedb6525f94652a73bca2484568b81b68264120f09d4659c47f4',
+        visibleTextHash:'b505458e2b1740459c693e5d7dd8f0b57396739629320c2317df1bd4cfe75234',
+      }, 'Training V7.4 full content, FAQ and inquiry paths');
+      const training = beforeTrainingPurchasingUpdate(html);
+      const v5 = training.replace(/<div class="mt-4 flex flex-wrap items-center gap-x-4 text-sm"><strong[^>]*>Selected:[\s\S]*?<\/div>/, '')
+      assert.notEqual(v5,training,'The training choice must be visible')
+      assert.deepEqual(paritySnapshot(training), {...original,
         inquiryHash:'06012b6e9f57dedb6525f94652a73bca2484568b81b68264120f09d4659c47f4',
         visibleTextHash:'e0051da542ed279e960999d4f27860c2cc9dc343bb0672a69add03104fd1c895',
       })

@@ -1,3 +1,4 @@
+import {FactoryReview} from '@/components/v8/FactoryReview'
 import {SampleMeasurements} from './SampleMeasurements'
 
 const checks = [
@@ -28,6 +29,7 @@ export function SampleReview() {
           <a className="inline-flex min-h-11 items-center underline" href="/products/basketball-uniforms/#buyer-evidence">See print and waistband details on a basketball sample</a>
         </div>
         <SampleMeasurements />
+        <FactoryReview mode="measurement" />
       </div>
     </section>
   )

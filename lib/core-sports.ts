@@ -146,7 +146,7 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
       {id: 'soccer-roster', title: 'Player Names and Numbers', audience: 'Roster control', description: 'Prepare the approved player list and size breakdown before production planning.'},
       {id: 'soccer-sizing', title: 'Youth and Adult Sizing', audience: 'Schools and clubs', description: 'Confirm available sizes against the final roster during project consultation.'},
       {id: 'soccer-print', title: 'Sublimation and Customization', audience: 'Design review', description: 'Confirm the suitable printing and customization method for the approved soccer jersey design and material.'},
-      {id: 'soccer-private-label', title: 'Private Label and Packaging', audience: 'Brands and distributors', description: 'Confirm label, packaging and collection requirements during project consultation.', href: '/private-label-teamwear/', ctaLabel: 'Review Private Label'},
+      {id: 'soccer-private-label', title: 'Private Label and Packaging', audience: 'Brands and distributors', description: 'For your own brand, check the neck label, hangtag and bag against one approved packing sample.', href: '/private-label-teamwear/', ctaLabel: 'Review Private Label'},
       {id: 'soccer-reorders', title: 'Reorders', audience: 'Ongoing programs', description: 'Reconfirm the current specification, materials, roster, quantity and schedule for a repeat order.'},
     ],
     sampleSteps: sharedSampleSteps,
@@ -154,7 +154,7 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     searchIntentLinks: [
       {id: 'soccer-wholesale-guide', audience: 'Supplier comparison', title: 'Wholesale Soccer Kit Sourcing', description: 'Compare supplier evaluation, samples, specifications and quality verification before requesting a quote.', href: '/resources/custom-soccer-kits-wholesale-guide/', ctaLabel: 'Read Wholesale Soccer Kit Guide'},
       {id: 'soccer-buying-guide', audience: 'Product planning', title: 'Soccer Jersey Buying Guide', description: 'Review kit components, customization, artwork, sizing and order information before preparing the project brief.', href: '/soccer-jersey-buying-guide/', ctaLabel: 'Soccer Jersey Buying Guide'},
-      {id: 'soccer-oem', audience: 'Own-brand collections', title: 'Need a Private Label Soccer Jersey Manufacturer?', description: 'For a collection sold under your brand, share your size chart, jersey artwork, label files and packaging requirements for a sample review.', href: '/oem-soccer-apparel-manufacturer/', ctaLabel: 'Plan an OEM soccer jersey range'},
+      {id: 'soccer-oem', audience: 'Product development', title: 'Develop an OEM Soccer Jersey', description: 'Send a reference sample or artwork and your size chart. Agree who prepares the pattern, revises the artwork and approves the fit.', href: '/oem-soccer-apparel-manufacturer/', ctaLabel: 'Plan an OEM soccer jersey range'},
       {id: 'soccer-usa', audience: 'United States', title: 'Soccer Teamwear Supplier USA', description: 'Continue to the market page for USA clubs, academies, schools, distributors and sports organizations.', href: '/soccer-teamwear-supplier-usa/', ctaLabel: 'View USA Soccer Teamwear'},
       {id: 'soccer-uk', audience: 'United Kingdom', title: 'Soccer Teamwear Supplier UK', description: 'Continue to the market page for clubs, academies, schools and distributors in England, Scotland and Wales.', href: '/soccer-teamwear-supplier-uk/', ctaLabel: 'View UK Soccer Teamwear'},
       {id: 'soccer-australia', audience: 'Australia', title: 'Soccer Jersey Supplier Australia', description: 'Continue to the market page for Australian clubs, schools, leagues and distributors.', href: '/soccer-jersey-supplier-australia/', ctaLabel: 'Soccer Jersey Supplier Australia'},
@@ -162,8 +162,9 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     faqs: [
       {id: 'soccer-full-kit-faq', question: 'Can a soccer project include jerseys, shorts, socks and a goalkeeper kit?', answer: 'Yes. List outfield players and goalkeepers separately. Include shirt and shorts sizes, sock quantities and squad numbers. Tell us which items to quote and which goalkeeper colours you need.', pageIds: ['soccer']},
       {id: 'soccer-customization-faq', question: 'Can soccer jerseys include team crests, names and numbers?', answer: 'Yes. Buyer-authorized crests, sponsor artwork, player names and numbers can be included after placement and roster details are confirmed.', pageIds: ['soccer']},
-      {id: 'soccer-sample-faq', question: 'How does soccer jersey sample approval work?', answer: 'The buyer confirms the design and sample requirements, reviews the completed sample against the agreed details and approves the specification before bulk production planning.', pageIds: ['soccer']},
+      {id: 'soccer-sample-faq', question: 'How does soccer jersey sample approval work?', answer: 'Check the shirt and shorts against the size chart. Compare crest position and number contrast on each colourway, including the goalkeeper shirt. Record the approved sample reference and any changes before authorising bulk production.', pageIds: ['soccer']},
       {id: 'soccer-reorder-faq', question: 'What is checked before a soccer kit reorder?', answer: 'For a mid-season reorder, send the previous design reference, updated names and numbers, new sizes and quantities, and the date you need the kit. We will check current fabric availability, artwork and timing before confirming the order.', pageIds: ['soccer']},
+      {id: 'soccer-minimum-faq', question: 'Can several squads share a wholesale soccer kit minimum?', answer: 'Ask for the minimum by design and colour before combining squads. Show home and away quantities separately and flag shared shorts or socks so they are counted only once. Request a separate check for goalkeeper shirts and later top-ups.', pageIds: ['soccer']},
       {id: 'soccer-quote-faq', question: 'What information is needed for a soccer kit quote?', answer: 'Send separate quantities for each home, away and goalkeeper design. List youth and adult sizes by garment, sock pairs and any spares. Include the squad list, authorised artwork, destination and required delivery date. Check the size chart and confirm the size mix, names and numbers before production.', pageIds: ['soccer']},
     ],
     primaryCta: {...ctas.quote, label: 'Request a Soccer Kit Quote'},
@@ -173,16 +174,16 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
         {label: 'Product Type', value: 'Custom Soccer Kits'},
         {label: 'Application', value: 'Soccer programs for your downstream teams, clubs and schools'},
         {label: 'Customization', value: 'Crests, authorized sponsor artwork, names, numbers and colors'},
-        {label: 'Production Type', value: consultation},
+        {label: 'Production Type', value: 'First kit order or mid-season replacements'},
         {label: 'Suitable For', value: channelAudience},
       ],
       specifications: [
-        {label: 'Fabric', value: consultation},
-        {label: 'Printing Technology', value: consultation},
-        {label: 'Customization Options', value: 'Crests, names, numbers, colors, goalkeeper options, labels and packaging'},
-        {label: 'Available Sizes', value: consultation},
-        {label: 'MOQ', value: consultation},
-        {label: 'Production Type', value: consultation},
+        {label: 'Fabric', value: 'Describe the playing conditions and preferred shirt weight. Ask for fabric references to compare on the sample.'},
+        {label: 'Printing Technology', value: 'Send authorised crest and sponsor files for each colourway. Ask which print method suits the fabric and how to check contrast.'},
+        {label: 'Customization Options', value: 'Separate outfield and goalkeeper colours, numbers and sleeve lengths. Ask for a layout for each shirt.'},
+        {label: 'Available Sizes', value: 'List youth and adult quantities by shirt and shorts size. Ask for garment measurements before matching sizes to the roster.'},
+        {label: 'MOQ', value: 'Send quantities by squad, colourway and size range. Ask which lines count together and how minimums differ for the first order, goalkeeper kits and reorders.'},
+        {label: 'Production Type', value: 'Mark each line as a new kit or a repeat. Ask for separate prices for the sample, bulk sets and spare pieces.'},
       ],
       recommendedFor: channelBuyers,
     },
@@ -232,8 +233,9 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     faqs: [
       {id: 'baseball-full-set-faq', question: 'Can a baseball project include both jerseys and pants?', answer: 'Yes. Share whether the project needs jerseys, pants or a full uniform so product, sizing and customization requirements can be reviewed together.', pageIds: ['baseball']},
       {id: 'baseball-customization-faq', question: 'Can baseball uniforms include team names and player numbers?', answer: 'Yes. Buyer-authorized team artwork, player names and numbers can be included after the front and back placement and roster details are confirmed.', pageIds: ['baseball']},
-      {id: 'baseball-sample-faq', question: 'How does baseball uniform sample review work?', answer: 'The buyer confirms the design and sample requirements, reviews the completed sample against the agreed details and approves the specification before bulk production planning.', pageIds: ['baseball']},
+      {id: 'baseball-sample-faq', question: 'How does baseball uniform sample review work?', answer: 'Button the sample jersey and check that the team name lines up across the front. Compare the pants waist and inseam with the agreed measurements. Keep the approved sample and size chart together for replacement orders.', pageIds: ['baseball']},
       {id: 'baseball-buyers-faq', question: 'Can POXIOL review youth, school, club and private-label baseball projects?', answer: 'Yes. The project path is adapted to the buyer type, roster, product combination, branding, packaging and approval requirements provided during consultation.', pageIds: ['baseball']},
+      {id: 'baseball-replacement-faq', question: 'How do I reorder baseball pants without new jerseys?', answer: 'Send the previous order reference, pants colour, trim and quantities by waist and inseam. Ask whether the fabric and trim can still be matched and request a pants-only minimum before adding replacements to a team order.', pageIds: ['baseball']},
       {id: 'baseball-quote-faq', question: 'What information is needed for a baseball uniform quote?', answer: 'Share the jersey and pants requirements, quantity, size breakdown, authorized artwork, player list, destination and target date for project review.', pageIds: ['baseball']},
     ],
     primaryCta: ctas.mockup,
@@ -243,16 +245,16 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
         {label: 'Product Type', value: 'Custom Baseball Uniforms'},
         {label: 'Application', value: 'Baseball programs for your downstream teams, clubs and schools'},
         {label: 'Customization', value: 'Team names, logos, player names, numbers and approved graphics'},
-        {label: 'Production Type', value: consultation},
+        {label: 'Production Type', value: 'Jerseys only, full sets or replacement pieces'},
         {label: 'Suitable For', value: channelAudience},
       ],
       specifications: [
-        {label: 'Fabric', value: consultation},
-        {label: 'Printing Technology', value: consultation},
-        {label: 'Customization Options', value: 'Team names, player numbers, colors, labels and packaging'},
-        {label: 'Available Sizes', value: consultation},
-        {label: 'MOQ', value: consultation},
-        {label: 'Production Type', value: consultation},
+        {label: 'Fabric', value: 'Describe the jersey weight and pants fit you need. Ask which fabrics to compare for each piece.'},
+        {label: 'Printing Technology', value: 'Send the team wordmark and jersey front style. Ask how the print will align across a button front.'},
+        {label: 'Customization Options', value: 'Mark name, number and sleeve logo positions. Ask for a layout in the smallest size ordered.'},
+        {label: 'Available Sizes', value: 'List jersey size, waist and inseam separately. Ask for youth and adult garment charts and available pants lengths.'},
+        {label: 'MOQ', value: 'Separate jerseys, pants and extras by team and colour. Ask whether mixed sizes count together and what minimum applies to replacement pants.'},
+        {label: 'Production Type', value: 'Identify new sets and repeat pieces. Ask for separate prices for a full set, a spare jersey and extra pants.'},
       ],
       recommendedFor: channelBuyers,
     },
@@ -276,6 +278,12 @@ export function resolveCoreSportGeoDetails(id: CoreSportId, imported: GeoProduct
     overview: imported.overview.map(row => positioningLabels.includes(row.label)
       ? approved.overview.find(candidate => candidate.label === row.label) || row
       : row),
+    specifications: imported.specifications.map(row => {
+      if (id !== 'basketball' || row.value !== consultation) return row
+      if (row.label === 'Printing Technology') return {...row, value: 'Send artwork for each side. Ask which print method keeps both numbers legible without the opposite design showing through.'}
+      if (row.label === 'MOQ') return {...row, value: 'List reversible and single-layer jerseys by team, colour and size. Ask which sizes can count together and whether shorts and top-ups have separate minimums.'}
+      return row
+    }),
     recommendedFor: approved.recommendedFor,
   }
 }

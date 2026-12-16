@@ -59,28 +59,36 @@ export function ProductGeoSections({details, orderGuide = false}: {details: GeoP
         </div>
       </section>
 
-      <section className="border-b border-neutral-200 bg-neutral-100 px-5 py-16 text-neutral-950 md:px-10 md:py-24 xl:px-20">
+      <section id={orderGuide ? "order-specifications" : undefined} className="scroll-mt-28 border-b border-neutral-200 bg-neutral-100 px-5 py-16 text-neutral-950 md:px-10 md:py-24 xl:px-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow={orderGuide ? 'Before sampling' : 'Confirmed Fields'}
             title="Technical Specifications"
-            subtitle={orderGuide ? 'Ask us to confirm the fabric, print method and size range for your design. Check sample terms and bulk minimums separately.' : 'Project-specific values remain clearly marked until they are confirmed during consultation.'}
+            subtitle={orderGuide ? 'Use these details to request a quote. Check the sample terms and the minimum for each item before placing a bulk order.' : 'Project-specific values remain clearly marked until they are confirmed during consultation.'}
           />
           <div className="overflow-x-auto rounded-[2rem] border border-neutral-200 bg-white">
             <table className={orderGuide
-              ? 'w-full table-fixed border-collapse text-left [overflow-wrap:anywhere] max-sm:[&_td]:px-3 max-sm:[&_th]:px-3'
+              ? 'w-full table-fixed border-collapse text-left [overflow-wrap:anywhere] max-sm:[&_td]:px-3 max-sm:[&_th]:px-2 max-sm:[&_th]:text-xs [&_th]:align-top'
               : 'w-full min-w-[620px] border-collapse text-left'}>
               <thead>
                 <tr className="border-b border-neutral-200 bg-neutral-50">
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">Specification</th>
-                  <th className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">{orderGuide ? 'Order details' : 'Confirmed Detail'}</th>
+                  <th scope="col" className={`px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500 ${orderGuide ? 'w-[40%] sm:w-[27%] max-sm:tracking-normal max-sm:normal-case' : ''}`}>Specification</th>
+                  <th scope="col" className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">{orderGuide ? 'Order details' : 'Confirmed Detail'}</th>
                 </tr>
               </thead>
               <tbody>
                 {details.specifications.map(({label, value}) => (
                   <tr key={label} className="border-b border-neutral-200 last:border-b-0">
                     <th scope="row" className="px-6 py-5 text-sm font-black text-neutral-950">{label}</th>
-                    <td className="px-6 py-5 text-sm leading-6 text-neutral-600">{value}</td>
+                    <td className="px-6 py-5 text-sm leading-6 text-neutral-600">
+                      {value}
+                      {orderGuide && label === 'Fabric' && (
+                        <a href="/customization/fabric-options/" className="mt-2 block w-fit font-bold text-lime-800 underline underline-offset-4 hover:text-neutral-950">Compare fabric options</a>
+                      )}
+                      {orderGuide && label === 'Printing Technology' && (
+                        <a href="/customization/logo-name-number/" className="mt-2 block w-fit font-bold text-lime-800 underline underline-offset-4 hover:text-neutral-950">Check logo, name and number placement</a>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

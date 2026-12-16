@@ -1,7 +1,7 @@
 import {publicSourcePath,isBuyerRoleHint,type BuyerRoleHint} from './inquiry-context.ts'
 import {appendGoogleAdsAttribution, type GoogleAdsAttribution} from './google-ads-attribution.ts'
 import type {V8ConversionIntent} from './v8/leads.ts'
-import {sampleQualificationOutcome, validateSampleQualification, type SampleQualificationFields} from './v8/sample-qualification.ts'
+import {normalizeSampleOrganizationUrl, sampleQualificationOutcome, validateSampleQualification, type SampleQualificationFields} from './v8/sample-qualification.ts'
 
 export const PRODUCT_OPTIONS = ['Soccer Uniforms','Basketball Uniforms','Baseball Uniforms','Training Sets','Running & Track Uniforms','Warm-Up Wear','Other'] as const
 export type BulkEstimate = {quantity:string; unit:'pieces'|'sets'}
@@ -110,7 +110,7 @@ export function sampleQualificationFieldsFromProcurement(fields: ProcurementFiel
   return {
     organizationName: fields.company,
     organizationType: fields.organizationType,
-    organizationUrl: fields.organizationUrl,
+    organizationUrl: normalizeSampleOrganizationUrl(fields.organizationUrl),
     deliveryCountry: fields.deliveryCountry,
     deliveryState: fields.deliveryState,
     deliveryCity: fields.deliveryCity,

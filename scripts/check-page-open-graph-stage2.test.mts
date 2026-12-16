@@ -65,17 +65,19 @@ test("the helper exports the exact root Twitter preservation contract", async ()
   );
 });
 
-test("all and only the 21 published route sources adopt the helper and preserved Twitter", async () => {
+test("all and only the 21 published route sources use the helper with 20 preserved Twitter cards and one project card", async () => {
   const targetFiles = new Set(TARGETS.map(([, file]) => file));
   for (const [, file] of TARGETS) {
     const source = await readFile(file, "utf8");
     assert.match(source, /createPageMetadata/, `${file} must consume createPageMetadata`);
-    assert.match(
-      source,
-      /PRESERVED_ROOT_TWITTER_METADATA/,
-      `${file} must preserve the rendered root Twitter contract`,
-    );
-    assert.match(source, /twitter:\s*PRESERVED_ROOT_TWITTER_METADATA/);
+    if (file === "app/projects/page.tsx") {
+      assert.doesNotMatch(source, /PRESERVED_ROOT_TWITTER_METADATA/);
+      assert.match(source, /canonical:\s*["']\/projects\/["']/);
+      assert.match(source, /createPageMetadata\(\{\s*\.\.\.hub,\s*metadata:\s*\{\s*twitter:\s*\{\s*card:\s*["']summary["'],\s*title:\s*hub\.title,\s*description:\s*hub\.description\s*\}\s*\}/);
+    } else {
+      assert.match(source, /PRESERVED_ROOT_TWITTER_METADATA/);
+      assert.match(source, /twitter:\s*PRESERVED_ROOT_TWITTER_METADATA/);
+    }
   }
 
   for (const file of await pageFiles("app")) {

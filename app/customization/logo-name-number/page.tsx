@@ -34,6 +34,7 @@ export default function LogoNameNumberPage() {
               <p className="mt-3 leading-7 text-neutral-300">Match the spelling, number and size to the mockup. Use a separate row for an away shirt or a goalkeeper kit if the artwork changes.</p>
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <PrimaryButton href={freeMockupHref}>Start Your Design</PrimaryButton>
+                <a className={linkStyle} href="/contact/?product=Name+and+Number+Printing&source=%2Fcustomization%2Flogo-name-number%2F#contact-form">Ask about numbering before sending a roster</a>
                 <Link className={linkStyle} href="/blog/custom-team-uniform-roster-checklist/">Review the roster checklist</Link>
               </div>
             </div>

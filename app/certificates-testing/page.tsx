@@ -1,3 +1,4 @@
+import {FactoryReview} from '@/components/v8/FactoryReview'
 import { Header, Footer, SectionHeading, PrimaryButton, SecondaryButton } from "@/components/ui";
 import { ServiceSchema, FAQSchema, BreadcrumbSchema } from "@/components/seo/GEOStructuredData";
 import { createPageMetadata, PRESERVED_ROOT_TWITTER_METADATA } from "@/lib/seo/page-metadata";
@@ -177,12 +178,13 @@ export default function CertificatesTestingPage() {
               </p>
             </div>
 
-          <div className="mt-20 rounded-[3rem] border border-neutral-200 bg-neutral-50 p-10 text-center">
+          <FactoryReview mode="documents" />
+          <div className="mt-10 rounded-3xl border border-neutral-200 bg-neutral-50 p-5 sm:p-10 text-center">
              <h3 className="text-2xl font-black uppercase mb-4">Need Quality Documents?</h3>
              <p className="text-neutral-600 mb-10 leading-relaxed max-w-2xl mx-auto">Send your product type, quantity, target market and testing requirements. POXIOL will confirm which documents can be provided for your specific project.</p>
              <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <PrimaryButton href="/contact/">Request Quality Documents</PrimaryButton>
-                <SecondaryButton href="/get-quote/" darkText>Get Factory Quote</SecondaryButton>
+                <PrimaryButton href="/contact/?product=Teamwear+testing+documents&source=%2Fcertificates-testing%2F#contact-form">Request Quality Documents</PrimaryButton>
+                <SecondaryButton href="/get-quote/?source=%2Fcertificates-testing%2F#quote-form" darkText>Get Factory Quote</SecondaryButton>
              </div>
           </div>
         </div>
