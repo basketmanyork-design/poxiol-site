@@ -37,7 +37,13 @@ export default async function ResourcesPage() {
               </Link>
             ))}
           </div>
-          <div className="mt-20 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <p className="mt-8 text-center text-neutral-300">
+            Preparing your brief?{" "}
+            <Link href="/blog/" className="inline-flex min-h-11 items-center underline decoration-lime-400/60 underline-offset-4 hover:text-lime-400">
+              Read the project, sample and roster checklists
+            </Link>
+          </p>
+          <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {[...resources, ...guides].map((article) => (
               <Link key={`${article.articleType}-${article.slug}`} href={`/${article.articleType === "resource" ? "resources" : "guides"}/${article.slug}/`} className="rounded-3xl border border-white/10 bg-white/5 p-8 transition hover:bg-white/10">
                 <h2 className="text-2xl font-black uppercase tracking-tight text-lime-400">{article.title}</h2>
@@ -71,6 +77,10 @@ export default async function ResourcesPage() {
             <Link key="/fabric-guide/" href="/fabric-guide/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
               <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">Fabric Guide</h3>
               <p className="mt-2 text-sm leading-6 text-neutral-400">Mesh, interlock and quick-dry polyester in practice.</p>
+            </Link>
+            <Link href="/customization/logo-name-number/" className="rounded-3xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
+              <h3 className="text-lg font-black uppercase tracking-tight text-lime-400">Logos, names and numbers</h3>
+              <p className="mt-2 text-sm leading-6 text-neutral-400">Check artwork, player details and placement before approving a mockup.</p>
             </Link>
           </div>
         </div>

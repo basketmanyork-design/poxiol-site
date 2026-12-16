@@ -491,3 +491,27 @@ test('OEM and ODM decision guide renders the approved buyer path and minimal sch
     assert.equal(serviceSchemaText.includes(`"${forbidden}"`), false, `service schema must not expose ${forbidden}`)
   }
 })
+
+test('the roster proof can be discovered, and the existing fabric reference stays canonical outside the sitemap', () => {
+  const logo = '/customization/logo-name-number/'
+  const fabric = '/customization/fabric-options/'
+  const map = readFileSync('out/sitemap.xml', 'utf8')
+  const urls = Array.from(map.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
+  for (const path of [logo, fabric]) {
+    const url = 'https://www.poxiol.com' + path
+    const html = readRouteHtml(path)
+    assert.equal(urls.filter(loc => loc === url).length, path === logo ? 1 : 0)
+    assert.equal((html.match(/rel="canonical"/g) || []).length, 1)
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'))
+    assert.equal((html.match(/<h1\b/gi) || []).length, 1)
+    assert.doesNotMatch(html, /<meta[^>]+name="(?:googlebot|bingbot|robots)"[^>]+(?:noindex|none)/i)
+  }
+  const proof = readRouteHtml(logo)
+  assert.match(proof, /<h1[^>]*>Logo, Name &amp; Number Customization<\/h1>/)
+  for (const route of ['/free-mockup/', '/blog/custom-team-uniform-roster-checklist/', '/guides/sublimation-printing-guide/']) {
+    assert.ok(proof.includes('href="' + route + '"'), route)
+  }
+  const crumbs = flattenSchemaNodes(readRouteSchemas(logo)).find(item => item['@type'] === 'BreadcrumbList')
+  assert.ok(crumbs && JSON.stringify(crumbs.itemListElement.at(-1)).includes(logo))
+  for (const from of ['/customization/', '/resources/']) assert.ok(readRouteHtml(from).includes('href="' + logo + '"'), from)
+})

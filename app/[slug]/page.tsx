@@ -14,6 +14,31 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
+const relatedBriefs: Partial<Record<string, { href: string; label: string }[]>> = {
+  "custom-baseball-jerseys-for-clubs": [
+    { href: "/oem-baseball-apparel-manufacturer/", label: "Develop a branded baseball range" },
+  ],
+  "oem-baseball-apparel-manufacturer": [
+    { href: "/custom-baseball-jerseys-for-clubs/", label: "Plan a single club’s baseball jerseys" },
+  ],
+  "custom-volleyball-uniforms-for-schools": [
+    { href: "/custom-basketball-uniforms-for-schools/", label: "Add a school basketball team" },
+    { href: "/oem-volleyball-apparel-manufacturer/", label: "Source volleyball apparel for a brand" },
+  ],
+  "soccer-teamwear-supplier-usa": [
+    { href: "/custom-teamwear-new-york/", label: "Plan a New York teamwear order" },
+  ],
+  "soccer-teamwear-supplier-uk": [
+    { href: "/custom-soccer-kits-london/", label: "Review kit planning for London clubs" },
+  ],
+  "soccer-jersey-supplier-australia": [
+    { href: "/projects/australia-soccer-club-kit-project/", label: "See an example home and away kit plan" },
+  ],
+  "oem-vs-odm-sportswear": [
+    { href: "/how-to-choose-a-teamwear-manufacturer/", label: "Compare suppliers for your project" },
+  ],
+};
+
 export async function generateStaticParams() {
   return pseoPages.map((page) => ({
     slug: page.slug,
@@ -49,6 +74,7 @@ export default async function PSEOPage({ params }: Props) {
   const coreSportLink = getPseoCoreSportLink(page.slug);
 
   const guide = page.buyerGuide;
+  const briefs = relatedBriefs[page.slug];
   const guideHref = guide && contextualInquiryHref(guide.product ? "/get-quote/" : "/contact/", {
     source: `/${page.slug}/`, product: guide.product,
   });
@@ -147,6 +173,15 @@ export default async function PSEOPage({ params }: Props) {
             {!guide ? (
               <div className="prose prose-invert prose-lime max-w-none text-lg leading-relaxed text-neutral-400">
                 <p>{page.content}</p>
+                {briefs && (
+                  <div className="mt-4 flex flex-wrap gap-x-7 text-base">
+                    {briefs.map(({ href, label }) => (
+                      <Link key={href} href={href} className="inline-flex min-h-11 items-center text-neutral-200 underline decoration-lime-400/50 underline-offset-4 hover:text-lime-400">
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : null}
 

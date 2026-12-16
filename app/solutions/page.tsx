@@ -24,11 +24,13 @@ type Solution = {
   subtitle: string;
   desc: string;
   items: string[];
+  reference: { href: string; label: string };
 };
 
 const solutions: Solution[] = [
   {
     title: "Basketball Uniform Solution",
+    reference: { href: "/resources/custom-basketball-uniform-manufacturer-guide/", label: "How to compare basketball uniform suppliers" },
     sport: 'Basketball',
     subtitle: "Basketball Programs for Your Clients",
     desc: "Plan reversible sets, game jerseys and team travel apparel for your basketball clients. Confirm colors, artwork, size breakdowns and sample requirements before production.",
@@ -36,6 +38,7 @@ const solutions: Solution[] = [
   },
   {
     title: "Soccer Uniform Solution",
+    reference: { href: "/club-teamwear-program/", label: "Plan a club kit order" },
     sport: 'Soccer',
     subtitle: "Client Club Kit Planning",
     desc: "Plan home and away kits for your club and school clients. Confirm authorized sponsor artwork, sizing, approvals and the target match date before agreeing a production and shipping plan.",
@@ -43,6 +46,7 @@ const solutions: Solution[] = [
   },
   {
     title: "Training Wear Solution",
+    reference: { href: "/best-sportswear-fabrics/", label: "Compare fabrics for training wear" },
     sport: 'Running / Training Wear',
     subtitle: "Off-Court Excellence",
     desc: "Extend a client's matchwear order into tracksuits, warm-up jackets and training tops. Confirm the coordinated range, sizing and artwork before sampling.",
@@ -50,12 +54,14 @@ const solutions: Solution[] = [
   },
   {
     title: "Hoodie & Jacket Solution",
+    reference: { href: "/products/hoodies-jackets/", label: "Explore team hoodies and jackets" },
     subtitle: "Team Outerwear",
     desc: "Plan custom hoodies, zip-ups and jackets alongside your client's teamwear range. Confirm fabric, fit, branding and packaging requirements during project review.",
     items: ["Pullover Hoodies", "Zip-up Jackets", "Fleece Outerwear", "Vibrant Team Accents"]
   },
   {
     title: "League & Season Program",
+    reference: { href: "/projects/middle-east-sports-event-program/", label: "See a multi-team event planning example" },
     sport: 'Multi-Sport League',
     subtitle: "For League Organisers Running Multiple Clubs",
     desc: "Run one league-wide kit cycle across several clubs. The league supplies the club list with a roster and size list per club, the league branding rules and the first match date; POXIOL confirms the mockup route, whether a sample is required and the production sequence before any club order is scheduled.",
@@ -63,6 +69,7 @@ const solutions: Solution[] = [
   },
   {
     title: "School & District Multi-Sport Program",
+    reference: { href: "/school-teamwear/", label: "Plan a school uniform order by sport" },
     sport: 'School Teamwear',
     subtitle: "For Schools Buying Across Several Sports",
     desc: "Cover basketball, soccer, track and PE kit in one purchasing cycle. The school supplies the sport list per team, a size list per squad and the named approval contact; POXIOL confirms which items share a production window and which need separate approvals before term starts.",
@@ -70,6 +77,7 @@ const solutions: Solution[] = [
   },
   {
     title: "Reseller Repeat-Order Program",
+    reference: { href: "/projects/distributor-bulk-teamwear-program/", label: "See a distributor order example" },
     sport: 'Distributor Supply',
     subtitle: "For Resellers and Distributors Reordering",
     desc: "Keep design files, size breakdowns and production records so a repeat order reuses the approved specifications. The reseller confirms the recurring item list and the restock trigger; POXIOL confirms what is held on file and what has to be re-approved before the next batch.",
@@ -77,6 +85,7 @@ const solutions: Solution[] = [
   },
   {
     title: "Teamwear Package Solution",
+    reference: { href: "/products/team-accessories/", label: "Explore matching team accessories" },
     sport: 'Multi-Sport Teamwear',
     subtitle: "Full Teamwear for Ongoing Client Accounts",
     desc: "Plan a wider client range across matchwear, training wear and team apparel. Review shared artwork, product-specific specifications and future reorder requirements together.",
@@ -84,6 +93,7 @@ const solutions: Solution[] = [
   },
   {
     title: "Private Label Teamwear Solution",
+    reference: { href: "/guides/oem-odm-sportswear-manufacturing-guide-for-brands/", label: "Compare OEM and ODM for your brand" },
     subtitle: "OEM / ODM Brand Support",
     desc: "Plan brand-owned or reseller collections around your downstream clients. Confirm product specifications, labels, hangtags, packaging and the sample approval process.",
     items: ["Custom Tech-Packs", "Private Labeling", "Eco-Friendly Polybags", "Volume-Based OEM Pricing"]
@@ -138,7 +148,10 @@ export default function SolutionsPage() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-12 flex gap-4">
+                  <Link href={sol.reference.href} className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-neutral-200 underline decoration-lime-400/50 underline-offset-4 hover:text-lime-400">
+                    {sol.reference.label}
+                  </Link>
+                  <div className="mt-4 flex flex-wrap gap-4">
                     <PrimaryButton href={contextualInquiryHref(freeMockupHref, {product:sol.title,sport:sol.sport,source:'/solutions/'})}>Start Mockup</PrimaryButton>
                     <SecondaryButton href={contextualInquiryHref(getQuoteHref, {product:sol.title,sport:sol.sport,source:'/solutions/'})}>Get Quote</SecondaryButton>
                   </div>
@@ -209,16 +222,14 @@ export default function SolutionsPage() {
           <PrimaryButton href="/contact/">Connect With A Specialist</PrimaryButton>
         </div>
       </section>
-            <section className="bg-neutral-950 px-5 pb-20 md:px-10 xl:px-20">
+      <section className="bg-neutral-950 px-5 pb-20 md:px-10 xl:px-20">
         <div className="mx-auto max-w-4xl border-t border-white/10 pt-10">
-          <h2 className="text-sm font-black uppercase tracking-widest text-white/50">Programs by buyer type and location</h2>
+          <h2 className="text-sm font-black uppercase tracking-widest text-white/50">Planning by destination</h2>
           <ul className="mt-5 grid gap-3 text-sm md:grid-cols-2">
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/custom-basketball-uniforms-for-schools/">Custom Basketball Uniforms for Schools</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/custom-soccer-uniforms-for-academies/">Custom Soccer Uniforms for Academies</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/custom-volleyball-uniforms-for-schools/">Custom Volleyball Uniforms for Schools</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/custom-baseball-jerseys-for-clubs/">Custom Baseball Jerseys for Clubs</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/custom-soccer-kits-london/">Custom Soccer Kits in London</a></li>
-            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/custom-teamwear-new-york/">Custom Teamwear in New York</a></li>
+            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/custom-basketball-jerseys-melbourne/">Basketball jerseys for Melbourne teams</a></li>
+            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/soccer-jersey-supplier-australia/">Soccer jerseys for Australian clubs</a></li>
+            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/soccer-teamwear-supplier-usa/">Soccer teamwear for US buyers</a></li>
+            <li><a className="text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-lime-400" href="/soccer-teamwear-supplier-uk/">Football kits for UK clubs</a></li>
           </ul>
         </div>
       </section>

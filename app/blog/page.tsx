@@ -6,7 +6,7 @@ import {createPageMetadata, PRESERVED_ROOT_TWITTER_METADATA} from '@/lib/seo/pag
 import {CollectionPageSchema, BreadcrumbSchema} from '@/components/seo/GEOStructuredData'
 
 export const metadata = createPageMetadata({
-  title: 'POXIOL Blog | Teamwear SEO Articles',
+  title: 'Teamwear Ordering Checklists | POXIOL Blog',
   description: 'Articles on teamwear sourcing, fabric selection, printing methods, sampling and production planning for clubs, schools and sportswear brands.',
   canonical: "/blog/",
   metadata: {twitter: PRESERVED_ROOT_TWITTER_METADATA},
@@ -36,7 +36,7 @@ export default async function BlogPage() {
       <Header />
       <section className="bg-neutral-950 px-5 py-20 md:px-10 md:py-28 xl:px-20">
         <div className="mx-auto max-w-7xl">
-          <SectionHeading level="h1" eyebrow="Blog" title="Teamwear SEO Articles" subtitle="Sourcing notes, manufacturing insights and buyer education for custom teamwear programs." dark center />
+          <SectionHeading level="h1" eyebrow="Blog" title="Teamwear Ordering Checklists" subtitle="Prepare a quote request, review a sample and check player names, numbers and sizes before production." dark center />
           {posts.length ? (
             <div className="mt-20 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
@@ -58,6 +58,23 @@ export default async function BlogPage() {
               </div>
             </div>
           )}
+          <nav aria-labelledby="sport-reference-heading" className="mt-16 border-t border-white/15 pt-8">
+            <h2 id="sport-reference-heading" className="text-xl font-black uppercase tracking-tight">A quick guide to team terminology</h2>
+            <p className="mt-2 text-neutral-400">Check the difference between position codes, player numbers and captain letters when preparing your roster.</p>
+            <ul className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                ["/baseball-positions-and-numbers-explained/", "Baseball positions and numbers"],
+                ["/basketball-positions-explained/", "Basketball positions"],
+                ["/football-positions-explained/", "American football positions"],
+                ["/what-the-a-and-c-mean-on-a-jersey/", "A and C on hockey jerseys"],
+                ["/soccer-offside-rule-explained/", "Offside in soccer"],
+              ].map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href} className="inline-flex min-h-11 items-center text-neutral-200 underline decoration-lime-400/50 underline-offset-4 hover:text-lime-400">{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
       <Footer />

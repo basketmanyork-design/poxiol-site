@@ -108,6 +108,21 @@ const ORDER_EXAMPLE_ROUTES = new Set([
   '/custom-soccer-uniforms-for-academies/', '/oem-basketball-apparel-manufacturer/',
 ])
 
+const INDEX_REPAIR_ROUTES = new Set([
+  '/solutions/',
+  '/resources/',
+  '/blog/',
+  '/custom-baseball-jerseys-for-clubs/',
+  '/oem-baseball-apparel-manufacturer/',
+  '/custom-volleyball-uniforms-for-schools/',
+  '/soccer-teamwear-supplier-usa/',
+  '/soccer-teamwear-supplier-uk/',
+  '/soccer-jersey-supplier-australia/',
+  '/oem-vs-odm-sportswear/',
+  '/customization/',
+  '/customization/logo-name-number/',
+])
+
 function normalizeRoute(route: string): string {
   if (!route || route === '/') return '/'
   return `/${route.replace(/^\/+|\/+$/g, '')}/`
@@ -116,7 +131,7 @@ function normalizeRoute(route: string): string {
 export function getRouteLastModified(route: string, sourceLastModified = BASELINE_LAST_MODIFIED): Date {
   const normalized = normalizeRoute(route)
   const releases = [BASELINE_LAST_MODIFIED.getTime(), sourceLastModified.getTime()]
-  if (normalized === '/products/soccer-jerseys/') releases.push(Date.parse('2026-12-16T00:00:00.000Z'))
+  if (INDEX_REPAIR_ROUTES.has(normalized) || normalized === '/products/soccer-jerseys/') releases.push(Date.parse('2026-12-16T00:00:00.000Z'))
   if (ORDER_EXAMPLE_ROUTES.has(normalized)) releases.push(ORDER_EXAMPLES_RELEASE.getTime())
   if (PLANNER_ROUTES.has(normalized)) releases.push(PLANNER_RELEASE.getTime())
   if (BUYER_GUIDANCE_ROUTES.has(normalized)) releases.push(BUYER_GUIDANCE_RELEASE.getTime())

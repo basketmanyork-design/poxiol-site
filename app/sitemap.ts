@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/products/cricket-uniforms/",
     "/custom-baseball-softball-uniforms/",
     "/customization/",
+    "/customization/logo-name-number/",
     "/about/",
     "/contact/",
     "/free-mockup/",

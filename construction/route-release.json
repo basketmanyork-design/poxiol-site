@@ -3,9 +3,9 @@
   "source": {
     "publicSitemap": "https://www.poxiol.com/sitemap.xml",
     "publicSitemapSha256": "a44a142692f8b06474e21d65ffc55b2c3af2da60f9bd686c0db8a098762cf656",
-    "candidateSitemapSha256": "7811f667d0d27188dcde3aab5c96e23a33519b022a109684ac4207ab64d62c51",
+    "candidateSitemapSha256": "42872f0262ca5d34995acca6163d179519376b7646f9a24efaa909c4664e4757",
     "publicCount": 81,
-    "candidateCount": 87,
+    "candidateCount": 88,
     "renderedCount": 103,
     "legalStatus": "APPROVED",
     "contentSource": "sanity",
@@ -95,6 +95,7 @@
     "ADDED": [
       "/baseball-positions-and-numbers-explained/",
       "/basketball-positions-explained/",
+      "/customization/logo-name-number/",
       "/football-positions-explained/",
       "/products/cricket-uniforms/",
       "/products/rugby-uniforms/",
@@ -251,12 +252,12 @@
     },
     {
       "source": "/custom-rugby-uniforms/",
-      "destination": "/products/",
+      "destination": "/products/rugby-uniforms/",
       "status": 301
     },
     {
       "source": "/custom-running-marathon-wear/",
-      "destination": "/products/",
+      "destination": "/products/running-track-uniforms/",
       "status": 301
     },
     {
@@ -386,7 +387,7 @@
     },
     {
       "source": "/sublimation-printing-guide/",
-      "destination": "/printing-guide/",
+      "destination": "/guides/sublimation-printing-guide/",
       "status": 301
     }
   ],

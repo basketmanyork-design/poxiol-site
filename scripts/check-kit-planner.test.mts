@@ -99,7 +99,7 @@ test('quote page offers an optional planner alongside the established quote form
   assert.match(page,/<KitPlanner/);assert.match(page,/factory_quote_form/)
 })
 test('only changed routes receive a new sitemap date, later CMS wins',()=>{
-  for(const route of ['/get-quote/','/solutions/','/contact/','/products/basketball-uniforms/','/products/training-wear/','/private-label-teamwear/','/quality-control-process/','/free-mockup/'])assert.equal(getRouteLastModified(route).toISOString().slice(0,10),'2026-12-15',route)
+  for(const route of ['/get-quote/','/solutions/','/contact/','/products/basketball-uniforms/','/products/training-wear/','/private-label-teamwear/','/quality-control-process/','/free-mockup/'])assert.equal(getRouteLastModified(route).toISOString().slice(0,10),route === '/solutions/' ? '2026-12-16' : '2026-12-15',route)
   assert.equal(getRouteLastModified('/products/soccer-jerseys/').toISOString(), '2026-12-16T00:00:00.000Z')
   assert.equal(getRouteLastModified('/products/soccer-jerseys/',new Date('2027-01-02')).getTime(), Date.parse('2027-01-02'))
   assert.equal(getRouteLastModified('/get-quote/',new Date('2027-01-02')).getTime(), Date.parse('2027-01-02'))

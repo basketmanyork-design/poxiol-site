@@ -1,4 +1,5 @@
 import type {Metadata} from 'next'
+import Link from 'next/link'
 import {CmsPageTemplate, metadataFromCmsPage} from '@/components/cms/PageTemplate'
 import {SolutionCards} from '@/components/v8/SolutionCards'
 import {FAQSection} from '@/components/v8/FAQSection'
@@ -37,5 +38,15 @@ export default async function Page() {
     ...getV8ProductionAssetsForPage('customization'),
   ]
   const customizationVisualization = getProductVisualization('PV-CUSTOM-001')
-  return <CmsPageTemplate page={page} beforeFooterSlot={<><ProductVisualizationSection assets={[customizationVisualization]} page="/customization/" eyebrow="Customization Visualization" title="From Mockup to Finished Presentation" description="Review the approved POXIOL visualization of a design concept moving from mockup to finished presentation." layout="single" /><MockupToFinished assets={realProofMedia} /><SolutionCards items={customizationNextSteps} eyebrow="Next Step" title="Move from Design to Production" description="Choose the next step that matches the current project stage." /><FAQSection faqs={faqs} title="Customization Project Questions" /></>} />
+  return <CmsPageTemplate page={page} beforeFooterSlot={<><ProductVisualizationSection assets={[customizationVisualization]} page="/customization/" eyebrow="Customization Visualization" title="From Mockup to Finished Presentation" description="Review the approved POXIOL visualization of a design concept moving from mockup to finished presentation." layout="single" />
+    <aside className="border-y border-white/10 bg-[#101010] px-5 py-8 text-white md:px-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-xl font-black uppercase">Adding player names and numbers?</h2>
+          <p className="mt-1 leading-7 text-neutral-300">See how to match a roster entry to a jersey mockup and mark sponsor positions.</p>
+        </div>
+        <Link href="/customization/logo-name-number/" className="shrink-0 font-bold text-[#B6FF00] underline underline-offset-4 hover:text-white">Check logos, names and numbers</Link>
+      </div>
+    </aside>
+    <MockupToFinished assets={realProofMedia} /><SolutionCards items={customizationNextSteps} eyebrow="Next Step" title="Move from Design to Production" description="Choose the next step that matches the current project stage." /><FAQSection faqs={faqs} title="Customization Project Questions" /></>} />
 }
