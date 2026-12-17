@@ -115,3 +115,15 @@ body:has([data-home-privacy]) .poxiol-mobile-cta:not([data-inquiry-ready]) {
     scroll-margin-block: 7rem;
   }
 }
+
+/* Keep the settled mobile control beside the menu, clear of buyer copy.
+   The initial prompt and in-form or home controls retain their own layout. */
+@media (min-width: 320px) and (max-width: 767px) {
+  body:has(header.sticky a[aria-label="POXIOL home"]) > button.poxiol-analytics-preferences {
+    inset: 1.125rem 5rem auto auto;
+    max-width: min(7.5rem, 100vw - 14.75rem);
+    padding: .25rem .375rem;
+    line-height: 1rem;
+    box-shadow: none;
+  }
+}
