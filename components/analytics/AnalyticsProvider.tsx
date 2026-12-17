@@ -138,9 +138,12 @@ export function AnalyticsProvider({
       setPermission('rejected')
     }
     clearAttributionStorage()
-    // A loaded recorder keeps running after React removes its script tag.
-    if (config.clarityProjectId) window.location.reload()
-  }, [config.clarityProjectId, homeChoices, inlineChoices])
+    // A previously rejected visitor has no recorder to stop. Keep an inquiry
+    // in React memory only. A pending or loaded recorder still requires reload.
+    const keepInquiry = permission === 'rejected' && !clarity &&
+      !document.getElementById('poxiol-clarity') && Boolean(document.querySelector('form[data-inquiry-form]'))
+    if (config.clarityProjectId && !keepInquiry) window.location.reload()
+  }, [config.clarityProjectId, homeChoices, inlineChoices, permission])
 
   const enabled = runtimeReady && permission === 'accepted' && config.enabled && Boolean(config.measurementId)
   const clarityEnabled = runtimeReady && permission === 'accepted' && Boolean(config.clarityProjectId)
