@@ -104,9 +104,9 @@ export function V8AuthorityPage({pageId, page}: {pageId: AuthorityPageId; page: 
       <SolutionCards
         items={content.authorityLinks}
         headingId={`${pageId}-authority-links-title`}
-        eyebrow={pageId === 'factory' ? 'Supplier review' : 'Next step'}
-        title={pageId === 'factory' ? 'What should I check before placing an order?' : pageId === 'manufacturing' ? 'Review inspection steps or discuss your order' : 'Request a sample or quote'}
-        description={pageId === 'factory' ? 'Check how your sample will guide production, how measurements will be checked and which records may be available for your order.' : undefined}
+        eyebrow={pageId === 'factory' ? 'Supplier review' : 'Continue the Project Path'}
+        title={pageId === 'factory' ? 'What should I check before placing an order?' : 'Next Step'}
+        description={pageId === 'factory' ? 'Check how your sample will guide production, how measurements will be checked and which records may be available for your order.' : 'Continue through the relevant production, quality or inquiry page.'}
       />
 
       <FAQSection faqs={content.faqs} schema={false} title={`${config.label} Questions`} />
