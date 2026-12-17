@@ -109,9 +109,9 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
         <ProductVisualizationSection
           assets={[visualization]}
           page={sport.canonicalPath}
-          eyebrow={sport.label + ' Product Visualization'}
-          title={'Approved ' + sport.label + ' Uniform Presentation'}
-          description={'This approved PRODUCT_VISUALIZATION supports product understanding only. It is not presented as real production, factory, QC or customer proof.'}
+          eyebrow="Design illustration"
+          title={sport.label + ' jersey and pants'}
+          description="Use this illustration to plan your colours and number placement. Check the artwork, fabric and construction on a physical sample before approval."
           layout="single"
         />
       )}
@@ -120,7 +120,7 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
         assets={verifiedEvidence}
         eyebrow={sport.label + ' Verified Evidence'}
         title={'Verified ' + sport.label + ' Product Details'}
-        description="This section appears only when publishable evidence passes the existing Verified Media Gate."
+        description="Compare the details shown here with the fabric, finish and decoration you want for your own order."
       />
 
       <BuyerProblems

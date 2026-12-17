@@ -44,9 +44,9 @@ export function ProductGeoSections({details, orderGuide = false}: {details: GeoP
       <section className="border-b border-neutral-200 bg-white px-5 py-16 text-neutral-950 md:px-10 md:py-24 xl:px-20">
         <div className="mx-auto max-w-7xl">
           <SectionHeading
-            eyebrow={orderGuide ? 'Ordering essentials' : 'GEO Product Summary'}
+            eyebrow={orderGuide ? 'Ordering essentials' : 'Before you order'}
             title="Product Overview"
-            subtitle="Confirmed product and sourcing information for custom teamwear buyers."
+            subtitle={orderGuide ? 'Confirmed product and sourcing information for custom teamwear buyers.' : 'Tell us which items you need, the quantity of each and where your logo should go.'}
           />
           <dl className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
             {details.overview.map(({label, value}) => (
@@ -62,18 +62,16 @@ export function ProductGeoSections({details, orderGuide = false}: {details: GeoP
       <section id={orderGuide ? "order-specifications" : undefined} className="scroll-mt-28 border-b border-neutral-200 bg-neutral-100 px-5 py-16 text-neutral-950 md:px-10 md:py-24 xl:px-20">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
-            eyebrow={orderGuide ? 'Before sampling' : 'Confirmed Fields'}
+            eyebrow={orderGuide ? 'Before sampling' : 'Sample review'}
             title="Technical Specifications"
-            subtitle={orderGuide ? 'Use these details to request a quote. Check the sample terms and the minimum for each item before placing a bulk order.' : 'Project-specific values remain clearly marked until they are confirmed during consultation.'}
+            subtitle={orderGuide ? 'Use these details to request a quote. Check the sample terms and the minimum for each item before placing a bulk order.' : 'Check the material, dimensions and decoration on your sample. Ask which details apply to each item in your order.'}
           />
           <div className="overflow-x-auto rounded-[2rem] border border-neutral-200 bg-white">
-            <table className={orderGuide
-              ? 'w-full table-fixed border-collapse text-left [overflow-wrap:anywhere] max-sm:[&_td]:px-3 max-sm:[&_th]:px-2 max-sm:[&_th]:text-xs [&_th]:align-top'
-              : 'w-full min-w-[620px] border-collapse text-left'}>
+            <table className="w-full table-fixed border-collapse text-left [overflow-wrap:anywhere] max-sm:[&_td]:px-3 max-sm:[&_th]:px-2 max-sm:[&_th]:text-xs [&_th]:align-top">
               <thead>
                 <tr className="border-b border-neutral-200 bg-neutral-50">
-                  <th scope="col" className={`px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500 ${orderGuide ? 'w-[40%] sm:w-[27%] max-sm:tracking-normal max-sm:normal-case' : ''}`}>Specification</th>
-                  <th scope="col" className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">{orderGuide ? 'Order details' : 'Confirmed Detail'}</th>
+                  <th scope="col" className="w-[40%] px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500 max-sm:tracking-normal max-sm:normal-case sm:w-[27%]">Specification</th>
+                  <th scope="col" className="px-6 py-4 text-xs font-black uppercase tracking-widest text-neutral-500">Order details</th>
                 </tr>
               </thead>
               <tbody>

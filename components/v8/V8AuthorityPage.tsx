@@ -66,7 +66,7 @@ export function V8AuthorityPage({pageId, page}: {pageId: AuthorityPageId; page: 
           headingId={`${pageId}-capability-title`}
           eyebrow="POXIOL Capability"
           title="Manufacturing Capability, Sportswear Categories and Buyer Fit"
-          description="A focused company overview without duplicating the detailed production workflow."
+          description="Share your team list, artwork and delivery destination. Ask which details you need to approve on the sample and which checks you can review before shipment."
         />
       ) : null}
 
@@ -104,9 +104,9 @@ export function V8AuthorityPage({pageId, page}: {pageId: AuthorityPageId; page: 
       <SolutionCards
         items={content.authorityLinks}
         headingId={`${pageId}-authority-links-title`}
-        eyebrow="Continue the Project Path"
-        title="Next Step"
-        description="Continue through the relevant production, quality or inquiry page."
+        eyebrow={pageId === 'factory' ? 'Supplier review' : 'Next step'}
+        title={pageId === 'factory' ? 'What should I check before placing an order?' : pageId === 'manufacturing' ? 'Review inspection steps or discuss your order' : 'Request a sample or quote'}
+        description={pageId === 'factory' ? 'Check how your sample will guide production, how measurements will be checked and which records may be available for your order.' : undefined}
       />
 
       <FAQSection faqs={content.faqs} schema={false} title={`${config.label} Questions`} />

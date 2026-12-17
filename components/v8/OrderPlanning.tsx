@@ -13,7 +13,7 @@ const journeys = {
     advice: 'Ask your soccer jersey supplier for separate totals for outfield players and goalkeepers. Count home and away kits separately. For a mid-season reorder, list only the changes against the approved design.',
     action: 'Plan a soccer kit',
     reference: '/resources/custom-soccer-kits-wholesale-guide/',
-    referenceText: 'Compare wholesale quotes',
+    referenceText: 'Compare kit costs per player',
   },
   basketball: {
     audience: 'Youth leagues & clubs',
@@ -65,6 +65,7 @@ export function OrderPlanning({mode, sampleDetails}: {mode: keyof typeof journey
         </div>
         <div className="max-w-2xl">
           <p className="text-base leading-7 text-neutral-700">{journey.advice}</p>
+          {mode === 'soccer' && <p className="mt-2 text-sm leading-6 text-neutral-700">Use the 12-player worksheet to compare shirts, shared shorts, socks and printing on the same basis.</p>}
         </div>
         <div className="flex flex-col gap-1 sm:items-start lg:items-stretch">
           <PlannerLink mode={mode}>{journey.action}</PlannerLink>

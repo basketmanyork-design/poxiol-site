@@ -127,8 +127,9 @@ export const PHASE4_AUTHORITY_PAGES: readonly AuthorityPageContent[] = [
     processSteps: [],
     proofSteps: [],
     authorityLinks: [
-      {id: 'factory-manufacturing', title: 'Manufacturing Process', description: 'Continue to the dedicated production process authority page.', href: '/manufacturing/', ctaLabel: 'See Manufacturing'},
-      {id: 'factory-quality', title: 'Quality Control', description: 'Continue to the dedicated quality verification authority page.', href: '/quality-control-process/', ctaLabel: 'See Quality Control'},
+      {id: 'factory-manufacturing', title: 'What carries over from my sample?', description: 'Use the same artwork revision, fabric reference and size chart for the sample and the bulk order. Flag any changes for approval before cutting.', href: '/manufacturing/', ctaLabel: 'See the manufacturing steps'},
+      {id: 'factory-quality', title: 'How do I check the fit?', description: 'Agree where to measure each garment and how much variation is acceptable. Ask for a recheck if a measurement falls outside that range.', href: '/quality-control-process/', ctaLabel: 'Review quality control'},
+      {id: 'factory-documents', title: 'Does a test report cover my fabric?', description: 'Compare the material, colour and finish with the tested sample. Select the questions you want answered about the report and any gaps.', href: '/certificates-testing/#factory-check', ctaLabel: 'Choose document questions'},
     ],
     faqs: getV8Faqs({pageId: 'factory'}),
     primaryCta: getV8Cta('start-project'),

@@ -15,6 +15,53 @@ const cases = [
   {route: '/products/basketball-uniforms/', href: '/get-quote/#quote-form', label: 'Get Quote'},
 ]
 
+for (const [route, product, contact] of [
+  ['/oem-baseball-apparel-manufacturer/','Baseball Uniforms'],
+  ['/oem-volleyball-apparel-manufacturer/','Volleyball Uniforms'],
+  ['/soccer-teamwear-supplier-usa/','Soccer Uniforms'],
+  ['/soccer-teamwear-supplier-uk/','Soccer Uniforms'],
+  ['/soccer-jersey-supplier-australia/','Soccer Uniforms'],
+  ['/projects/distributor-bulk-teamwear-program/','Teamwear Package'],
+  ['/customization/logo-name-number/','Name and Number Printing',true],
+  ['/certificates-testing/','Teamwear testing documents',true],
+  ['/resources/custom-soccer-kits-wholesale-guide/','Soccer Uniforms'],
+  ['/guides/custom-basketball-uniform-cost-factors/','Basketball Uniforms'],
+]) {
+  test(route + ' pre-renders a consistent primary action and both WhatsApp references', async () => {
+    const origin = 'https://www.poxiol.com'
+    const html = (await readFile(path.join('out',route.slice(1),'index.html'),'utf8'))
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+    const links = [...html.matchAll(/<a\b([^>]+)>([\s\S]*?)<\/a>/g)].map(([,attrs,body])=>({
+      attrs,
+      label:body.replace(/<[^>]*>/g,'').trim(),
+      url:new URL((attrs.match(/href="([^"]+)"/)?.[1] || '').replace(/&amp;/g,'&'),origin),
+    }))
+    const sticky = links.filter(link=>link.attrs.includes('data-analytics-location="sticky_mobile"'))
+    assert.equal(sticky.length,2)
+    const [wa, action] = sticky
+    assert.equal(action.label,contact ? 'Inquiry Form' : 'Get Quote')
+    assert.equal(action.url.pathname,contact ? '/contact/' : '/get-quote/')
+    assert.equal(action.url.hash,contact ? '#contact-form' : '#quote-form')
+    assert.equal(action.url.searchParams.get('product'),product)
+    assert.equal(action.url.searchParams.get('source'),route)
+    if (route==='/resources/custom-soccer-kits-wholesale-guide/') {
+      const example=links.find(link=>link.label.includes('Edit this 12-player example'))?.url
+      assert.equal(example?.pathname,'/get-quote/')
+      assert.equal(example.hash,'#kit-planner')
+      assert.deepEqual(Object.fromEntries(example.searchParams),{
+        planner:'soccer',example:'two-kits',product,sport:'Soccer',source:route,
+      })
+    }
+    assert.ok(links.some(link=>link!==action && link.url.href===action.url.href && !link.attrs.includes('data-analytics-location="footer"')))
+    const desktop = links.find(link=>link.attrs.includes('aria-label="Chat with our team on WhatsApp"'))
+    assert.equal(wa.url.href,desktop?.url.href)
+    assert.equal(wa.url.origin+wa.url.pathname,'https://wa.me/8613055646888')
+    const message = wa.url.searchParams.get('text')
+    assert.ok(message.includes(product) && message.includes(origin+route))
+    assert.ok(message.includes(contact ? 'a question' : 'a quote'))
+  })
+}
+
 for (const expected of cases) {
   test(`${expected.route} mobile action opens the matching form without a detour`, async () => {
     const html = (await readFile(path.join('out', expected.route.slice(1), 'index.html'), 'utf8'))

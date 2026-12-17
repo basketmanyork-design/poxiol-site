@@ -5,6 +5,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import ts from 'typescript'
 import * as analyticsCore from '../lib/analytics/core.ts'
+import {sourcingEntries} from '../lib/inquiry-entries.ts'
 import {
   buildAttributionFromUrl,
   createLeadEventContext,
@@ -103,6 +104,40 @@ test('training and manufacturer pages are allowed only as exact public origins',
   }
   assert.equal(normalizeAnalyticsEntryProduct('Training Sets'),'Training Sets')
   assert.equal(normalizeAnalyticsEntryProduct('Training Sets private'),undefined)
+})
+
+test('public sourcing origins and products survive consented form events without sending buyer fields', () => {
+  assert.equal(sourcingEntries.length,10)
+  for (const {source, product, intent} of sourcingEntries) {
+    const details = {origin_page: source, entry_product: product}
+    assert.deepEqual(sanitizeEventParams(details),details)
+    assert.deepEqual(sanitizeEventParams({origin_page: source+'?private=value', entry_product: product+' extra'}),{})
+    assert.equal(normalizeFormOriginPage(source+'custom/'), undefined)
+    const calls: unknown[][] = []
+    const browser = {
+      __poxiolAnalyticsEnabled:false,
+      gtag:(...args:unknown[])=>calls.push(args),
+      location:{pathname:intent==='quote' ? '/get-quote/' : '/contact/', origin:'https://www.poxiol.com'},
+    }
+    const client = loadAnalyticsClient(browser)
+    const context = createLeadEventContext(intent==='quote' ? 'factory_quote_form' : 'general_inquiry_form','Inquiry')
+    const withPrivateFields = {...details, email:'private@example.invalid', file_name:'private.png', quantity:734}
+    client.trackFormStart(context,withPrivateFields)
+    assert.equal(calls.length,0)
+    browser.__poxiolAnalyticsEnabled=true
+    client.trackFormStart(context,withPrivateFields)
+    for (let i=0;i<2;i++) {
+      client.trackFormSubmit(context,'private-key',withPrivateFields)
+      client.trackLead(context,'private-key',withPrivateFields)
+    }
+    assert.deepEqual(calls.map(call=>call[1]),['form_start','form_submit','generate_lead'])
+    for (const [, ,params] of calls) {
+      assert.deepEqual(JSON.parse(JSON.stringify(params)), {...context,...details,page_path:browser.location.pathname})
+    }
+    browser.__poxiolAnalyticsEnabled=false
+    client.trackFormValidationError(context,'form',withPrivateFields)
+    assert.equal(calls.length,3)
+  }
 })
 
 test('edits before consent do not consume or replay the first consented form start', () => {

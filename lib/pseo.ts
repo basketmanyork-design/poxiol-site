@@ -13,6 +13,7 @@ export type PSEOPage = {
     prompt: string;
     heading: string;
     steps: { label: string; detail: string }[];
+    followUp?: { question: string; detail: string };
     orderExample?: { heading: string; rows: { label: string; value: string }[] };
     links: { label: string; href: string }[];
     reference?: { label: string; href: string };
@@ -45,6 +46,10 @@ export const pseoPages: PSEOPage[] = [
       action: "Ask about team fit",
       prompt: "Checking your squad sizes?",
       heading: "Who plays the 1 through 5 on the court?",
+      followUp: {
+        question: "Ordering reversible uniforms?",
+        detail: "Check the smallest jersey first. Can you read the same number on both sides, including when the fabric stretches?"
+      },
       orderExample: {
         heading: "One player, two different numbers",
         rows: [
@@ -73,7 +78,7 @@ export const pseoPages: PSEOPage[] = [
           href: "/guides/basketball-uniform-size-guide/"
         },
         {
-          label: "Check a reversible jersey sample",
+          label: "Inspect a reversible uniform sample",
           href: "/products/basketball-uniforms/#buyer-evidence"
         }
       ],
@@ -137,6 +142,10 @@ export const pseoPages: PSEOPage[] = [
       action: "Ask about lettering",
       prompt: "Planning team lettering?",
       heading: "How to read the letters",
+      followUp: {
+        question: "Preparing the lettering list?",
+        detail: "Put the captain letter in its own column. Use a separate row for each jersey colour so a change of captain only affects the right shirts."
+      },
       orderExample: {
         heading: "Count letters across home and away jerseys",
         rows: [
@@ -165,7 +174,7 @@ export const pseoPages: PSEOPage[] = [
           href: "/customization/logo-name-number/"
         },
         {
-          label: "Review your roster",
+          label: "Open the roster template and checklist",
           href: "/blog/custom-team-uniform-roster-checklist/"
         }
       ],
@@ -215,6 +224,10 @@ export const pseoPages: PSEOPage[] = [
       action: "Ask about jersey colors",
       prompt: "Choosing a libero jersey?",
       heading: "Roles in a six-player lineup",
+      followUp: {
+        question: "Ordering a second libero colour?",
+        detail: "Match each extra shirt to a player reference. Record the colour, size and printed number together before adding it to the order."
+      },
       orderExample: {
         heading: "When 12 players need 14 jerseys",
         rows: [
@@ -243,7 +256,7 @@ export const pseoPages: PSEOPage[] = [
           href: "/custom-volleyball-uniforms-for-schools/"
         },
         {
-          label: "Check your team roster",
+          label: "Check the fields for each extra shirt",
           href: "/blog/custom-team-uniform-roster-checklist/"
         }
       ],
@@ -279,6 +292,10 @@ export const pseoPages: PSEOPage[] = [
       action: "Ask about numbering",
       prompt: "Preparing a print roster?",
       heading: "The three units at a glance",
+      followUp: {
+        question: "Checking the jersey proof?",
+        detail: "Compare the front and back number on each colour with the approved roster. Check the nameplate above the number on the smallest size."
+      },
       orderExample: {
         heading: "Count the player once for each uniform",
         rows: [
@@ -307,7 +324,7 @@ export const pseoPages: PSEOPage[] = [
           href: "/blog/custom-team-uniform-roster-checklist/"
         },
         {
-          label: "Check names and numbers",
+          label: "Review name and number placement",
           href: "/customization/logo-name-number/"
         }
       ],
@@ -334,13 +351,18 @@ export const pseoPages: PSEOPage[] = [
   {
     slug: "soccer-jersey-buying-guide",
     title: "Custom Soccer Jersey Buying Guide | MOQ, Fabric & Sizing",
-    h1: "Complete Soccer Jersey Buying Guide",
-    intro: "A step-by-step guide to ordering custom soccer kits: fabric and GSM choices, sizing and numbering, MOQ, sampling and production timelines.",
-    content: "A high-quality soccer jersey must balance breathability with durability. We recommend using 'Bird Eye' or 'Micro-Mesh' polyester, which provides excellent moisture-wicking properties for match-day intensity. Sublimation remains the gold standard for soccer printing, as it allows for unlimited sponsor logos and intricate patterns without adding weight to the garment. Don't forget the importance of 'Cool-Dry' technology, which keeps players comfortable during the full 90 minutes. POXIOL provides end-to-end support for soccer organizations looking to upgrade their teamwear.",
+    h1: "How to compare soccer jerseys before you order",
+    intro: "Compare the same kit, size range and printing across suppliers. Use a sample to settle fit and artwork before approving the full squad order.",
+    content: "Start with a list of the pieces each player needs. If the home and away shirts share one pair of shorts, count that pair once. List goalkeeper kits and spare shirts separately.",
     publisher: POXIOL_PUBLISHER,
+    decisionSections: [
+      {heading: "Compare fabrics", body: "Ask for the fabric composition and weight in GSM. Check opacity, stretch and comfort on the actual sample, especially on pale shirts."},
+      {heading: "Approve the fit", body: "Compare garment measurements with a shirt that fits. Verify youth and adult ranges separately and review number placement on the smallest size."},
+      {heading: "Check the quote", body: "Ask which items share a minimum and which printing, sample and freight charges are included. Confirm the approval date needed for your target arrival."},
+    ],
     faqs: [
-      { question: "Do you manufacture goalkeeper kits as well?", answer: "Yes, we produce specialized goalkeeper jerseys with padded elbows and matching shorts." },
-      { question: "Are soccer socks customizable?", answer: "Yes, we can produce custom knitted socks with your club name or logo." },
+      { question: "How do I include goalkeeper kits in my quote?", answer: "List each goalkeeper colour and size separately. Specify sleeve length, any padding and whether shorts and socks must match. Ask the supplier to confirm these details on the sample." },
+      { question: "What should I specify for custom socks?", answer: "Give the size range, colours, pairs per player and crest or lettering requirements. Ask whether the socks have a separate order minimum." },
       { question: "How is the order quantity for soccer kits confirmed?", answer: "Order quantity is confirmed according to the sport, garment format, design, size mix and project requirements." },
     ],
   },
@@ -483,11 +505,16 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "soccer-jersey-supplier-australia",
-    title: "Soccer Jersey Supplier Australia | Custom Football Kits",
-    h1: "Premier Soccer Jersey Supplier for Australian Clubs",
-    intro: "Custom soccer kits for Australian clubs, schools and leagues. Factory supply, free mockups, delivery to Melbourne and Sydney.",
-    content: "Australian soccer kit projects can be reviewed for lightweight performance fabrics, sublimated jerseys, shorts and socks. Order quantity, specifications, quotation, shipping method and delivery timing are confirmed after the destination and complete project requirements are reviewed. Buyers in Australia are usually working to a season that runs opposite the northern hemisphere, which changes the calendar rather than the garment. The brief needs the required in-hand date first, because everything else - the size list, the artwork approval, the dispatch decision - is scheduled backwards from it. The two points that cause rework are a roster that firms up late and a sponsor mark approved after the artwork is released. Where the club supplies a size list built from last season, the sizes are checked against the garment's own chart before cutting, since a size list that was never validated against the pattern is the most common source of complaints that read as 'sizing issues'.",
+    title: "Custom Soccer Jerseys for Australian Clubs | POXIOL",
+    h1: "Custom soccer jerseys for Australian clubs",
+    intro: "Choose match shirts for local playing conditions, check sponsor placement and plan extra sizes for players who register late.",
+    content: "Use the last approved jersey as a reference. Check the fit, artwork and fabric again if any of them have changed since the original order.",
     publisher: POXIOL_PUBLISHER,
+    decisionSections: [
+      {heading: "Fit and fabric", body: "Compare last season’s measurements with the current garment chart. Try a sample in the intended playing conditions before approving the fabric."},
+      {heading: "Late registrations", body: "Keep confirmed sizes separate from possible additions. Ask which top-up quantities can be combined across squads and which need a separate quote."},
+      {heading: "Club delivery", body: "Allow time to sort kits before the first fixture. Confirm the shipping method and ask whether separate deliveries to different suburbs affect the cost."},
+    ],
     faqs: [
       { question: "How is shipping to Australia planned?", answer: "Shipping method and delivery timing are confirmed according to the destination, shipment details and project requirements." },
       { question: "How should sponsor logos be planned for NPL and other Australian clubs?", answer: "Provide authorized logo files, placement requirements and any competition rules with the project brief. Logo count, artwork quality and placement are reviewed before the design is approved." },
@@ -573,10 +600,16 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "soccer-teamwear-supplier-usa",
-    title: "Soccer Teamwear Supplier USA | Custom Football Kits",
-    h1: "Trusted Soccer Teamwear Supplier for USA Markets",
-    intro: "Custom soccer teamwear for US clubs, academies, schools and colleges. Factory supply, free mockups and nationwide delivery.",
-    content: "POXIOL supports US soccer teamwear inquiries with project-specific size-chart review, performance-fabric options and custom artwork support. Distributors and soccer organizations can submit their required measurements, product mix, quantity and destination so specifications, pricing and shipping assumptions can be confirmed in writing. A US buyer comparing suppliers usually has a season already running, so the practical question is not what a supplier can make but what it can hold steady across a reorder. The brief therefore needs the current specification rather than a design idea: fabric reference, decoration method, size grading and the label set. Three things decide whether a second order matches the first: whether the design is versioned, whether the size chart is the one the club actually uses, and whether the sponsor block is treated as a separate approval. Where a club reorders annually, the useful answer is what stays fixed and what is re-approved each cycle. Duty, freight basis and delivery terms are confirmed against the quotation for the destination rather than assumed from a previous order.",
+    title: "Soccer Uniform Supplier for US Clubs & Academies | POXIOL",
+    h1: "Custom soccer uniforms for US clubs and academies",
+    intro: "Compare home and away kits by player, count goalkeeper sets separately and plan for late additions before the roster is final.",
+    metaDescription: "Compare custom soccer uniform quotes for US clubs and academies. Use a 12-player worksheet to count jerseys, shared shorts, socks and printing per player.",
+    content: "Request a per-player breakdown from each supplier. A lower jersey price can still leave shorts, socks or number printing to be priced separately.",
+    decisionSections: [
+      {heading: "First order", body: "Separate youth and adult size runs. Ask which designs and colors count toward the same order minimum, then check one size from each run."},
+      {heading: "Late additions", body: "Keep the approved artwork, fabric reference and size chart together. Ask what a small reorder would include if a player joins after tryouts."},
+      {heading: "Delivery by team", body: "List each ZIP code with its carton quantities. Ask for shipping and any excluded charges in writing before comparing the totals."},
+    ],
     faqs: [
       { question: "How is shipping to the USA planned?", answer: "Shipping method and delivery timing are confirmed according to the destination, shipment details and project requirements." },
       { question: "How are sizes confirmed for US soccer projects?", answer: "Size charts and required measurements are confirmed against the buyer's player mix and project specifications before production." },
@@ -654,13 +687,18 @@ export const pseoPages: PSEOPage[] = [
   },
   {
     slug: "soccer-teamwear-supplier-uk",
-    title: "Soccer Teamwear Supplier UK | Custom Football Kits",
-    h1: "Professional Soccer Teamwear Supplier for UK Clubs",
-    intro: "POXIOL supports custom soccer teamwear inquiries from clubs, academies, schools and distributors in England, Scotland and Wales.",
-    content: "UK soccer kit projects can be reviewed for match-day and training products, performance-fabric options, approved artwork and mixed size requirements. The order structure, quotation, shipping method and delivery timing are confirmed after the complete project requirements are reviewed. A UK buyer comparing suppliers is usually comparing two things at once: whether the supplier can hold a design across seasons, and whether a repeat order will match the first one. The brief therefore needs the current specification, not just a design idea: fabric reference, decoration method, size grading and the label set. Where a club reorders each season, the useful question is what stays fixed and what is re-approved, since a supplier that reopens every decision adds a cycle to each order. POXIOL keeps approved specifications, size breakdowns and production records for a project so a repeat order starts from the same basis rather than from a new mockup. Buyers are asked to state which marks they own, which are licensed, and who signs off artwork, because those three answers determine whether a kit can be produced without further correspondence. Duty and delivery terms are confirmed against the quotation rather than assumed.",
+    title: "Custom Football Kits for UK Clubs | POXIOL",
+    h1: "Custom football kits for UK clubs",
+    intro: "Plan home, away and goalkeeper kits across age groups. Check sponsor artwork and agree what stays the same when players join mid-season.",
+    content: "Keep a short kit record for each squad. It should say which shirt, trim, crest and sponsor artwork to use for each competition.",
+    decisionSections: [
+      {heading: "First fixture", body: "Work back from the first match. Ask when the club needs to confirm sizes, approve the artwork and sign off the sample."},
+      {heading: "Sponsor changes", body: "Mark each sponsor position on the home and away shirts. Confirm permission to use the marks and check the smallest junior size."},
+      {heading: "Mid-season orders", body: "Give the supplier your approved kit reference and a list of changes. Check the repeat minimum and ask which changes need a new proof."},
+    ],
     faqs: [
       { question: "How is delivery to the UK planned?", answer: "Shipping method and delivery timing are confirmed according to the destination, shipment details and project requirements." },
-      { question: "Are your kits suitable for UK weather conditions?", answer: "Yes, our fabrics are selected for their durability and performance in varied weather, from wet match days to summer training." },
+      { question: "How do we choose a fabric for wet or cool fixtures?", answer: "Describe the conditions and any base layers worn under the shirt. Check movement, coverage and fit on a sample with those layers before approving the fabric." },
       { question: "How are sizes confirmed for UK soccer projects?", answer: "The buyer can review the proposed size chart and confirm required measurements and player sizes before production." },
     ],
   },

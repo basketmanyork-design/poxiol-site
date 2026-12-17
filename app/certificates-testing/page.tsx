@@ -12,11 +12,11 @@ export const metadata = createPageMetadata({
 
 const documentCategories = [
   {
-    title: "Currently verified evidence",
+    title: "Currently verified evidence to review",
     items: [
       { name: "Production inspection workflow", status: "Described and reviewable" },
-      { name: "Size measurement and packing checklists", status: "Available per project record" },
-      { name: "Artwork and sample approval record", status: "Created for the approved scope" },
+      { name: "Size measurement and packing checklists", status: "Check your order record" },
+      { name: "Artwork and sample approval record", status: "Check the approved revision" },
     ],
   },
   {
@@ -29,20 +29,20 @@ const documentCategories = [
     ],
   },
   {
-    title: "Buyer requirements before confirmation",
+    title: "Buyer requirements to share",
     items: [
-      { name: "Target-market testing standard", status: "Buyer must specify" },
-      { name: "Product-specific fabric or finished-garment test", status: "Buyer must specify" },
-      { name: "Destination packaging and labeling rules", status: "Buyer must specify" },
+      { name: "Product and destination market", status: "Include in your brief" },
+      { name: "Retailer or club test specifications", status: "Attach if requested" },
+      { name: "Custom packaging and label artwork", status: "Share if applicable" },
     ],
   },
 ]
 const certificatesFaqs = [
-  { question: "Can POXIOL provide testing reports?", answer: "Testing reports depend on the product, target market and buyer requirements. Share the required standard before production so POXIOL can confirm the appropriate evidence path; availability is not a claim that a report is already held." },
+  { question: "Can POXIOL provide testing reports?", answer: "Report availability depends on the product, market and test method. Share the fabric, colour, finish and destination. Ask which existing reports cover those details and what may need a new test." },
   { question: "Can I request a QC report before shipment?", answer: "Yes. POXIOL can provide project-based QC records including size measurement, print clarity, stitching inspection and packing quantity review." },
-  { question: "Are all documents on this page verified?", answer: "A document is shown in one of three evidence tiers: currently verified evidence, project or order confirmation, or buyer requirements that must be supplied before confirmation. Availability is never presented as proof that a certificate or test has already been issued." },
-  { question: "Which labeling rules apply to teamwear sold in the United States?", answer: "Two FTC rules apply. 16 CFR Part 303 requires fiber content, country of origin and the responsible company identification on the textile label. 16 CFR Part 423 requires care instructions attached to the garment. The buyer supplies the fiber blend, the company identifier and the wash or dry-clean method before production." },
-  { question: "Which test methods should a buyer specify for teamwear fabric?", answer: "Name the property, the method number and the pass threshold rather than the property alone. Colorfastness to crocking, for example, is cited as AATCC TM 8 with a stated grade. POXIOL confirms which methods can be arranged for the fabric and destination on the specific order; a named method is not a claim that a report is already held." }
+  { question: "Are all documents on this page verified?", answer: "No. A workflow describes the checks. An order record shows what was checked for that order. For a test report, ask for the sample reference, issue date, laboratory and method before relying on it." },
+  { question: "Which labeling rules apply to teamwear sold in the United States?", answer: "Ask your importer or compliance team to check the current requirements for the garment and its intended use. Start with the textile and care labeling references in 16 CFR Part 303 and 16 CFR Part 423. Confirm the wording before approving label artwork." },
+  { question: "Which test methods should a buyer specify for teamwear fabric?", answer: "For an additional test, share the property to check, the method and revision, and the grade your buyer will accept. For example, a buyer asking about colour transfer during rubbing may specify AATCC TM 8. Ask which sample the laboratory needs." }
 ];
 
 export default function CertificatesTestingPage() {
@@ -69,12 +69,13 @@ export default function CertificatesTestingPage() {
           <SectionHeading level="h1"
             eyebrow="Verification" 
             title="Certificates & Testing for Custom Teamwear Buyers" 
-            subtitle="POXIOL supports B2B teamwear buyers with transparent quality control, production documentation and available testing records."
+            subtitle="Check which records cover your product, which details need confirming and what to ask before approving production."
             dark
             center
           />
           <p className="mt-10 text-lg leading-relaxed text-neutral-400">
-            This page is designed to help clubs, schools, brands, distributors and event organizers understand what quality documents can be provided before, during and after production. Only real testing reports and authentic factory records are referenced here.
+            Have a fabric report or a retailer specification?{' '}
+            <a className="inline-flex min-h-11 items-center font-bold text-lime-400 underline underline-offset-4" href="#factory-check">Choose questions about report coverage</a>
           </p>
         </div>
       </section>
@@ -87,13 +88,9 @@ export default function CertificatesTestingPage() {
                 <h2 className="text-2xl font-black uppercase tracking-tight text-neutral-950 mb-8">{cat.title}</h2>
                 <ul className="space-y-4">
                   {cat.items.map((item) => (
-                    <li key={item.name} className="flex items-center justify-between border-b border-neutral-200 pb-3 last:border-0">
+                    <li key={item.name} className="flex flex-col items-start gap-2 border-b border-neutral-200 pb-3 last:border-0 lg:flex-row lg:items-center lg:justify-between">
                       <span className="text-base font-bold text-neutral-800">{item.name}</span>
-                      <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border ${
-                        item.status === 'Confirmed' || item.status === 'Standard' 
-                          ? 'border-lime-400 bg-lime-100 text-lime-700' 
-                          : 'border-neutral-300 bg-neutral-100 text-neutral-500'
-                      }`}>
+                      <span className="rounded-xl border border-neutral-300 bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700">
                         {item.status}
                       </span>
                     </li>
@@ -103,8 +100,8 @@ export default function CertificatesTestingPage() {
             ))}
 
             <div className="rounded-[2.5rem] border border-neutral-200 bg-neutral-50 p-8 md:p-12 shadow-sm">
-              <h2 className="text-2xl font-black uppercase tracking-tight text-neutral-950 mb-8">4. Private Label & Packaging Proof</h2>
-              <div className="grid grid-cols-2 gap-4">
+              <h2 className="text-2xl font-black uppercase tracking-tight text-neutral-950 mb-8">Private Label & Packaging Samples</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
                  {[
                    "Neck Label Sample",
                    "Hangtag Sample",
@@ -118,65 +115,45 @@ export default function CertificatesTestingPage() {
                    </div>
                  ))}
               </div>
-              <p className="mt-8 text-sm text-neutral-500 italic">Photos of these items can be provided during your specific project production cycle.</p>
+              <p className="mt-8 text-sm text-neutral-600">Ask which packaging photos you can review and when you need to approve them.</p>
             </div>
           </div>
 
-            <div className="rounded-[2.5rem] border border-neutral-200 bg-neutral-50 p-8 md:p-12 shadow-sm">
-              <h2 className="text-2xl font-black uppercase tracking-tight text-neutral-950 mb-4">5. Labeling and Testing Requirements by Market</h2>
-              <p className="text-sm text-neutral-600 mb-8 max-w-3xl leading-relaxed">
-                The items below are public labeling and testing requirements, not POXIOL certifications. Each one applies only when the buyer names it
-                for the destination market, and the buyer supplies the inputs the rule depends on.
-              </p>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left text-sm border-collapse">
-                  <thead>
-                    <tr className="border-b border-neutral-300">
-                      <th className="py-3 pr-4 font-black uppercase tracking-wide text-neutral-900">Market</th>
-                      <th className="py-3 pr-4 font-black uppercase tracking-wide text-neutral-900">Requirement</th>
-                      <th className="py-3 pr-4 font-black uppercase tracking-wide text-neutral-900">What it governs</th>
-                      <th className="py-3 font-black uppercase tracking-wide text-neutral-900">What the buyer supplies</th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-neutral-600">
-                    <tr className="border-b border-neutral-200 align-top">
-                      <td className="py-4 pr-4 font-bold text-neutral-900">United States</td>
-                      <td className="py-4 pr-4 whitespace-nowrap">16 CFR Part 303</td>
-                      <td className="py-4 pr-4">Fiber content, country of origin and the responsible company identification carried on the textile label</td>
-                      <td className="py-4">Fiber blend, company identifier and country of origin to print on the label</td>
-                    </tr>
-                    <tr className="border-b border-neutral-200 align-top">
-                      <td className="py-4 pr-4 font-bold text-neutral-900">United States</td>
-                      <td className="py-4 pr-4 whitespace-nowrap">16 CFR Part 423</td>
-                      <td className="py-4 pr-4">Care instructions that must be attached to the garment and remain legible for its useful life</td>
-                      <td className="py-4">Whether the item is wash or dry-clean, and any temperature limits</td>
-                    </tr>
-                    <tr className="border-b border-neutral-200 align-top">
-                      <td className="py-4 pr-4 font-bold text-neutral-900">United States</td>
-                      <td className="py-4 pr-4 whitespace-nowrap">AATCC TM 8</td>
-                      <td className="py-4 pr-4">Colorfastness to crocking, the standard method buyers cite for print and dye transfer</td>
-                      <td className="py-4">The method number and the pass threshold required for this order</td>
-                    </tr>
-                    <tr className="border-b border-neutral-200 align-top">
-                      <td className="py-4 pr-4 font-bold text-neutral-900">European Union</td>
-                      <td className="py-4 pr-4 whitespace-nowrap">Regulation (EU) No 1007/2011</td>
-                      <td className="py-4 pr-4">Textile fibre names, fibre content tolerance and the language required on the label</td>
-                      <td className="py-4">Fibre composition and the market language for the label</td>
-                    </tr>
-                    <tr className="align-top">
-                      <td className="py-4 pr-4 font-bold text-neutral-900">Any market</td>
-                      <td className="py-4 pr-4 whitespace-nowrap">Buyer-nominated laboratory</td>
-                      <td className="py-4 pr-4">Restricted substance testing run against the limit list the buyer declares</td>
-                      <td className="py-4">The limit list and the accredited laboratory the buyer accepts</td>
-                    </tr>
-                  </tbody>
-                </table>
+          <section aria-labelledby="market-review" className="mt-10 rounded-[2.5rem] border border-neutral-200 bg-neutral-50 p-6 sm:p-10">
+            <h2 id="market-review" className="text-2xl font-black uppercase tracking-tight">Market labeling and additional testing</h2>
+            <p className="mt-4 max-w-3xl leading-7 text-neutral-700">Review destination requirements for every order, even if the purchase brief is silent. List any extra tests requested by your customer separately.</p>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <div className="min-w-0 rounded-3xl border border-neutral-200 bg-white p-5 sm:p-7">
+                <h3 className="text-xl font-bold">Destination requirements</h3>
+                <p className="mt-3 leading-7 text-neutral-700">Ask the importer or compliance team to confirm which current rules apply to the product and intended use before approving labels.</p>
+                <dl className="mt-5 space-y-5 text-neutral-700">
+                  <div>
+                    <dt className="font-bold text-neutral-950">United States</dt>
+                    <dd className="mt-1 leading-7">Review 16 CFR Part 303 for textile labeling and 16 CFR Part 423 for care labeling. Check fiber content, origin, company details and care instructions.</dd>
+                  </div>
+                  <div>
+                    <dt className="font-bold text-neutral-950">European Union</dt>
+                    <dd className="mt-1 leading-7">Start with Regulation (EU) No 1007/2011. Confirm fibre names, composition and label language for the country of sale.</dd>
+                  </div>
+                </dl>
               </div>
-              <p className="mt-8 text-sm text-neutral-500 italic">
-                Naming a requirement does not mean a report is already held. POXIOL confirms which of these can be arranged for the specific fabric,
-                destination and order before production is scheduled.
-              </p>
+              <div className="min-w-0 rounded-3xl border border-neutral-200 bg-white p-5 sm:p-7">
+                <h3 className="text-xl font-bold">Additional buyer tests</h3>
+                <p className="mt-3 leading-7 text-neutral-700">If a retailer, school or club requests a test, send the written specification and identify the sample it covers.</p>
+                <dl className="mt-5 space-y-5 text-neutral-700">
+                  <div>
+                    <dt className="font-bold text-neutral-950">Colour transfer</dt>
+                    <dd className="mt-1 leading-7">For a rubbing test, specify the method and revision, such as AATCC TM 8, and the minimum grade your buyer accepts.</dd>
+                  </div>
+                  <div>
+                    <dt className="font-bold text-neutral-950">Restricted substances</dt>
+                    <dd className="mt-1 leading-7">For a buyer’s own restricted substances list, share its version, limits and any laboratory or accreditation requirements.</dd>
+                  </div>
+                </dl>
+              </div>
             </div>
+            <p className="mt-6 max-w-3xl leading-7 text-neutral-700">These examples are a starting point for review. Naming a requirement does not mean a report is already held. Confirm the scope and availability of documents for your order.</p>
+          </section>
 
           <FactoryReview mode="documents" />
           <div className="mt-10 rounded-3xl border border-neutral-200 bg-neutral-50 p-5 sm:p-10 text-center">

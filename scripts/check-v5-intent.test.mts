@@ -33,7 +33,7 @@ for(const [slug,[keyword,example,route]] of Object.entries(cases)){
     assert.doesNotMatch(text,/\$|\b(?:minimum order|production time|rush delivery|guarantee|customer|case study)\b/i)
     assert.ok(g.links.some(a=>a.href===route))
     assert.equal(new Set(g.links.map(a=>a.href)).size,g.links.length)
-    assert.equal(getRouteLastModified('/'+slug+'/').toISOString().slice(0,10),'2026-12-15')
+    assert.equal(getRouteLastModified('/'+slug+'/').toISOString().slice(0,10),/positions-explained|what-the-a-and-c/.test(slug) ? '2026-12-17' : '2026-12-15')
     const later=new Date('2027-01-01')
     assert.deepEqual(getRouteLastModified('/'+slug+'/',later),later)
   })
@@ -55,6 +55,7 @@ for(const [slug,[keyword,example,route]] of Object.entries(cases)){
     if(target.hash)assert.ok(html.querySelector(target.hash),'Missing order anchor '+route)
     const map=readFileSync(resolve(out,'sitemap.xml'),'utf8')
     const row=map.split('<url>').find(v=>v.includes('<loc>'+base+'/'+slug+'/</loc>'))
-    assert.ok(row?.includes('<lastmod>2026-12-15T00:00:00.000Z</lastmod>'))
+    const date = /positions-explained|what-the-a-and-c/.test(slug) ? '2026-12-17' : '2026-12-15'
+    assert.ok(row?.includes('<lastmod>'+date+'T00:00:00.000Z</lastmod>'))
   })
 }

@@ -28,10 +28,10 @@ test('buyer copy dates advance selectively and never supersede later CMS revisio
     '/guides/custom-basketball-uniform-cost-factors/','/private-label-teamwear/','/oem-odm/','/free-mockup/',
     '/resources/','/projects/','/projects/school-athletics-multi-sport-program/','/faq/','/resources/custom-teamwear-moq-production-time/']) {
     const planner = ['/sample-order/','/oem-odm/','/products/basketball-uniforms/','/products/soccer-jerseys/','/private-label-teamwear/','/free-mockup/'].includes(route)
-    assert.equal(getRouteLastModified(route).toISOString().slice(0,10),['/products/soccer-jerseys/', '/resources/', '/projects/','/projects/school-athletics-multi-sport-program/', '/sample-order/', '/oem-odm/', '/products/basketball-uniforms/', '/private-label-teamwear/'].includes(route) ? '2026-12-16' : planner ? '2026-12-15' : '2026-12-13',route)
+    assert.equal(getRouteLastModified(route).toISOString().slice(0,10),['/sample-order/', '/products/soccer-jerseys/'].includes(route) ? '2026-12-17' : ['/resources/', '/projects/','/projects/school-athletics-multi-sport-program/', '/oem-odm/', '/products/basketball-uniforms/', '/private-label-teamwear/'].includes(route) ? '2026-12-16' : planner ? '2026-12-15' : '2026-12-13',route)
     const later = new Date('2027-01-01')
     assert.deepEqual(getRouteLastModified(route,later),later)
   }
-  assert.equal(getRouteLastModified('/soccer-jersey-supplier-australia/').toISOString().slice(0,10),'2026-12-16')
+  assert.equal(getRouteLastModified('/soccer-jersey-supplier-australia/').toISOString().slice(0,10),'2026-12-17')
   assert.equal(getRouteLastModified('/about/').toISOString().slice(0,10),'2026-12-13')
 })

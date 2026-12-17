@@ -2,6 +2,7 @@ import {PROJECT_SPORT_OPTIONS, V8_CONVERSION_ENTRIES, type V8ConversionIntent} f
 import {googleAdsAttributionQuery, sanitizeGoogleAdsAttribution, type GoogleAdsAttribution} from './google-ads-attribution.ts'
 
 import {factoryQuestions} from './factory-review.ts'
+import {sourcingEntries, sourcingEntryFor} from './inquiry-entries.ts'
 
 export type BuyerRoleHint = 'Team / School / Club' | 'Brand / Reseller'
 export type InquiryContext = {product: string; sport: string; style: string; source: string; review?: string; buyerRole?: BuyerRoleHint; adsAttribution?: GoogleAdsAttribution}
@@ -50,10 +51,8 @@ function clean(context: Partial<InquiryContext>): InquiryContext {
 // Keep the published programme, style and legacy redirect links usable.
 const referencePages = new Set([
   '/', '/products/', '/solutions/', '/oem-odm/', '/private-label-teamwear/', '/customization/private-label/',
-  '/sample-order/', '/quality-control-process/', '/certificates-testing/', '/customization/logo-name-number/',
-  '/projects/distributor-bulk-teamwear-program/', '/oem-baseball-apparel-manufacturer/', '/oem-volleyball-apparel-manufacturer/',
-  '/soccer-teamwear-supplier-usa/', '/soccer-teamwear-supplier-uk/', '/soccer-jersey-supplier-australia/',
-  '/guides/custom-basketball-uniform-cost-factors/',
+  '/sample-order/', '/quality-control-process/',
+  ...sourcingEntries.map(entry => entry.source),
   '/oem-soccer-apparel-manufacturer/', '/oem-basketball-apparel-manufacturer/',
   '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
   '/volleyball-positions-explained/', '/football-positions-explained/',
@@ -70,7 +69,7 @@ const referenceProducts = new Set([
   'Teamwear Package Solution', 'Private Label Teamwear Solution', 'Teamwear Solutions', 'Private Label Teamwear',
   'OEM / ODM Teamwear', 'Soccer Jerseys', 'Soccer Uniforms', 'Running & Track Uniforms', 'Hoodies & Jackets',
   'Warm-Up Wear', 'Training Sets', 'Teamwear Reorder', 'Full Teamwear', 'Teamwear Program',
-  'Teamwear Package', 'Teamwear sample', 'Teamwear testing documents', 'Name and Number Printing', 'Volleyball Uniforms',
+  'Teamwear sample', ...sourcingEntries.map(entry => entry.product),
   'Training Wear', 'Running Track Uniforms', 'Soccer Uniforms For Academies',
   ...PROJECT_SPORT_OPTIONS.flatMap(sport => [' Teamwear Program',' - Match Day',' - Warm-Up & Training',' - Off-Field & Travel'].map(suffix => sport + suffix)),
   ...Array.from(referencePages).filter(path => path.startsWith('/products/') || path.startsWith('/custom-'))
@@ -101,6 +100,8 @@ export function contextFromPage(pathname: string, search = ''): InquiryContext {
   const path = publicSourcePath(pathname)
   if (V8_CONVERSION_ENTRIES.some(entry => entry.path === path)) return fromQuery(search)
   if (path === '/') return fromQuery(search)
+  const sourcing = sourcingEntryFor(path)
+  if (sourcing) return {...empty, product:sourcing.product, sport:sourcing.sport, source:path}
   // Two catalogue cards share a canonical page. Only an exact, single garment
   // choice can change its default. Ignore any other details supplied in the URL.
   if (path === '/products/training-wear/') {
@@ -137,8 +138,12 @@ export function contextualInquiryHref(href: string, context: Partial<InquiryCont
   if (!entry) return href
   const explicit = fromQuery(url.search)
   const base = clean(context)
+  // A question about printing or reports is not a garment to quote or sample.
+  // Keep its provenance if the buyer chooses a different action in the footer.
+  const sourcing = sourcingEntryFor(base.source)
+  const topicOnly = sourcing?.intent === 'contact' && sourcing.product === base.product && entry.intent !== 'contact'
   const merged = clean({
-    product:explicit.product || base.product, sport:explicit.sport || base.sport,
+    product:explicit.product || (topicOnly ? '' : base.product), sport:explicit.sport || base.sport,
     style:explicit.style || base.style, source:explicit.source || base.source,
     review:explicit.review || base.review,
     buyerRole:explicit.buyerRole || base.buyerRole,
@@ -159,7 +164,8 @@ export function contextualWhatsAppHref(href: string, context: Partial<InquiryCon
   if (url.origin !== 'https://wa.me' || url.pathname !== '/8613055646888') return href
   const safe = clean(context)
   if (!Object.values(safe).some(Boolean) && !intent) return href
-  const purpose = intent === 'quote' ? 'a quote' : intent === 'sample' ? 'a sample' : intent === 'mockup' ? 'a mockup' : 'a question'
+  const action = intent ?? sourcingEntryFor(safe.source)?.intent
+  const purpose = action === 'quote' ? 'a quote' : action === 'sample' ? 'a sample' : action === 'mockup' ? 'a mockup' : 'a question'
   const text = [`Hello POXIOL, I would like to discuss ${purpose}.`, safe.product ? `Page reference: ${safe.product}.` : '', safe.sport ? `Page sport: ${safe.sport}.` : '', safe.style ? `Page style reference: ${safe.style}.` : '', safe.source ? `Page: ${site}${safe.source}` : ''].filter(Boolean).join(' ')
   url.search = new URLSearchParams({text}).toString()
   return url.toString()

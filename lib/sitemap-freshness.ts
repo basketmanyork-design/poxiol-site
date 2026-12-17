@@ -131,6 +131,23 @@ const BUYER_REVIEW_ROUTES = new Set([
   '/sample-order/', '/oem-volleyball-apparel-manufacturer/',
 ])
 
+// Substantive copy and form changes only. Shared navigation and label-only edits keep their original dates.
+const PROCUREMENT_REVIEW_ROUTES = new Set([
+  '/basketball-positions-explained/',
+  '/what-the-a-and-c-mean-on-a-jersey/',
+  '/volleyball-positions-explained/',
+  '/football-positions-explained/',
+  '/soccer-teamwear-supplier-usa/',
+  '/soccer-teamwear-supplier-uk/',
+  '/soccer-jersey-supplier-australia/',
+  '/soccer-jersey-buying-guide/',
+  '/products/soccer-jerseys/',
+  '/factory/',
+  '/certificates-testing/',
+  '/sample-order/',
+  '/get-quote/',
+])
+
 function normalizeRoute(route: string): string {
   if (!route || route === '/') return '/'
   return `/${route.replace(/^\/+|\/+$/g, '')}/`
@@ -139,6 +156,7 @@ function normalizeRoute(route: string): string {
 export function getRouteLastModified(route: string, sourceLastModified = BASELINE_LAST_MODIFIED): Date {
   const normalized = normalizeRoute(route)
   const releases = [BASELINE_LAST_MODIFIED.getTime(), sourceLastModified.getTime()]
+  if (PROCUREMENT_REVIEW_ROUTES.has(normalized)) releases.push(Date.parse('2026-12-17T00:00:00.000Z'))
   if (BUYER_REVIEW_ROUTES.has(normalized) || INDEX_REPAIR_ROUTES.has(normalized) || normalized === '/products/soccer-jerseys/') releases.push(Date.parse('2026-12-16T00:00:00.000Z'))
   if (ORDER_EXAMPLE_ROUTES.has(normalized)) releases.push(ORDER_EXAMPLES_RELEASE.getTime())
   if (PLANNER_ROUTES.has(normalized)) releases.push(PLANNER_RELEASE.getTime())

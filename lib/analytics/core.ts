@@ -1,3 +1,5 @@
+import {sourcingEntries} from '../inquiry-entries.ts'
+
 export type AnalyticsEventName =
   | 'page_view'
   | 'form_start'
@@ -67,15 +69,18 @@ export type FormEventDetails = {
 }
 
 const formOriginPages = [
-  '/', '/solutions/', '/resources/custom-soccer-kits-wholesale-guide/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
+  ...sourcingEntries.map(entry => entry.source),
+  '/', '/solutions/', '/products/basketball-uniforms/', '/products/soccer-jerseys/',
   '/customization/private-label/', '/private-label-teamwear/', '/oem-odm/',
-  '/guides/custom-basketball-uniform-cost-factors/',
   '/products/training-wear/', '/oem-soccer-apparel-manufacturer/',
   '/oem-basketball-apparel-manufacturer/', '/custom-soccer-uniforms-for-academies/',
   '/what-the-a-and-c-mean-on-a-jersey/', '/basketball-positions-explained/',
   '/volleyball-positions-explained/', '/football-positions-explained/',
 ] as const
-const analyticsEntryProducts = ['Basketball Uniforms', 'Private Label Teamwear', 'Soccer Uniforms', 'OEM / ODM Teamwear', 'Training Sets', 'Teamwear Solutions'] as const
+const analyticsEntryProducts = [
+  'Private Label Teamwear', 'OEM / ODM Teamwear', 'Training Sets', 'Teamwear Solutions',
+  ...sourcingEntries.map(entry => entry.product),
+] as const
 
 export function normalizeFormOriginPage(value: string | undefined): string | undefined {
   return formOriginPages.find(origin => origin === value)

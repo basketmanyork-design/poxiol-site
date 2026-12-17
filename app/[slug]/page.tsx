@@ -11,6 +11,8 @@ import { contextualInquiryHref } from "@/lib/inquiry-context";
 import Link from "next/link";
 import RouteBreadcrumbs from "@/components/seo/RouteBreadcrumbs";
 
+import { KitCostExample } from "@/components/v8/KitCostExample";
+
 type Props = {
   params: Promise<{ slug: string }>;
 };
@@ -152,6 +154,10 @@ export default async function PSEOPage({ params }: Props) {
                     </dl>
                   </section>
                 )}
+                {guide.followUp && <div className="mt-7 max-w-2xl">
+                  <h3 className="text-xl font-bold">{guide.followUp.question}</h3>
+                  <p className="mt-2 leading-7 text-neutral-300">{guide.followUp.detail}</p>
+                </div>}
                 <div className="mt-3 flex flex-wrap gap-x-7">
                   {guide.links.slice(1).map(({label, href}) => (
                     <Link key={href} href={href} className="inline-flex min-h-11 items-center font-bold text-[#B6FF00] underline underline-offset-4">{label}</Link>
@@ -171,7 +177,8 @@ export default async function PSEOPage({ params }: Props) {
           )}
 
           <SourcingBrief slug={page.slug} />
-          <div className={guide ? "mt-10 space-y-10" : "mt-20 space-y-12"}>
+          {(page.slug === "soccer-teamwear-supplier-usa" || page.slug === "soccer-jersey-buying-guide") && <KitCostExample />}
+          <div className={guide || page.decisionSections ? "mt-10 space-y-10" : "mt-20 space-y-12"}>
             {!guide ? (
               <div className="prose prose-invert prose-lime max-w-none text-lg leading-relaxed text-neutral-400">
                 <p>{page.content}</p>
@@ -219,8 +226,14 @@ export default async function PSEOPage({ params }: Props) {
 
             {coreSportLink && !guide ? (
               <div className="rounded-3xl border border-lime-400/30 bg-lime-400/5 p-8">
-                <p className="text-xs font-black uppercase tracking-widest text-lime-400">Core Product Page</p>
-                <h2 className="mt-3 text-2xl font-black text-white">Continue to the Main Commercial Page</h2>
+                <p className="text-xs font-black uppercase tracking-widest text-lime-400">Uniform options</p>
+                <h2 className="mt-3 text-2xl font-black text-white">
+                  {coreSportLink.href === "/products/soccer-jerseys/"
+                    ? "Compare shirts, shorts and full kits"
+                    : coreSportLink.href === "/products/basketball-uniforms/"
+                      ? "Compare single-sided and reversible uniforms"
+                      : "Review jerseys, pants and team lettering"}
+                </h2>
                 <Link href={coreSportLink.href} className="mt-5 inline-flex min-h-11 items-center font-black text-lime-400 underline underline-offset-4">
                   {coreSportLink.label}
                 </Link>

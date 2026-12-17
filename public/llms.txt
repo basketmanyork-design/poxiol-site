@@ -9,10 +9,10 @@
 
 ## Supplier evaluation and production evidence
 
-- [Factory](https://www.poxiol.com/factory/) — how sampling responsibility, materials and production evidence are explained for a project
+- [Factory](https://www.poxiol.com/factory/) — teamwear categories and buyer checks for sample approval, measurements and test report scope
 - [Quality Control Process](https://www.poxiol.com/quality-control-process/) — the inspection checkpoints applied before an order is released
 - [Manufacturing](https://www.poxiol.com/manufacturing/) — the steps that follow an approved brief
-- [Certificates & Testing](https://www.poxiol.com/certificates-testing/) — labeling and testing requirements by market, and what the buyer has to supply for each
+- [Certificates & Testing](https://www.poxiol.com/certificates-testing/) — destination labeling questions, additional buyer tests and a checklist for reviewing report coverage
 - [Shipping and After-Sales](https://www.poxiol.com/shipping-after-sales/) — production scheduling, dispatch confirmation, duties and the order issue review
 - [FAQ](https://www.poxiol.com/faq/) — answered questions across sourcing, sampling, production, delivery and documentation
 - [B2B Sourcing FAQ](https://www.poxiol.com/guides/b2b-sourcing-faq/) — question index for B2B sourcing and manufacturing topics
@@ -30,9 +30,10 @@
 
 ## Products
 
-- [Products](https://www.poxiol.com/products/) — the full product range
+- [Products](https://www.poxiol.com/products/) — sports covered and the teamwear range for each
 - [Custom Basketball Uniforms](https://www.poxiol.com/products/basketball-uniforms/) — basketball uniform configuration, fabrics and program questions
-- [Custom Soccer Jerseys](https://www.poxiol.com/products/soccer-jerseys/) — soccer kit configuration, sponsor marks and club marks
+- [Custom Soccer Jerseys](https://www.poxiol.com/products/soccer-jerseys/) — squad quantities, minimums to confirm, sponsor marks and reorder planning
+- [Wholesale Soccer Kit Guide](https://www.poxiol.com/resources/custom-soccer-kits-wholesale-guide/) — an illustrative 12-player kit count and a worksheet for comparing quotes per player
 - [Custom Baseball Uniforms](https://www.poxiol.com/custom-baseball-softball-uniforms/) — baseball and softball uniform configuration
 - [Training Wear](https://www.poxiol.com/products/training-wear/) — training garments for squads
 - [Hoodies & Jackets](https://www.poxiol.com/products/hoodies-jackets/) — team hoodies and jackets
@@ -68,8 +69,7 @@
 
 - [Homepage](https://www.poxiol.com/)
 - [About](https://www.poxiol.com/about/) — who operates the brand and how projects are handled
-- [Projects](https://www.poxiol.com/projects/) — project records presented by use case
-- [Sports](https://www.poxiol.com/sports/) — the sports covered
+- [Projects](https://www.poxiol.com/projects/) — five illustrative buying scenarios for planning teamwear orders. These examples do not document customer orders or delivery results.
 - [Design Gallery](https://www.poxiol.com/design-gallery/) — design directions for reference
 
 ## Key Capabilities
@@ -105,12 +105,9 @@
 ## Labeling and Testing Framework
 
 - [Certificates & Testing](https://www.poxiol.com/certificates-testing/)
-- United States textile labeling: 16 CFR Part 303 covers fiber content, country of origin and the responsible company identification carried on the label
-- United States care labeling: 16 CFR Part 423 covers care instructions attached to the garment
-- Colorfastness to crocking is specified as AATCC TM 8 together with the pass threshold the buyer sets
-- European Union textile labeling: Regulation (EU) No 1007/2011 covers fibre names, content tolerance and the language required on the label
-- Restricted substance testing is run against the limit list and the accredited laboratory the buyer nominates
-- Naming a requirement is not a claim that a report is already held; documents are confirmed for the specific order
+- Check destination labeling requirements with the importer or compliance team for the specific product and market. The references on the page are a starting point for review.
+- List additional buyer tests separately. Include the material, method, pass criteria and any laboratory requirements.
+- Confirm document availability for each order. A named standard does not establish certification or the existence of a report.
 
 ## Important Compliance Notes
 

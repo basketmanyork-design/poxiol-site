@@ -28,7 +28,7 @@ for(const [slug,product,term,related] of routes){
    assert.ok(page.metaDescription && page.metaDescription.length<=160)
    assert.doesNotMatch(JSON.stringify(page),/tiered pricing|for all OEM orders|pro-level standards|eco-friendly|accepted industry standard|all-inclusive|guaranteed delivery/i)
    // Six order examples joined the previously revised soccer OEM guide on 15 December.
-   assert.equal(getRouteLastModified('/'+slug+'/').toISOString().slice(0,10),'2026-12-15')
+   assert.equal(getRouteLastModified('/'+slug+'/').toISOString().slice(0,10),/positions-explained|what-the-a-and-c/.test(slug) ? '2026-12-17' : '2026-12-15')
  })
  if(process.argv.includes('--output'))test('Visible answers, navigation and order context: '+slug,()=>{
    const doc=parse(readFileSync(resolve(process.env.POXIOL_OUTPUT_DIR||'out',slug,'index.html'),'utf8'))

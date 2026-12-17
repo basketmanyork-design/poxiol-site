@@ -1,5 +1,13 @@
 import Image from 'next/image'
+import {wholesaleKitGuide} from '@/lib/inquiry-entries'
 import type {V8MediaAsset} from '@/lib/v8/types'
+
+// Keep the example reproducible. Only the fixed guide and catalogue values
+// belong in this link, never a buyer's worksheet, roster or page query.
+const {source,product,sport} = wholesaleKitGuide
+const worksheetHref = '/get-quote/?' + new URLSearchParams({
+  planner:'soccer', example:'two-kits', product, sport, source,
+}) + '#kit-planner'
 
 type EvidenceMode = 'soccer' | 'basketball' | 'label' | 'wholesale' | 'oem'
 
@@ -120,7 +128,7 @@ export function BuyerEvidence({mode, assets = []}: {mode: EvidenceMode; assets?:
       </p>
       {mode === 'basketball' && <SampleDetails assets={assets} />}
       {mode === 'label' && <a href="#sample-costs" className="mr-6 mt-3 inline-flex min-h-11 items-center text-sm font-bold text-neutral-950 underline underline-offset-4 hover:decoration-2">Check costs for two sizes<span aria-hidden="true" className="ml-2">→</span></a>}
-      {mode === 'wholesale' && <div><p className="mt-4 text-sm text-neutral-200">Open the example and download the pricing worksheet. Give each supplier the same quantities and flag any items they have excluded.</p><a className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#B6FF00] px-5 py-3 text-sm font-bold text-neutral-950" href="/get-quote/?planner=soccer&amp;example=two-kits#kit-planner">Edit this 12-player example →</a></div>}
+      {mode === 'wholesale' && <div><p className="mt-4 text-sm text-neutral-200">Open the example and download the pricing worksheet. Give each supplier the same quantities and flag any items they have excluded.</p><a className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#B6FF00] px-5 py-3 text-sm font-bold text-neutral-950" href={worksheetHref} rel="nofollow">Edit this 12-player example →</a></div>}
       <a href={info.link[0]} className={'mt-3 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4 hover:decoration-2 ' + (dark ? 'text-[#B6FF00]' : 'text-neutral-950')}>{info.link[1]}<span aria-hidden="true" className="ml-2">→</span></a>
     </section>
   )

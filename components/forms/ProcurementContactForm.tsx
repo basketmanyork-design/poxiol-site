@@ -11,7 +11,8 @@ import {PROCUREMENT_FORM_STEPS,errorsForProcurementStep,firstValidationSection,t
 import {ProjectInquiryRequestError,sendProjectInquiry} from '@/lib/project-inquiry-request'
 import {requireContactFormEndpoint,type V8ConversionIntent} from '@/lib/v8/leads'
 import {normalizeSampleOrganizationUrl,sampleRegionRequired,SAMPLE_ORGANIZATION_TYPES,validateSampleQualification} from '@/lib/v8/sample-qualification'
-import {SampleRequirementsLink} from './SampleRequirementsLink'
+import {CopyProductList,SampleRequirementsLink} from './SampleRequirementsLink'
+import {questionContext,questionList} from '@/lib/sample-requirements'
 import {PrivacyStatusLink} from '../legal/PrivacyStatusLink'
 import {listenForSampleReview} from '@/lib/sample-handoff'
 import {revisedSampleNotes,removePlanNotes,switchSampleProduct,type BulkEstimate} from '@/lib/procurement-inquiry'
@@ -31,12 +32,17 @@ function HomeBuyerHint({onChange}:{onChange:(role:string)=>void}) {
   return null
 }
 
-function DeliveryQuestion({context}:{context:InquiryContext}) {
-  return <p className="mb-4 mt-3 text-sm leading-6 text-neutral-700">
-    Still deciding on your delivery date?{' '}
-    <a href={contextualInquiryHref('/contact/#contact-form',context)} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-bold text-green-800 underline underline-offset-4">Ask us a question first</a>.
-    {' '}Opens in a new tab. Keep this tab open to retain your entries.
-  </p>
+function DeliveryQuestion({context,products}:{context:InquiryContext;products?:ProductLine[]}) {
+  const reference = products ? questionContext(products,context) : context
+  const list = products ? questionList(products) : ''
+  return <div className="mb-4 mt-3 min-w-0 text-sm leading-6 text-neutral-700">
+    <p>
+      Still deciding on your delivery date?{' '}
+      <a href={contextualInquiryHref('/contact/#contact-form',reference)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold text-green-800 underline underline-offset-4">Ask us a question first</a>.
+      {' '}Opens in a new tab{products && reference.product ? ' with ' + reference.product + ' prefilled' : ''}. Keep this tab open to retain your entries.
+    </p>
+    {list && <CopyProductList list={list} />}
+  </div>
 }
 
 export type ProcurementContactFormProps = {intent: V8ConversionIntent;formId: LeadFormId;title: string;subtitle: string;formType: string;ctaText: string;showTitle?: boolean;publicEmail?: string;whatsappHref?: string;privacyPolicyApproved: boolean}
@@ -265,6 +271,9 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
     edit('products',fields.products.map((line,i)=>i===index?{...line,bulk}:line))
     setErrors(current=>{const next={...current};delete next[`bulk-${index}`];return next})
   }
+  function editSampleReference(index:number,sampleStyle:string){
+    edit('products',fields.products.map((line,i)=>i===index?{...line,sampleStyle}:line))
+  }
   function editLine(index:number,key:'product'|'quantity'|'unit',value:string) {
     const current=fields.products[index]
     if(current[key]===value)return
@@ -429,17 +438,21 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         {progressive && context.source && <p className="mb-4 break-words rounded-xl bg-lime-50 p-3 text-sm leading-6 text-neutral-800">From <span className="break-all font-bold">{context.source}</span>. Change or clear the product below. Choose your delivery country in the next step.</p>}
         <label className={label} htmlFor="buyer-role">Buyer Type (Optional)</label><select id="buyer-role" name="buyerRole" value={fields.buyerRole} onChange={event=>edit('buyerRole',event.target.value)} className={input}><option value="">Select if helpful</option>{['Team / School / Club','Brand / Reseller','Other Business Buyer'].map(value=><option key={value}>{value}</option>)}</select>
         {fields.products.map((line,index)=><div key={index} className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-          {intent==='sample'&&typeof line.sampleStyle==='string'&&<div className="mb-4 rounded-lg border border-lime-600 bg-white p-3" data-clarity-mask="true">
-            <label className={label} htmlFor={index===0?'inquiry-style':'inquiry-style-'+index}>Sample reference (optional)</label>
-            <input className={input} id={index===0?'inquiry-style':'inquiry-style-'+index} value={line.sampleStyle} maxLength={120} autoComplete="off" onChange={event=>edit('products',fields.products.map((p,j)=>j===index?{...p,sampleStyle:event.target.value}:p))}/>
-            <p className="mt-2 text-sm text-neutral-700">From the product page. Edit or clear this reference before sending. Availability and final specifications need confirmation.</p>
-          </div>}
           {intent==='sample'&&<h4 className="mb-3 font-black">Sample request {fields.products.length>1?index+1:''}</h4>}
           <div className="grid gap-4 sm:grid-cols-[1.4fr_.6fr_.6fr]">
           <div><label className={label} htmlFor={`product-${index}`}>Products Needed *</label><select id={`product-${index}`} name={`product-${index}`} value={PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?line.product:line.product?'custom':''} onChange={event=>editLine(index,'product',event.target.value==='custom'?line.product:event.target.value)} className={input}><option value="">Choose a product</option>{PRODUCT_OPTIONS.map(product=><option key={product}>{product}</option>)}{line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number])?<option value="custom">{line.product==='Baseball Softball Uniforms' ? 'Baseball & Softball Uniforms' : 'Product from the page'}</option>:null}</select>{line.product==='Other'||(line.product&&!PRODUCT_OPTIONS.includes(line.product as typeof PRODUCT_OPTIONS[number]))?<input aria-label="Current product name" value={line.product==='Other'?'':line.product} onChange={event=>editLine(index,'product',event.target.value)} className={`${input} mt-2`} maxLength={120} placeholder="Describe this product" />:null}{fieldError(`product-${index}`)}</div>
           <div><label className={label} htmlFor={`quantity-${index}`}>Quantity *</label><input id={`quantity-${index}`} name={`quantity-${index}`} type="number" min="1" max="1000000" step="1" inputMode="numeric" value={line.quantity} onChange={event=>editLine(index,'quantity',event.target.value)} className={input} aria-describedby={`help-quantity-${index} error-quantity-${index}`} /><p id={`help-quantity-${index}`} className="mt-1 text-xs text-neutral-600">{intent==='sample'?'Samples only.':'Enter the quantity you are considering.'}</p>{fieldError(`quantity-${index}`)}</div>
           <div><label className={label} htmlFor={`unit-${index}`}>Unit *</label><select id={`unit-${index}`} name={`unit-${index}`} value={line.unit} onChange={event=>editLine(index,'unit',event.target.value)} className={input}><option value="sets">Sets</option><option value="pieces">Pieces</option></select>{fieldError(`unit-${index}`)}</div>
         </div>
+        {intent==='sample' && (typeof line.sampleStyle==='string' ?
+          <div className="mt-4 rounded-lg border border-lime-600 bg-white p-3" data-clarity-mask="true">
+            <label className={label} htmlFor={index===0?'inquiry-style':'inquiry-style-'+index}>Sample reference (optional)</label>
+            <input className={input} id={index===0?'inquiry-style':'inquiry-style-'+index} value={line.sampleStyle} maxLength={120} autoComplete="off" onChange={event=>editSampleReference(index,event.target.value)} />
+            <p className="mt-2 text-sm text-neutral-700">Enter a style or artwork code for this item. Edit or clear it before sending. Availability and specifications need confirmation.</p>
+          </div>
+          : line.product.trim() && line.product !== 'Other' ?
+            <button type="button" className="mt-2 min-h-11 text-sm font-semibold underline underline-offset-4" onClick={()=>editSampleReference(index,'')}>Add a sample reference</button>
+          : null)}
         {intent==='sample'&&<fieldset className="mt-5 min-w-0 border-t border-neutral-300">
           <legend className="pr-3 text-sm font-black">Estimated bulk order (optional)</legend>
           <p id={`help-bulk-${index}`} className="mt-1 text-sm leading-5 text-neutral-700">How many might you order after approving this sample? This estimate is for planning only. Leave it blank if undecided.</p>
@@ -466,11 +479,11 @@ export default function ProcurementContactForm({intent,formId,title,subtitle,for
         <div className="mt-5"><label className={label} htmlFor="additional-details">Additional Details (Optional)</label><textarea id="additional-details" name="additional_details" rows={4} maxLength={4000} value={fields.additionalDetails} onChange={event=>edit('additionalDetails',event.target.value)} className={input} placeholder="Add colors, design ideas or questions you would like us to review." />{fieldError('additionalDetails')}</div>
         <div className="mt-5"><label className={label} htmlFor="project-file">Upload Your Logo / References (Optional)</label><input id="project-file" name="project_file" type="file" accept=".pdf,.ai,.eps,.png,.jpg,.jpeg,.webp" onChange={event=>selectFile(event.target.files?.[0]||null)} className="block min-h-11 w-full text-sm" /><p className="text-xs text-neutral-600">No design file yet? You can still send your request. Maximum 10 MB.</p>{file?<><p role="status" aria-live="polite" className="mt-2 break-all text-sm font-semibold text-neutral-800">Selected file: {file.name}</p><button type="button" onClick={()=>{selectFile(null);const control=document.getElementById('project-file') as HTMLInputElement|null;if(control)control.value=''}} className="min-h-11 text-sm font-bold underline">Remove file</button></>:null}{fieldError('file')}</div>
       </section>:null}
-      {staged&&stage===1?<div className="mt-7 rounded-2xl border border-neutral-300 bg-neutral-50 p-5"><p className="text-lg font-black text-neutral-950">Next: delivery and contact details</p><p className="mt-2 text-sm leading-6 text-neutral-700">The next two sections confirm when you need the order, where it ships and how we reply. Both are required before the request can be sent, so nothing you enter here is lost.</p>{intent==='mockup'?<DeliveryQuestion context={context} />:null}</div>:null}
+      {staged&&stage===1?<div className="mt-7 rounded-2xl border border-neutral-300 bg-neutral-50 p-5"><p className="text-lg font-black text-neutral-950">Next: delivery and contact details</p><p className="mt-2 text-sm leading-6 text-neutral-700">The next two sections confirm when you need the order, where it ships and how we reply. Both are required before the request can be sent, so nothing you enter here is lost.</p>{intent==='mockup'?<DeliveryQuestion context={context} products={fields.products} />:null}</div>:null}
       {intent==='sample' && stage===1 && <SampleRequirementsLink products={fields.products} />}
       {(!progressive||step==='delivery')?<section aria-labelledby="delivery-group" hidden={staged&&stage===1}><h3 id="delivery-group" tabIndex={-1} className="scroll-mt-28 mb-4 text-xl font-black focus:outline-none">Delivery Requirements</h3>{formId === 'homepage_project_inquiry'
           ? <DeliveryQuestion context={{product:'',sport:'',style:'',source:'/'}} />
-          : progressive || (intent==='mockup'&&stage===2) ? <DeliveryQuestion context={context} /> : null}<div className="grid gap-5 sm:grid-cols-2">
+          : progressive || (intent==='mockup'&&stage===2) ? <DeliveryQuestion context={context} products={fields.products} /> : null}<div className="grid gap-5 sm:grid-cols-2">
         <div><label className={label} htmlFor="delivery-date">Required Delivery Date *</label><input id="delivery-date" name="required_delivery_date" type="date" value={fields.requiredDeliveryDate} onChange={event=>edit('requiredDeliveryDate',event.target.value)} className={input} /><p className="mt-1 text-xs text-neutral-600">When do you need the order in hand? We’ll check production and shipping feasibility.</p>{fieldError('requiredDeliveryDate')}</div>
         <div><label className={label} htmlFor="delivery-country">Delivery Country / Region *</label><select id="delivery-country" name="delivery_country_code" value={fields.deliveryCountry} onChange={event=>edit('deliveryCountry',event.target.value)} className={input}><option value="">Choose a country or region</option>{DELIVERY_COUNTRIES.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select>{fieldError('deliveryCountry')}</div>
         {intent==='sample'?<>

@@ -12,6 +12,48 @@ function call(name, ...args) {
 }
 const basketball = {product: 'Basketball Uniforms', sport: 'Basketball', style: '', source: '/products/basketball-uniforms/'}
 
+for (const [source, product, sport, intent] of [
+  ['/oem-baseball-apparel-manufacturer/', 'Baseball Uniforms', 'Baseball & Softball', 'quote'],
+  ['/oem-volleyball-apparel-manufacturer/', 'Volleyball Uniforms', 'Volleyball', 'quote'],
+  ['/soccer-teamwear-supplier-usa/', 'Soccer Uniforms', 'Soccer', 'quote'],
+  ['/soccer-teamwear-supplier-uk/', 'Soccer Uniforms', 'Soccer', 'quote'],
+  ['/soccer-jersey-supplier-australia/', 'Soccer Uniforms', 'Soccer', 'quote'],
+  ['/projects/distributor-bulk-teamwear-program/', 'Teamwear Package', '', 'quote'],
+  ['/customization/logo-name-number/', 'Name and Number Printing', '', 'contact'],
+  ['/certificates-testing/', 'Teamwear testing documents', '', 'contact'],
+  ['/resources/custom-soccer-kits-wholesale-guide/', 'Soccer Uniforms', 'Soccer', 'quote'],
+  ['/guides/custom-basketball-uniform-cost-factors/', 'Basketball Uniforms', 'Basketball', 'quote'],
+]) {
+  test(source + ' has one public reference for inquiry links and WhatsApp', () => {
+    const query = '?product=Private+note&product=Training+Sets&style=home-kit&sport=Golf&source=/&review=scope&email=private'
+    const context = call('contextFromPage', source, query)
+    assert.deepEqual(context, {source, product, sport, style:''})
+    assert.deepEqual(call('contextFromPage',source.slice(0,-1)),context)
+    assert.equal(call('contextFromPage',source+'private/').source,'')
+    const route = intent === 'contact' ? '/contact/' : '/get-quote/'
+    const form = new URL(call('contextualInquiryHref', route, context), 'https://www.poxiol.com')
+    assert.equal(form.hash, intent === 'contact' ? '#contact-form' : '#quote-form')
+    assert.deepEqual(Object.fromEntries(form.searchParams),{source,product,...(sport ? {sport} : {})})
+    assert.deepEqual(call('contextFromPage',form.pathname,form.search),context)
+    if (intent==='contact') {
+      for(const other of ['/get-quote/','/sample-order/']) {
+        const link = new URL(call('contextualInquiryHref', other, context), form)
+        assert.equal(link.searchParams.has('product'),false,'A service question cannot be the garment for a quote or sample')
+        assert.equal(link.searchParams.get('source'),source)
+      }
+    }
+    const wa = new URL(call('contextualWhatsAppHref','https://wa.me/8613055646888?text=Hello',{
+      ...context, adsAttribution:{gclid:'private',utm_source:'private'}, quantity:'199', note:'private'
+    }))
+    assert.deepEqual([...wa.searchParams.keys()],['text'])
+    const message = wa.searchParams.get('text')
+    assert.ok(message.includes(product) && message.includes('https://www.poxiol.com'+source))
+    assert.ok(message.includes(intent === 'contact' ? 'a question' : 'a quote'))
+    if(sport) assert.ok(message.includes(sport))
+    assert.doesNotMatch(message,/private|199|gclid|utm_|home-kit|review/i)
+  })
+}
+
 test('editorial questions carry only the reviewed article reference to contact',()=>{
   for(const source of [
     '/what-the-a-and-c-mean-on-a-jersey/','/basketball-positions-explained/',
