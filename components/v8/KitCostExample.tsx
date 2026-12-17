@@ -24,11 +24,11 @@ export function KitCostExample() {
         ))}
       </dl>
       <p className="max-w-3xl leading-7 text-neutral-300">
-        Add printing, setup and shipping to the garment total, then divide by 12. Use one currency and flag missing charges before comparing offers.
+        Add printing, setup and shipping only if the garment price excludes them. Divide the total by 12. Use one currency and flag missing charges before comparing offers.
       </p>
       <a href="/resources/custom-soccer-kits-wholesale-guide/#buyer-evidence"
         className="mt-3 inline-flex min-h-12 items-center gap-3 font-bold text-[#B6FF00] underline underline-offset-4">
-        Open the 12-player pricing worksheet <span aria-hidden="true">→</span>
+        Review the 12-player example <span aria-hidden="true">→</span>
       </a>
     </section>
   )

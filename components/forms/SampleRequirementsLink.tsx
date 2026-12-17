@@ -2,7 +2,7 @@
 
 import {useState} from 'react'
 import type {ProductLine} from '@/lib/procurement-inquiry'
-import {sampleRequirementsLink} from '@/lib/sample-requirements'
+import {hasInvalidEstimate,sampleRequirementsLink} from '@/lib/sample-requirements'
 
 export function CopyProductList({list}: {list: string}) {
   const [feedback, setFeedback] = useState({list:'', message:''})
@@ -46,6 +46,7 @@ export function SampleRequirementsLink({products}: {products: ProductLine[]}) {
           Include estimated bulk quantities
         </label>}
       </fieldset>}
+      {estimates && hasInvalidEstimate(products) && <p role="status" className="mb-2 font-semibold text-amber-900">An invalid estimate is missing from the list. Enter a whole number from 1 to 1,000,000 to include it.</p>}
       <CopyProductList list={list} />
     </div>}
     <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold text-green-800 underline underline-offset-4">Ask about sample requirements</a>

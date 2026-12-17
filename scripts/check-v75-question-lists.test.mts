@@ -64,3 +64,18 @@ test('current sample edits, row removal and product changes supersede older samp
     assert.doesNotMatch(sampleRequirementsLink([{...second,bulk:{quantity,unit:'sets'}}],full).list,/Estimated bulk|private text/)
   }
 })
+
+test('onsite campaign fields survive product changes without old references or buyer details',()=>{
+  const ref = questionContext([quote],{...entry,adsAttribution:{utm_source:'google',utm_medium:'cpc'}})
+  const href = contextualInquiryHref('/contact/',ref)
+  assert.match(href,/utm_source=google/)
+  assert.match(href,/utm_medium=cpc/)
+  assert.doesNotMatch(href,/style=|sport=|quantity|120|home-kit/)
+})
+
+test('a public gallery style survives an untouched mockup and is removed after a product change',()=>{
+ const gallery=contextFromPage('/free-mockup/','?style=storm-court-basketball-set')
+ assert.equal(questionContext([{...quote,product:''}],gallery).style,'storm-court-basketball-set')
+ assert.equal(questionContext([quote],gallery).style,'')
+ assert.equal(questionContext([{...quote,product:'Other'}],gallery).style,'')
+})

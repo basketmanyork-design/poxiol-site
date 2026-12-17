@@ -7,13 +7,16 @@ const named = (line: ProductLine) => Boolean(line.product.trim() && line.product
 // the contact catalogue and discard the previous sport/style on a change.
 export function questionContext(products: ProductLine[], entry: Partial<InquiryContext>) {
   const product = products.find(named)?.product ?? ''
-  const unchanged = Boolean(product && product === entry.product)
+  const styleOnly = !entry.product && Boolean(entry.style) && products.every(line => !line.product.trim())
+  const unchanged = styleOnly || Boolean(product && product === entry.product)
   const query = new URLSearchParams({
     source: entry.source || '', product,
     sport: unchanged ? entry.sport || '' : '',
     style: unchanged ? entry.style || '' : '',
   })
-  return contextFromPage('/contact/', query.toString())
+  const current = contextFromPage('/contact/', query.toString())
+  // Only the existing, filtered on-site campaign fields can follow this handoff.
+  return entry.adsAttribution ? {...current, adsAttribution: entry.adsAttribution} : current
 }
 
 export type ListOptions = {includeReferences?:boolean; includeBulk?:boolean}
@@ -37,6 +40,10 @@ export function questionList(products: ProductLine[], options: ListOptions = {})
       bulk && 'Estimated bulk ' + bulk,
     ].filter(Boolean).join(' · ')
   }).join('\n')
+}
+
+export function hasInvalidEstimate(products: ProductLine[]) {
+  return products.some(line => named(line) && line.bulk?.quantity && !count(line.bulk))
 }
 
 export function sampleRequirementsLink(products: ProductLine[], options: ListOptions = {}) {

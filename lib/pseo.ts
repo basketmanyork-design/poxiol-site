@@ -78,7 +78,7 @@ export const pseoPages: PSEOPage[] = [
           href: "/guides/basketball-uniform-size-guide/"
         },
         {
-          label: "Inspect a reversible uniform sample",
+          label: "See how to check a reversible jersey",
           href: "/products/basketball-uniforms/#buyer-evidence"
         }
       ],

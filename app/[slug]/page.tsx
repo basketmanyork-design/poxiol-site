@@ -243,7 +243,7 @@ export default async function PSEOPage({ params }: Props) {
             <div className="flex flex-col items-center justify-center space-y-6 pt-10">
               <h2 className="text-center text-3xl font-black uppercase tracking-tight text-white">{guide?.prompt ?? page.finalCtaHeading ?? "Ready to Start Your Project?"}</h2>
               <div className="flex flex-col space-y-4 sm:flex-row sm:space-x-4 sm:space-y-0">
-                <PrimaryButton href={guideHref ?? page.primaryCta?.href}>{guide?.action ?? page.primaryCta?.label ?? (page.publisher ? "Contact POXIOL" : "Contact Our Experts")}</PrimaryButton>
+                <PrimaryButton href={guideHref ?? page.primaryCta?.href ?? "/contact/#contact-form"}>{guide?.action ?? page.primaryCta?.label ?? (page.publisher ? "Contact POXIOL" : "Contact Our Experts")}</PrimaryButton>
                 <Link 
                   href={guide ? contextualInquiryHref("/free-mockup/", { source: `/${page.slug}/`, product: guide.product }) : "/free-mockup/"}
                   className="flex h-[60px] items-center justify-center rounded-full border border-white/20 bg-white/5 px-10 text-base font-black uppercase transition hover:bg-white/10"

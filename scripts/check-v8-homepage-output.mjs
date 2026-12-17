@@ -49,5 +49,5 @@ for (const planner of ['soccer','label']) {
   assert.equal(buyers.split('href="/get-quote/?source=%2F&amp;planner='+planner+'#kit-planner"').length-1,1,planner+' planning shortcut')
 }
 assert.equal((buyers.match(/href="\/\?buyerRole=[^"]+#contact"/g)||[]).length,2)
-assert.match(body.split('id="delivery-group"')[1].split('id="delivery-date"')[0],/href="\/contact\/\?source=%2F#contact-form" target="_blank" rel="noopener"/)
+assert.match(body.split('id="delivery-group"')[1].split('id="delivery-date"')[0],/href="\/contact\/\?source=%2F#contact-form" target="_blank" rel="noopener noreferrer"/)
 console.log('POXIOL homepage V6 order, assets, product selection and inquiry checks passed.')

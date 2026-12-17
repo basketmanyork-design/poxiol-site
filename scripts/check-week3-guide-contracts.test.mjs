@@ -58,7 +58,12 @@ for (const [slug, title, product, supporting, markers] of goals) {
     const html = readFileSync(path.join(root, 'out', 'resources', slug, 'index.html'), 'utf8')
     const visible = pageContentHtml(html)
     const text = clean(visible)
-    for (const href of destinations) assert.ok(visible.includes('href="' + href + '"'), 'missing ' + href)
+    for (const href of destinations) {
+      const contextual = slug === 'custom-soccer-kits-wholesale-guide' && ['/get-quote/','/free-mockup/'].includes(href)
+      const suffix = href === '/get-quote/' ? '#quote-form' : '#free-mockup-form'
+      const target = contextual ? href + '?product=Soccer+Uniforms&amp;sport=Soccer&amp;source=%2Fresources%2Fcustom-soccer-kits-wholesale-guide%2F' + suffix : href
+      assert.ok(visible.includes('href="' + target + '"'), 'missing ' + target)
+    }
     for (const marker of markers) assert.ok(text.toLowerCase().includes(marker))
     const nodes = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].flatMap(match => JSON.parse(match[1]))
     const article = nodes.find(item=>item['@type']==='Article')

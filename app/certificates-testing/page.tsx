@@ -32,7 +32,7 @@ const documentCategories = [
     title: "Buyer requirements to share",
     items: [
       { name: "Product and destination market", status: "Include in your brief" },
-      { name: "Retailer or club test specifications", status: "Attach if requested" },
+      { name: "Retailer or club test specifications", status: "Share the method and revision" },
       { name: "Custom packaging and label artwork", status: "Share if applicable" },
     ],
   },

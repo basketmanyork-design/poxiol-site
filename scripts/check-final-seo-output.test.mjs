@@ -511,7 +511,7 @@ test('the roster proof can be discovered, and the existing fabric reference stay
   }
   const proof = readRouteHtml(logo)
   assert.match(proof, /<h1[^>]*>Logo, Name &amp; Number Customization<\/h1>/)
-  for (const route of ['/free-mockup/', '/blog/custom-team-uniform-roster-checklist/', '/guides/sublimation-printing-guide/']) {
+  for (const route of ['/free-mockup/?source=%2Fcustomization%2Flogo-name-number%2F#free-mockup-form', '/blog/custom-team-uniform-roster-checklist/', '/guides/sublimation-printing-guide/']) {
     assert.ok(proof.includes('href="' + route + '"'), route)
   }
   const crumbs = flattenSchemaNodes(readRouteSchemas(logo)).find(item => item['@type'] === 'BreadcrumbList')
