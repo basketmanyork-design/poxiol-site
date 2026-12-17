@@ -87,7 +87,16 @@ if (!outputMode) {
     const others = pseoPages.filter(({slug}) => slug !== expected.slug)
     assert.equal(others.length, 25)
     for (const page of others) {
-      assert.equal(page.decisionSections, undefined, page.slug)
+      const kitSteps: Record<string,string[]> = {
+        'soccer-jersey-buying-guide': ['Compare fabrics','Approve the fit','Check the quote'],
+        'soccer-teamwear-supplier-usa': ['First order','Late additions','Delivery by team'],
+        'soccer-teamwear-supplier-uk': ['First fixture','Sponsor changes','Mid-season orders'],
+        'soccer-jersey-supplier-australia': ['Fit and fabric','Late registrations','Club delivery'],
+      }
+      assert.deepEqual(page.decisionSections?.map(s => s.heading), kitSteps[page.slug], page.slug)
+      for (const section of page.decisionSections ?? []) {
+        assert.ok(section.body.length > 25 && !/Melbourne|basketball/i.test(section.body), page.slug)
+      }
       assert.equal(page.finalCtaHeading, undefined, page.slug)
       assert.equal(page.primaryCta, undefined, page.slug)
     }
