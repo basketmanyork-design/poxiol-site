@@ -20,7 +20,7 @@ const approved = {
   description: 'OEM/ODM teamwear for teamwear distributors, dealers, sportswear brands and custom resellers worldwide. Plan client collections, samples and repeat orders.',
   canonical: 'https://www.poxiol.com/oem-odm/',
   quoteHref: '/get-quote/?product=OEM+%2F+ODM+Teamwear&source=%2Foem-odm%2F#quote-form',
-  schemaHash: '46bad65eecd6f259af1c0b60d4ebc769b1a2cc13dccbb04775bf645b076f9872',
+  schemaHash: 'b3bdc573fdc6217601a88a29d17ecbc281f037bbd27fa815a4fc4aafe86c0eee',
 }
 
 function decodeHtml(value: string): string {

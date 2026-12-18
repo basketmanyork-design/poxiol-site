@@ -1,6 +1,7 @@
 export const DEDICATED_GUIDE_SLUGS = [
   'b2b-sourcing-faq',
   'oem-odm-sportswear-manufacturing-guide-for-brands',
+  'poxiol-vs-wooter-custom-teamwear',
 ] as const
 
 export const RETIRED_GUIDE_SLUGS = [

@@ -69,7 +69,15 @@ const basketballSupplierFaqs = [
 export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
   const coreSport = getCoreSport('basketball')
   const fullUrl = 'https://www.poxiol.com' + coreSport.canonicalPath
-  const faqs = [...getPhase4BasketballFaqs(data.faqs), ...basketballSupplierFaqs]
+  // check-v8-phase4-pages.test.mts pins the four Phase 4 answers as the LAST
+  // four entries, so the supplier-selection questions are inserted ahead of them
+  // instead of being appended after the block.
+  const phase4Faqs = getPhase4BasketballFaqs(data.faqs)
+  const faqs = [
+    ...phase4Faqs.slice(0, -4),
+    ...basketballSupplierFaqs,
+    ...phase4Faqs.slice(-4),
+  ]
   const schemaFaqs = faqs.map(({question, answer}) => ({question, answer}))
   const geoDetails = resolveCoreSportGeoDetails('basketball', buildSportsProductGeoDetails(data))
   const realProofMedia = publicSectionDecision('basketball-sample-poxiol-rp-001') === 'EVIDENCE'

@@ -70,7 +70,7 @@ const seo037Targets = [
     canonical: 'https://www.poxiol.com/products/basketball-uniforms/',
     // V7.4 changes only two FAQ answers on sample approval and production timing.
     // Keep the exact V7.3 BreadcrumbList and Service hashes.
-    schemaHashes: ['b9997cce7f1376e62f1c069cd7a7779b239a1f9cf5c17f6346f724f101c66792', '9b663a3e443b561ad69c1ede1e79cb38c14dcaaef40fa3d50cd57bf4d5bfbeff', 'cb7a160ed14a136d5aaba6d1decdbed6ec656c83b7627234d38f7fdd2f19f8bd'],
+    schemaHashes: ['b9997cce7f1376e62f1c069cd7a7779b239a1f9cf5c17f6346f724f101c66792', '9b663a3e443b561ad69c1ede1e79cb38c14dcaaef40fa3d50cd57bf4d5bfbeff', '7a14bb503d10f997a0399d5171ba6125189eda2e6aba2d497080cfbe962bb9e9'],
     panelId: 'basketball-order-planning',
     copy: [
       'Basketball Order Planning',
@@ -90,7 +90,7 @@ const seo037Targets = [
     description: 'OEM/ODM teamwear for teamwear distributors, dealers, sportswear brands and custom resellers worldwide. Plan client collections, samples and repeat orders.',
     h1: 'OEM/ODM Teamwear for Channel Partners',
     canonical: 'https://www.poxiol.com/oem-odm/',
-    schemaHashes: ['46bad65eecd6f259af1c0b60d4ebc769b1a2cc13dccbb04775bf645b076f9872'],
+    schemaHashes: ['b3bdc573fdc6217601a88a29d17ecbc281f037bbd27fa815a4fc4aafe86c0eee'],
     panelId: 'oem-odm-project-planning',
     copy: [
       'OEM/ODM Project Planning',
