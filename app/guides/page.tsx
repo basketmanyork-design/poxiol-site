@@ -30,6 +30,14 @@ export default async function GuidesPage() {
         <div className="mx-auto max-w-7xl">
           <SectionHeading eyebrow="Knowledge Base" title="Professional Buying Guides" subtitle="Explore our comprehensive teamwear manufacturing and buying guides to help you make informed decisions." dark center level="h1" />
           <div className="mt-20 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {/* Hand-built comparison guide: it is a route, not a CMS article, so it is
+                declared here instead of arriving through getArticles(). */}
+            <Link href="/guides/poxiol-vs-wooter-custom-teamwear/" className="group rounded-3xl border border-lime-400/30 bg-white/5 p-8 transition hover:border-lime-400/60">
+              <div className="text-[10px] font-black uppercase tracking-widest text-lime-400">Supplier comparison</div>
+              <h2 className="mt-4 text-2xl font-black uppercase tracking-tight text-white transition group-hover:text-lime-400">POXIOL vs Wooter: two custom teamwear routes</h2>
+              <p className="mt-4 line-clamp-2 text-sm text-neutral-400 leading-relaxed">A self-serve model with published prices and one-piece minimums, compared with a specification-led OEM/ODM route, on the ten dimensions that decide what actually arrives.</p>
+              <div className="mt-8 flex items-center text-xs font-black uppercase tracking-widest text-white/40 group-hover:text-white">Read Guide <span className="ml-2 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span></div>
+            </Link>
             {guides.map((guide) => (
               <Link key={guide.slug} href={`/guides/${guide.slug}/`} className="group rounded-3xl border border-white/10 bg-white/5 p-8 transition hover:border-lime-400/30">
                 <div className="text-[10px] font-black uppercase tracking-widest text-lime-400">{guide.eyebrow}</div>

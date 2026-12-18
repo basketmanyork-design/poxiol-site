@@ -49,10 +49,27 @@ const heroQuoteCta = {
   description: PHASE4_BASKETBALL.primaryCta.description,
 } satisfies V8Cta
 
+// Local supplier-selection questions. Kept in this file so the page's schema and
+// visible FAQ list stay generated from one array.
+const basketballSupplierFaqs = [
+  {
+    id: 'basketball-supplier-comparison-v8',
+    question: 'How do I compare basketball uniform suppliers?',
+    answer: 'Compare them on the same six points: whether they publish a unit price or build to a specification, what a sample actually proves, whether the fabric is stated with a measuring basis, how the roster of sizes, names and numbers is handled, what the reorder reuses, and what the quality check records. A supplier that answers all six in writing can be compared with another. One that answers three cannot.',
+    pageIds: ['basketball'] as const,
+  },
+  {
+    id: 'basketball-repeat-batch-v8',
+    question: 'Can a second batch match the first exactly?',
+    answer: 'It can match as closely as the approved reference allows. Colour, fabric and construction repeat reliably when the approved sample is kept sealed, the specification is recorded, and the same artwork is resupplied. Without a sealed reference the second batch is a new interpretation of a description, and small differences in print colour and hand feel are normal rather than a defect.',
+    pageIds: ['basketball'] as const,
+  },
+]
+
 export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
   const coreSport = getCoreSport('basketball')
   const fullUrl = 'https://www.poxiol.com' + coreSport.canonicalPath
-  const faqs = getPhase4BasketballFaqs(data.faqs)
+  const faqs = [...getPhase4BasketballFaqs(data.faqs), ...basketballSupplierFaqs]
   const schemaFaqs = faqs.map(({question, answer}) => ({question, answer}))
   const geoDetails = resolveCoreSportGeoDetails('basketball', buildSportsProductGeoDetails(data))
   const realProofMedia = publicSectionDecision('basketball-sample-poxiol-rp-001') === 'EVIDENCE'
@@ -189,6 +206,87 @@ export function BasketballV8LandingPage({data}: {data: SportsPageData}) {
         title="Review Manufacturing, Quality Control and Sample Approval"
         description="Continue to the dedicated process pages before sending the final project requirements."
       />
+
+      <section className="bg-neutral-950 px-5 py-20 text-white md:px-10 xl:px-20" aria-labelledby="basketball-supplier-comparison-title">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-sm font-black uppercase tracking-[0.2em] text-[#B6FF00]">Supplier Selection</p>
+          <h2 id="basketball-supplier-comparison-title" className="mt-4 text-3xl font-black uppercase tracking-tight md:text-4xl">
+            How to compare basketball uniform suppliers
+          </h2>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-300">
+            Most quotations are not comparable, because each supplier answers a different set of questions. The six below are the ones that decide whether two offers describe the same garment.
+          </p>
+          <div className="mt-10 overflow-x-auto rounded-3xl border border-white/10 bg-white/[0.03]">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-white/10 bg-white/[0.04]">
+                  <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#B6FF00]">Dimension</th>
+                  <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#B6FF00]">What to ask</th>
+                  <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#B6FF00]">What a weak answer looks like</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10 text-neutral-300">
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white whitespace-nowrap">Pricing basis</td>
+                  <td className="px-6 py-5">Is the price a published unit rate, or is it built from the specification, quantity and decoration for this project?</td>
+                  <td className="px-6 py-5">One number with no statement of what it covers, or what would change it.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white whitespace-nowrap">What the sample proves</td>
+                  <td className="px-6 py-5">Whether the sample is the actual fabric, print and construction of the bulk order, or a representative garment built separately.</td>
+                  <td className="px-6 py-5">A photograph described as a sample, or a sample offered only after the order is placed.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white whitespace-nowrap">Fabric specification</td>
+                  <td className="px-6 py-5">Is the fabric named with construction and a measuring basis, and can a card be sent before the order?</td>
+                  <td className="px-6 py-5">A trade name alone, or a specification that changes when you ask what it is measured on.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white whitespace-nowrap">Roster handling</td>
+                  <td className="px-6 py-5">Who reconciles sizes, names and numbers against the roster, and when is that reconciliation signed off?</td>
+                  <td className="px-6 py-5">A size list accepted as final without any cross-check against the roster.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white whitespace-nowrap">Reorder continuity</td>
+                  <td className="px-6 py-5">What is kept from this order, and what will be reused as-is next season?</td>
+                  <td className="px-6 py-5">&ldquo;Send us the design again&rdquo; — which means nothing is kept.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white whitespace-nowrap">Quality records</td>
+                  <td className="px-6 py-5">Are the inspection criteria written down before production, and is the result recorded per batch?</td>
+                  <td className="px-6 py-5">A general promise of quality control with no criteria and no record.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-neutral-900 px-5 py-20 text-white md:px-10 xl:px-20" aria-labelledby="basketball-buying-mistakes-title">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-sm font-black uppercase tracking-[0.2em] text-[#B6FF00]">Buying Mistakes</p>
+          <h2 id="basketball-buying-mistakes-title" className="mt-4 text-3xl font-black uppercase tracking-tight md:text-4xl">
+            Basketball uniform buying mistakes
+          </h2>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-neutral-300">
+            Five mistakes account for most of the disputes in this category. None of them is a manufacturing fault, and all of them are decided before the first cut.
+          </p>
+          <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              { title: "Approving a size chart that is not a fit", body: "A measurement table is not a fit. Two garments can match every number in a chart and still feel different on a player, because the numbers describe the body rather than how the cloth hangs. Approve fit on a worn sample." },
+              { title: "Sending the roster after the artwork is locked", body: "Names and numbers are printed, not embroidered on afterwards. A roster that arrives late forces either a reprint or a colour-matched patch, and both are visible on a finished jersey." },
+              { title: "Treating reversible as two prints of the same design", body: "A reversible jersey carries two playable sides. Contrast, show-through on the lighter side and number placement have to be judged with both sides printed, not one side plus a promise." },
+              { title: "Buying on unit price alone", body: "A lower unit price with an unspecified fabric and no written inspection criteria is not a cheaper order. It is an order where the difference will appear after delivery, when nothing can be corrected." },
+              { title: "No recorded approval", body: "An approval given in a chat message is not an approval that can be checked six months later. What was approved, on which piece, and on what date is the record that makes the next order repeatable." },
+            ].map((item) => (
+              <li key={item.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-7">
+                <h3 className="text-lg font-black text-white">{item.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-neutral-300">{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <FAQSection faqs={faqs} schema={false} title="Custom Basketball Uniform Questions" />
 

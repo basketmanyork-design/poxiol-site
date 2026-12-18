@@ -72,6 +72,9 @@ const oemFaqs = [
   { question: 'Can a brand start with one style instead of a full collection?', answer: 'Yes. The starting scope is agreed per project. A single style is reviewed the same way a collection is: specification, mockup, and whether a physical sample is required before production is scheduled.' },
   { question: 'Who owns the artwork and the marks on a garment?', answer: 'The buyer supplies artwork it owns or is authorised to use. League marks, club crests and third-party brand marks have to be authorised by the buyer, and POXIOL does not produce protected marks without that authorisation.' },
   { question: 'How are repeat orders handled?', answer: 'Approved specifications, size breakdowns and production records are kept for the account. What is reused as-is and what has to be re-approved is stated for each batch rather than assumed.' },
+  { question: 'Who owns the design in an ODM project?', answer: 'The buyer owns the branding it supplies: names, marks, colours and the identity applied to the garment. The style, pattern and construction developed by POXIOL on the basis of an existing range remain part of that range. What a buyer may take to another supplier, and what stays with the range it came from, is written into the agreement before development starts rather than settled afterwards.' },
+  { question: 'Can a pattern be moved to another factory?', answer: 'That depends on where the pattern came from, and it is decided at the start of the project rather than at the end. A pattern the buyer supplied, or one developed from the buyer\'s own measurements and paid for as development, is the buyer\'s to reuse. A pattern adapted from a POXIOL range is not transferred as a standalone asset. Putting this in writing before development begins is what prevents the argument later.' },
+  { question: 'Does a small ODM change make the project OEM?', answer: 'No. Changing a colour, a collar or one panel on an existing style is still ODM, because the specification is being developed from a reference rather than supplied by the buyer. It becomes OEM when the buyer supplies the specification itself: the cut, the construction, the materials and the measurements, complete enough that the factory is building to an instruction instead of interpreting one.' },
 ]
 
 const oemServiceSchema = {
@@ -247,6 +250,120 @@ export default async function OEMPage() {
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Ownership matrix */}
+      <section className="border-b border-white/5 bg-neutral-950 px-5 py-24 md:px-10 md:py-32 xl:px-20">
+        <div className="mx-auto max-w-5xl">
+          <SectionHeading eyebrow="Ownership and Responsibility" title="OEM vs ODM: who owns what" dark center />
+          <p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-8 text-neutral-400">
+            The starting point decides who does the work. This table covers the part buyers usually discover late: who owns the outcome when something has to change.
+          </p>
+          <div className="mt-14 overflow-x-auto rounded-3xl border border-white/10 bg-white/5">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-white/10 bg-white/5">
+                  <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-lime-400">Question</th>
+                  <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-lime-400">OEM</th>
+                  <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-lime-400">ODM</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10 text-neutral-400">
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white">Who supplies the design</td>
+                  <td className="px-6 py-5">The buyer. Artwork, tech pack and colour direction arrive as a specification the factory works to.</td>
+                  <td className="px-6 py-5">POXIOL develops the design direction from a reference style and the buyer&rsquo;s market, then applies buyer branding.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white">Who owns the pattern</td>
+                  <td className="px-6 py-5">The buyer&rsquo;s pattern if one is supplied; otherwise it is developed to the buyer&rsquo;s measurements and stays tied to that buyer&rsquo;s specification.</td>
+                  <td className="px-6 py-5">The pattern is developed by POXIOL on the basis of an existing style. What the buyer may take elsewhere is stated in writing before development starts.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white">Who decides whether a sample is needed</td>
+                  <td className="px-6 py-5">Both sides. A buyer-supplied specification usually needs a sample to confirm interpretation, not to invent the garment.</td>
+                  <td className="px-6 py-5">The sample is the normal next step, because the design is being created and there is nothing to interpret yet.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white">Who carries revision rounds</td>
+                  <td className="px-6 py-5">Revisions follow the buyer&rsquo;s change requests. A change to the supplied specification is a new instruction, and its effect on cost and schedule is quoted rather than absorbed silently.</td>
+                  <td className="px-6 py-5">Development revisions belong to the development stage. How many rounds are included is agreed before the first sample, not negotiated after it.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white">Who decides the fit</td>
+                  <td className="px-6 py-5">The buyer, through the size chart and the fit notes it supplies. The factory&rsquo;s job is to hit them.</td>
+                  <td className="px-6 py-5">POXIOL proposes a fit block; the buyer approves it. Approval is what converts a proposal into a specification.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white">How brand presentation is handled</td>
+                  <td className="px-6 py-5">Labels, hangtags, packaging and mark placement are applied to the buyer&rsquo;s instruction, using artwork the buyer is authorised to use.</td>
+                  <td className="px-6 py-5">The same, with one addition: the range itself carries the buyer&rsquo;s identity, so naming and collection structure are agreed during development.</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="px-6 py-5 font-bold text-white">What a reorder reuses</td>
+                  <td className="px-6 py-5">The approved specification and the pattern built from it, provided the buyer resupplies the same artwork and materials.</td>
+                  <td className="px-6 py-5">The approved style revision, which is why the revision has to be recorded rather than remembered.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Failure modes */}
+      <section className="border-b border-white/5 px-5 py-24 md:px-10 md:py-32 xl:px-20">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading eyebrow="Risk Review" title="What goes wrong in OEM and ODM projects" dark center />
+          <p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-8 text-neutral-400">
+            These are not supplier failures in most cases. They are points where the two sides assumed different things and nobody wrote the difference down.
+          </p>
+          <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              { title: "The tech pack is treated as complete when it is not", body: "A pack that names a fabric without a construction, or a colour without a reference, is a direction rather than a specification. The factory fills the gaps with its own defaults, and the gaps are exactly where the approval later breaks." },
+              { title: "ODM scope is agreed verbally", body: "Development work has no unit price to anchor it. If the number of concepts, the number of revision rounds and the point at which development ends are not written down, both sides end up measuring progress against a different finish line." },
+              { title: "Sample approval does not cover colour", body: "A sample approved for fit and construction is often shipped before the print colour is signed off. Approve both, on the same piece, before bulk is cut." },
+              { title: "Change requests arrive without a date", body: "A change is cheap before material is cut and expensive after. Once a change request has no date against it, the question of who pays for the rework becomes a conversation instead of a record." },
+              { title: "The reorder is placed against a description", body: "Repeat orders go wrong when the reference is a written description and the original garment is gone. A sealed reference piece from the approved batch prevents most of these." },
+              { title: "Marks are used without authorisation", body: "League logos, club crests and third-party brand marks need the buyer's authorisation. Producing them without it transfers a legal exposure to the buyer that no quality check will catch." },
+            ].map((item) => (
+              <li key={item.title} className="rounded-2xl border border-white/10 bg-white/5 p-7">
+                <h3 className="text-lg font-black text-white">{item.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-neutral-400">{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Commercial structure */}
+      <section className="border-b border-white/5 bg-neutral-900 px-5 py-24 md:px-10 md:py-32 xl:px-20">
+        <div className="mx-auto max-w-4xl">
+          <SectionHeading eyebrow="Commercial Structure" title="How the cost of an OEM/ODM project splits" dark center />
+          <p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-8 text-neutral-400">
+            Two different things are being bought, and mixing them in one number is what makes quotations hard to compare. The split below is the structure; the figures belong in your own quotation.
+          </p>
+          <div className="mt-14 grid gap-6 md:grid-cols-2">
+            {[
+              { label: "One-time development", items: ["Pattern development and grading", "Mockup and artwork preparation", "Sample construction and shipping", "Development revision rounds"] },
+              { label: "Volume production", items: ["Material and trim consumption", "Cutting, sewing and finishing", "Printing and embellishment", "Labels, packaging and outbound handling"] },
+            ].map((group) => (
+              <div key={group.label} className="rounded-2xl border border-white/10 bg-white/5 p-8">
+                <h3 className="text-xl font-black uppercase tracking-tight text-lime-400">{group.label}</h3>
+                <ul className="mt-6 space-y-3">
+                  {group.items.map((item) => (
+                    <li key={item} className="flex items-start gap-3 text-sm leading-6 text-neutral-300">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-400"></span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mt-10 text-sm leading-7 text-neutral-500">
+            Ask for the two parts separately. A quotation that folds development into a unit price cannot be compared with one that does not, and it hides what a reorder should actually cost. Quantity structure, included revision rounds and production scheduling are confirmed against the project brief rather than published here as fixed figures.
+          </p>
         </div>
       </section>
 

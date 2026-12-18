@@ -54,6 +54,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/resources/",
     "/projects/",
     "/blog/",
+    // Guide hub. It was reachable only by internal links, which left the guide set
+    // without a sitemap entry pointing at its own index.
+    "/guides/",
     "/faq/",
     "/fabric-guide/",
     "/printing-guide/",
@@ -67,6 +70,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter(({policy}) => publicSectionDecision(policy) !== "WITHHELD")
       .map(({route}) => route),
     ...DEDICATED_GUIDE_SLUGS.map((slug) => `/guides/${slug}/`),
+    // Hand-built guide route; not a CMS article, so it is listed explicitly.
+    "/guides/poxiol-vs-wooter-custom-teamwear/",
     ...publicLegalPolicyRoutes(),
   ].map((route) => ({
     url: `${baseUrl}${route || "/"}`,

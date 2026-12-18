@@ -148,6 +148,20 @@ const PROCUREMENT_REVIEW_ROUTES = new Set([
   '/get-quote/',
 ])
 
+// 2026-12-18: depth pass driven by Search Console positions 8-35 with zero clicks.
+// /fabric-guide/ gained four questions, a season-behaviour table and six onward links;
+// /oem-odm/ gained the ownership matrix, failure modes and the cost split;
+// /products/basketball-uniforms/ gained the supplier-comparison layer; and the
+// POXIOL-vs-Wooter comparison page was published, which is why the hub changed too.
+const P2_DEPTH_RELEASE = new Date('2026-12-18T00:00:00.000Z')
+const P2_DEPTH_ROUTES = new Set([
+  '/fabric-guide/',
+  '/oem-odm/',
+  '/products/basketball-uniforms/',
+  '/guides/poxiol-vs-wooter-custom-teamwear/',
+  '/guides/',
+])
+
 function normalizeRoute(route: string): string {
   if (!route || route === '/') return '/'
   return `/${route.replace(/^\/+|\/+$/g, '')}/`
@@ -156,6 +170,7 @@ function normalizeRoute(route: string): string {
 export function getRouteLastModified(route: string, sourceLastModified = BASELINE_LAST_MODIFIED): Date {
   const normalized = normalizeRoute(route)
   const releases = [BASELINE_LAST_MODIFIED.getTime(), sourceLastModified.getTime()]
+  if (P2_DEPTH_ROUTES.has(normalized)) releases.push(P2_DEPTH_RELEASE.getTime())
   if (PROCUREMENT_REVIEW_ROUTES.has(normalized)) releases.push(Date.parse('2026-12-17T00:00:00.000Z'))
   if (BUYER_REVIEW_ROUTES.has(normalized) || INDEX_REPAIR_ROUTES.has(normalized) || normalized === '/products/soccer-jerseys/') releases.push(Date.parse('2026-12-16T00:00:00.000Z'))
   if (ORDER_EXAMPLE_ROUTES.has(normalized)) releases.push(ORDER_EXAMPLES_RELEASE.getTime())
