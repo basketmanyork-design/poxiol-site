@@ -122,7 +122,7 @@ export const CORE_SPORTS: readonly CoreSportDefinition[] = [
     hero: {
       eyebrow: 'Custom Soccer Jerseys',
       title: 'Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs',
-      description: 'Clubs, distributors, brands and custom resellers can order shirts, two-piece sets or a full football kit with socks. List goalkeeper colours and quantities separately.',
+      description: 'Order custom soccer jerseys on their own, with shorts, or as complete kits with socks. Distributors, brands, custom resellers and clubs can share their size breakdown, artwork and delivery destination, along with any private-label requirements. List goalkeeper kits separately so they can be reviewed alongside the outfield kits.',
       primaryCtaId: 'get-quote',
       secondaryCtaId: 'request-sample',
     },

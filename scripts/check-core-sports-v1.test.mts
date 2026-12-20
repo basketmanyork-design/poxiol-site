@@ -71,12 +71,12 @@ const kitText = JSON.stringify(soccer.productCards).toLowerCase()
 for (const term of ['shirt only', 'shirt and shorts', 'custom socks', 'goalkeeper', 'quantities', 'youth and adult', 'authorised']) {
   assert.ok(kitText.includes(term), 'Missing football kit option ' + term)
 }
-assert.match(soccer.hero.description, /football kit/i)
+assert.match(soccer.hero.description, /complete kits with socks/i)
 assert.match(soccer.faqs.find(item => item.id === 'soccer-reorder-faq')!.answer, /mid-season.*previous design.*sizes.*quantities.*fabric/i)
 assert.equal(soccer.seoTitle, 'Soccer Jersey Supplier & Wholesale Soccer Kits | POXIOL')
 assert.equal(soccer.seoDescription, 'Wholesale soccer kits for distributors, brands and custom resellers. Choose custom shirts and goalkeeper kits, then compare printing and sample costs.')
 assert.equal(soccer.hero.title, 'Custom Soccer Jerseys, Kits and Uniforms for Wholesale Programs')
-assert.equal(soccer.hero.description, 'Clubs, distributors, brands and custom resellers can order shirts, two-piece sets or a full football kit with socks. List goalkeeper colours and quantities separately.')
+assert.equal(soccer.hero.description, 'Order custom soccer jerseys on their own, with shorts, or as complete kits with socks. Distributors, brands, custom resellers and clubs can share their size breakdown, artwork and delivery destination, along with any private-label requirements. List goalkeeper kits separately so they can be reviewed alongside the outfield kits.')
 assert.equal(soccer.productSummaryTitle, 'Custom Soccer Jerseys and Full Kits for Wholesale Programs')
 assert.deepEqual(soccer.secondaryKeywords, [
   'soccer jersey',

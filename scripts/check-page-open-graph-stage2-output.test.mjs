@@ -122,7 +122,7 @@ function beforeTrainingPurchasingUpdate(html) {
 
 test("V7.5 core uniform specifications and FAQs retain inquiry links and schema counts", async () => {
   const pages = [
-    ["/products/soccer-jerseys/", "fe0d889b813605ca1dd818b99f0b93b5cdf1b9110c2637150d19bdf8c5b8f644", "cd978b6c00f7f0321a65c77f3d000f120ddfaa8362c53c29c4ae81a6c9decfff", "8799ede7ce9d9af22193d5678fcf96bb334aa24dc848a9bd899895ce7beb4216"],
+    ["/products/soccer-jerseys/", "fe0d889b813605ca1dd818b99f0b93b5cdf1b9110c2637150d19bdf8c5b8f644", "cd978b6c00f7f0321a65c77f3d000f120ddfaa8362c53c29c4ae81a6c9decfff", "317bc74053be5781f337d8ced09cf323801e88c6059f8666dae4da49952b4ed0"],
     ["/products/basketball-uniforms/", "a26154b85d86551b5d64014a1381ef1fbb7a6aaab50ef5706bdd15bfb3fe1aeb", "273566f2599a1384314fbb478162e01e08cb446b14a60243ba761e44034fe76d", "732e57de30a37cc5d3e21180b6ea20a8b08bbb825d946d981a378b324ea13378"],
     ["/custom-baseball-softball-uniforms/", "8c41893317a171d6fcc92aea3cf0dafdb60d6f19cc4aa3ea0c6144c8b74920c5", "d9851a28f1140c159d8ae248f72f082d962a3c82177f7e3dfef5b9db27c263c7", "3d824868da4d01cf1c28d67b5f8a5afa0053c1c2d69387ab8fd5888859418dbd"],
   ];

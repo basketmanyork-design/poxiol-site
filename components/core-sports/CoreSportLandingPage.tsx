@@ -76,10 +76,13 @@ export function CoreSportLandingPage({sportId}: {sportId: Exclude<CoreSportId, '
         secondary={sport.secondaryCta}
       >
         {sportId === 'soccer' && (
-          <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-bold">
-            <a href="#club-kit-reference-title" className="inline-flex min-h-11 items-center text-[#B6FF00] underline underline-offset-4 hover:text-white">Explore kit details</a>
-            <InquiryLink href="/free-mockup/" data-analytics-location="hero" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[#B6FF00]">Get a free mockup</InquiryLink>
-          </div>
+          <>
+            <p className="mt-3 text-sm leading-6 text-neutral-300">Tell us whether you need jerseys only or full kits, and flag any private-label requirements in your brief.</p>
+            <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-bold">
+              <a href="#club-kit-reference-title" className="inline-flex min-h-11 items-center text-[#B6FF00] underline underline-offset-4 hover:text-white">Explore kit details</a>
+              <InquiryLink href="/free-mockup/" data-analytics-location="hero" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[#B6FF00]">Get a free mockup</InquiryLink>
+            </div>
+          </>
         )}
       </V8Hero>
 
