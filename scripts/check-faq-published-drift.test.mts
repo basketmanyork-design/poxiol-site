@@ -62,7 +62,7 @@ test('FAQ output keeps one visible and schema entry per normalized buyer questio
   const entities = schemas[0].mainEntity
   assert.ok(Array.isArray(entities), 'FAQPage mainEntity must be an array')
   if ((process.env.NEXT_PUBLIC_CONTENT_SOURCE || 'sanity') === 'sanity') {
-    assert.equal(entities.length, 51, 'Published FAQPage must contain exactly 51 approved unique questions')
+    assert.equal(entities.length, 71, 'Published FAQPage must contain exactly 71 approved unique questions')
   } else {
     assert.ok(entities.length > 0, 'FAQPage must not be empty in legacy or preview mode')
   }
