@@ -45,6 +45,10 @@ test('mature sports retain canonical pages and other sports require project revi
   assert.equal(getSportCategory('rugby')?.contentStage, 'deep-page')
   assert.equal(getSportCategory('cricket')?.href, '/products/cricket-uniforms/')
   assert.equal(getSportCategory('cricket')?.contentStage, 'deep-page')
+  // Track & Field has its own landing page, so the menu and the discovery card
+  // reach it directly instead of routing buyers through the Products hub anchor.
+  assert.equal(getSportCategory('track-field')?.href, '/products/running-track-uniforms/')
+  assert.equal(getSportCategory('track-field')?.contentStage, 'deep-page')
   assert.equal(getSportCategory('tennis')?.contentStage, 'project-review')
 })
 
@@ -81,7 +85,7 @@ test('the Products menu exposes the complete dual-dimension taxonomy', () => {
   assert.deepEqual(products?.groups?.[1]?.items.map((item) => item.href), [
     '/products/soccer-jerseys/',
     '/products/basketball-uniforms/',
-    '/products/#sport-track-field',
+    '/products/running-track-uniforms/',
     '/products/#sport-badminton',
     '/products/#sport-volleyball',
     '/custom-baseball-softball-uniforms/',

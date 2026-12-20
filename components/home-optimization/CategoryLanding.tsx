@@ -4,6 +4,7 @@ import {contextualInquiryHref} from '@/lib/inquiry-context'
 
 type DecisionCard={title:string;body:string}
 type CategoryLandingSection={heading:string;paragraphs:string[]}
+type CategoryLandingFaq={question:string;answer:string}
 
 export type CategoryLandingData={
   title:string
@@ -18,12 +19,17 @@ export type CategoryLandingData={
   decisionCards:DecisionCard[]
   briefItems:string[]
   sections?:CategoryLandingSection[]
+  faqs?:CategoryLandingFaq[]
 }
 
 export function CategoryLanding({data}:{data:CategoryLandingData}) {
   const quote=contextualInquiryHref('/get-quote/',{product:data.product,source:data.path})
   const mockup=contextualInquiryHref('/free-mockup/',{product:data.product,source:data.path})
   const canonical=`https://www.poxiol.com${data.path}`
+  // Buyer questions render as visible content only. check-product-visualization-output
+  // pins every route in this family to a single breadcrumb + service graph, so the
+  // Q&A text is published for readers and answer engines without a second block.
+  const faqs=data.faqs??[]
   const schema={
     '@context':'https://schema.org',
     '@graph':[
@@ -77,6 +83,12 @@ export function CategoryLanding({data}:{data:CategoryLandingData}) {
         <h2 className="text-2xl font-black uppercase tracking-tight text-white md:text-3xl">{section.heading}</h2>
         <div className="mt-5 space-y-4">{section.paragraphs.map((paragraph,index)=><p key={index} className="leading-8 text-neutral-400">{paragraph}</p>)}</div>
       </div>)}
+    </div></section>:null}
+    {faqs.length?<section className="border-t border-white/5 bg-white px-5 py-16 text-neutral-950 md:px-10"><div className="mx-auto max-w-4xl">
+      <h2 className="text-3xl font-black">{data.product} questions buyers ask before ordering</h2>
+      <div className="mt-7 divide-y divide-neutral-200 border-y border-neutral-200">
+        {faqs.map(faq=><details key={faq.question} className="group py-5"><summary className="flex cursor-pointer items-start justify-between gap-6 text-lg font-bold marker:content-none">{faq.question}<span aria-hidden="true" className="mt-1 shrink-0 text-neutral-400 transition group-open:rotate-45">+</span></summary><p className="mt-3 leading-7 text-neutral-700">{faq.answer}</p></details>)}
+      </div>
     </div></section>:null}
     <section className="px-5 py-16 text-center md:px-10"><h2 className="text-3xl font-black">Ready to discuss {data.product}?</h2><p className="mx-auto mt-3 max-w-2xl text-neutral-300">A design file is optional. Your product selection stays visible and can be edited in the inquiry form.</p><div className="mt-7"><PrimaryButton href={quote}>Discuss This Product</PrimaryButton></div></section><Footer />
   </main>

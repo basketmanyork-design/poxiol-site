@@ -59,7 +59,35 @@ export default function LogoNameNumberPage() {
               <p className="mt-3 leading-7 text-neutral-300">{getApprovedClaimWording("sublimation-comparison")}</p>
               <Link href="/how-sublimation-printing-works-for-teamwear/" className={linkStyle + " mt-3 inline-block"}>How sublimation works on teamwear</Link>
             </section>
+            <section>
+              <h2 className="text-xl font-black uppercase text-[#B6FF00]">Lettering that stays legible</h2>
+              <p className="mt-3 leading-7 text-neutral-300">Legibility is decided by contrast and by finished size, not by font choice alone. A number reads from a distance when it sits on a clean ground; put the same number over a busy graphic and the outline that makes it recognisable disappears. Check each garment colour separately, because a mark approved on a light shirt is not automatically approved on a dark one.</p>
+              <p className="mt-3 leading-7 text-neutral-300">Name length matters more than name font. Test the longest surname in the roster on the smallest shirt being ordered, at the finished width you actually want, and confirm the curve across the shoulders reads the way you expect before the file leaves your desk.</p>
+            </section>
+            <section>
+              <h2 className="text-xl font-black uppercase text-[#B6FF00]">Roster columns that cause errors</h2>
+              <p className="mt-3 leading-7 text-neutral-300">Most roster corrections come from four columns: leading zeros in the number, capitalisation in the name, a size column that mixes jersey size with shorts size, and a team column left blank on a multi-team order. Keep the number column as text, use one column per garment size, and give every row a team reference so a mixed order can be sorted before printing rather than after.</p>
+              <p className="mt-3 leading-7 text-neutral-300">Spell personalisation exactly as it should appear, including accents and punctuation, and mark any row that is a spare. A spare is a real garment that also needs the right name and number, and it is the row most often copied without its name being changed.</p>
+            </section>
           </div>
+
+          <section aria-labelledby="approval-sequence" className="mt-14 rounded-3xl border border-white/15 bg-white/[0.035] p-6 md:p-10">
+            <h2 id="approval-sequence" className="text-2xl font-black">How a name and number approval usually runs</h2>
+            <div className="mt-6 grid gap-6 md:grid-cols-3">
+              <div>
+                <h3 className="text-lg font-black text-[#B6FF00]">1. Artwork and placement</h3>
+                <p className="mt-2 leading-7 text-neutral-300">Send the vector crest, sponsor files and colour references with the front and back sketch marked for chest, back, sleeve and shorts. Placement is confirmed from the wearer’s perspective so there is no left-right disagreement at printing.</p>
+              </div>
+              <div>
+                <h3 className="text-lg font-black text-[#B6FF00]">2. Mockup review</h3>
+                <p className="mt-2 leading-7 text-neutral-300">Check the mockup against the sketch rather than against memory: mark sizes, positions, colours and the two roster rows that are most likely to be wrong. What you approve here is what the roster file is checked against later.</p>
+              </div>
+              <div>
+                <h3 className="text-lg font-black text-[#B6FF00]">3. Roster sign-off</h3>
+                <p className="mt-2 leading-7 text-neutral-300">Approve the roster as a file, not as a conversation. Confirm the row count per team, that no personalisation is blank, and that any late substitution has been applied to the file itself so the approved version and the printed version are the same document.</p>
+              </div>
+            </div>
+          </section>
         </div>
       </section>
       <Footer />

@@ -90,6 +90,9 @@ assert.deepEqual(
   [
     'https://www.poxiol.com/products/soccer-jerseys/',
     'https://www.poxiol.com/products/basketball-uniforms/',
+    // Track & Field now has a landing page, so it joins the canonical list in
+    // taxonomy order instead of being listed as a project-review anchor.
+    'https://www.poxiol.com/products/running-track-uniforms/',
     'https://www.poxiol.com/custom-baseball-softball-uniforms/',
     'https://www.poxiol.com/products/rugby-uniforms/',
     'https://www.poxiol.com/products/cricket-uniforms/',
