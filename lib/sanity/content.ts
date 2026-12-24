@@ -40,6 +40,7 @@ import type {
   CmsProject,
   CmsSeo,
   CmsSiteChrome,
+  CmsSocialLink,
 } from '@/lib/cms/types'
 import type {CmsPortableTextNode} from '@/lib/cms/portableText'
 import {projectPlanningSeo, resolveProjectSeoForEvidence} from '@/lib/project-planning-seo'
@@ -129,6 +130,15 @@ type SanitySiteSettings = {
     companyAddress?: string
   }
   footer?: {copyright?: string; address?: string}
+  socialLinks?: {
+    facebook?: string
+    instagram?: string
+    linkedin?: string
+    youtube?: string
+    reddit?: string
+    tiktok?: string
+    x?: string
+  }
   globalSeo?: Seo
 }
 
@@ -753,6 +763,25 @@ function sectionsFromArticle(article: SanityArticle, fallback?: CmsArticle) {
   return fallback?.sections || []
 }
 
+const SOCIAL_LINK_LABELS: Array<[keyof NonNullable<SanitySiteSettings['socialLinks']>, string]> = [
+  ['facebook', 'Facebook'],
+  ['instagram', 'Instagram'],
+  ['linkedin', 'LinkedIn'],
+  ['youtube', 'YouTube'],
+  // Reddit is a personal user profile (/user/...), not a brand page, so it is not shown on the
+  // site footer or in Organization sameAs. The Sanity field stays; to display it again, add
+  // ['reddit', 'Reddit'] back. TikTok and X are listed and appear automatically once filled.
+  ['tiktok', 'TikTok'],
+  ['x', 'X'],
+]
+
+function mapSocialLinks(social: SanitySiteSettings['socialLinks']): CmsSocialLink[] {
+  if (!social) return []
+  return SOCIAL_LINK_LABELS
+    .map(([key, label]) => ({label, href: (social[key] || '').trim()}))
+    .filter((link) => /^https?:\/\//i.test(link.href))
+}
+
 export async function getSiteChrome(): Promise<CmsSiteChrome> {
   if (contentSource === 'legacy') return legacySiteChrome
   const [settingsResponse, navResponse, footerResponse, categoryResolution] = await Promise.all([
@@ -796,6 +825,7 @@ export async function getSiteChrome(): Promise<CmsSiteChrome> {
     footerColumns: footerColumns.map((column) => ({...column, links: filterCategoryNavigationLinks(column.links, categoryResolution)})),
     copyright: footer?.copyright || settings?.footer?.copyright || legacySiteChrome.copyright,
     address: settings?.contactInfo?.companyAddress || settings?.footer?.address || legacySiteChrome.address,
+    socialLinks: mapSocialLinks(settings?.socialLinks),
   }
 }
 

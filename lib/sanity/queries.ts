@@ -112,6 +112,15 @@ export const siteSettingsQuery = `*[_type == "siteSettings"][0]{
     copyright,
     address
   },
+  socialLinks{
+    facebook,
+    instagram,
+    linkedin,
+    youtube,
+    reddit,
+    tiktok,
+    x
+  },
   globalSeo{
     seoTitle,
     metaDescription,

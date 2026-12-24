@@ -73,6 +73,12 @@ export type CmsSiteChrome = {
   footerColumns: CmsFooterColumn[]
   copyright: string
   address?: string
+  socialLinks?: CmsSocialLink[]
+}
+
+export type CmsSocialLink = {
+  label: string
+  href: string
 }
 
 export type CmsSeo = {

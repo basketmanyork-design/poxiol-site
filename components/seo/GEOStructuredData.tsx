@@ -4,7 +4,7 @@ import { GEO_V1 } from "@/lib/geo-v1";
 const baseUrl = GEO_V1.canonicalBaseUrl;
 const brandLogoUrl = `${baseUrl}/poxiol-logo.svg`;
 
-export function OrganizationSchema() {
+export function OrganizationSchema({socialLinks}: {socialLinks?: string[]} = {}) {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -23,6 +23,7 @@ export function OrganizationSchema() {
         "url": GEO_V1.operator.url,
         "logo": brandLogoUrl,
         "brand": { "@id": GEO_V1.brand.id },
+        ...(socialLinks && socialLinks.length ? {"sameAs": socialLinks} : {}),
       },
       {
         "@type": "WebSite",

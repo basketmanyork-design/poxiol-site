@@ -23,7 +23,7 @@ export default async function HomePage() {
 
   return (
     <main className="bg-[#0A0A0A] text-white selection:bg-[#B6FF00] selection:text-black">
-      <OrganizationSchema />
+      <OrganizationSchema socialLinks={chrome.socialLinks?.map((link) => link.href)} />
       <BreadcrumbSchema items={[{name: 'Home', url: `${baseUrl}/`}]} />
       <Header />
       <HomepageOptimization publicEmail={chrome.publicEmail} whatsappHref={chrome.whatsappHref} privacyPolicyApproved={legalPolicyApproved()} copy={copy} />

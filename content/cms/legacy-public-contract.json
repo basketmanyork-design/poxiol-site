@@ -6,7 +6,8 @@
     "footer",
     "globalSeo",
     "logo",
-    "siteUrl"
+    "siteUrl",
+    "socialLinks"
   ],
   "navigationSettings": ["_type", "headerNavigation"],
   "footerSettings": ["_type", "copyright", "footerColumns"],

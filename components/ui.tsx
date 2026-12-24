@@ -179,6 +179,18 @@ export async function Footer() {
               <InquiryLink href={getQuoteHref} data-analytics-location="footer" className="text-[#B6FF00] font-black uppercase text-sm tracking-wider hover:underline">Get Factory Quote →</InquiryLink>
               <InquiryLink href={chrome.whatsappHref} data-analytics-location="footer" target="_blank" rel="noreferrer" className="text-[#B6FF00] font-black uppercase text-sm tracking-wider hover:underline">WhatsApp: {chrome.whatsappNumber}</InquiryLink>
             </div>
+            {chrome.socialLinks?.length ? (
+              <nav aria-label="POXIOL on social media" className="mt-8">
+                <p className="text-xs font-black uppercase tracking-widest text-neutral-500">Follow POXIOL</p>
+                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+                  {chrome.socialLinks.map((link) => (
+                    <li key={link.label}>
+                      <a href={link.href} target="_blank" rel="noreferrer" data-analytics-location="footer-social" className="text-sm font-black uppercase tracking-wide text-neutral-300 underline-offset-4 transition hover:text-[#B6FF00] hover:underline">{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : null}
           </div>
           {chrome.footerColumns.map((col) => (
             <div key={col.title}>
