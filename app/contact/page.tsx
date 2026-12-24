@@ -7,6 +7,7 @@ import {getSiteChrome, getSitePage} from '@/lib/sanity/content'
 import {getV8ConversionEntry} from '@/lib/v8/leads'
 import {legalPolicyApproved} from '@/lib/legal-release'
 import {CodeOwnedFaq} from '@/components/seo/CodeOwnedFaq'
+import {SocialIconLinks} from '@/components/social/SocialIconLinks'
 import {CONTACT_FAQS} from '@/lib/static-faqs'
 
 const pageKey = 'contact'
@@ -59,13 +60,9 @@ export default async function ContactPage() {
             <section aria-labelledby="contact-social" className="mt-12 rounded-2xl border border-neutral-200 bg-neutral-50 p-6">
               <h2 id="contact-social" className="text-lg font-black">Follow POXIOL</h2>
               <p className="mt-2 text-sm leading-6 text-neutral-600">Factory videos, new teamwear projects and product updates.</p>
-              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-                {chrome.socialLinks.map((link) => (
-                  <li key={link.label}>
-                    <a href={link.href} target="_blank" rel="noreferrer" data-analytics-location="contact-social" className="text-sm font-black uppercase tracking-wide underline-offset-4 hover:underline">{link.label}</a>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-4">
+                <SocialIconLinks links={chrome.socialLinks} tone="light" location="contact-social" />
+              </div>
             </section>
           ) : null}
         </>

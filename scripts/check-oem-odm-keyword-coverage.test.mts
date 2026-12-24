@@ -119,7 +119,7 @@ if (!outputMode) {
     assert.equal(one([...html.matchAll(/<link rel="canonical" href="([^"]*)"/gi)].map((match) => match[1]), 'manufacturing canonical'), 'https://www.poxiol.com/manufacturing/')
     assert.equal((html.match(/<h1\b/gi) ?? []).length, 1)
     assert.ok(visible.includes('How POXIOL Manufactures Custom Teamwear'))
-    assert.equal(digest(visible), '4d001eb362f30f19cf972c54c506016986175db834365508492d2611e670e9ab')
+    assert.equal(digest(visible), 'dd303541b2bd339a725d50af49c6533b11dcb1262e9d913e1adf0245f3500c80')
     assert.ok(!visible.includes(approved.heading))
   })
 

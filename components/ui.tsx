@@ -6,6 +6,7 @@ import MobileMenu from "@/components/MobileMenu";
 import MobileInquiryLink from "@/components/MobileInquiryLink";
 import MobileInquiryBar from "@/components/MobileInquiryBar";
 import InquiryLink from "@/components/InquiryLink";
+import {SocialIconLinks} from "@/components/social/SocialIconLinks";
 import DesktopMenuLink from "@/components/DesktopMenuLink";
 import type {CtaLocation} from '@/lib/analytics/core';
 
@@ -182,13 +183,9 @@ export async function Footer() {
             {chrome.socialLinks?.length ? (
               <nav aria-label="POXIOL on social media" className="mt-8">
                 <p className="text-xs font-black uppercase tracking-widest text-neutral-500">Follow POXIOL</p>
-                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-                  {chrome.socialLinks.map((link) => (
-                    <li key={link.label}>
-                      <a href={link.href} target="_blank" rel="noreferrer" data-analytics-location="footer-social" className="text-sm font-black uppercase tracking-wide text-neutral-300 underline-offset-4 transition hover:text-[#B6FF00] hover:underline">{link.label}</a>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-4">
+                  <SocialIconLinks links={chrome.socialLinks} tone="dark" location="footer-social" />
+                </div>
               </nav>
             ) : null}
           </div>
